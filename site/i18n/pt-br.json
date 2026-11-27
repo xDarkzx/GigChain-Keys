@@ -281,13 +281,17 @@
    "en": "The alpha isn't code-signed yet. Click <b>More info</b>, then <b>Run anyway</b>. This happens once.",
    "t": "A versão alfa ainda não tem assinatura de código. Clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>. Isso só acontece uma vez."
   },
-  "fad8b846a21d": {
-   "en": "macOS 13 or later, Apple Silicon (M1 or newer)",
-   "t": "macOS 13 ou mais recente, Apple Silicon (M1 ou mais novo)"
+  "220ccc4fce49": {
+   "en": "macOS 13 or later, Apple Silicon or Intel",
+   "t": "macOS 13 ou mais recente, Apple Silicon ou Intel"
   },
   "39f7a3282a03": {
    "en": "<a class=\"file\" data-asset=\"mac-dmg\" href=\"https://github.com/xDarkzx/GigChain-Keys/releases/latest\">Disk image<span>Drag GigChain Keys to Applications</span></a>",
    "t": "<a class=\"file\" data-asset=\"mac-dmg\" href=\"https://github.com/xDarkzx/GigChain-Keys/releases/latest\">Imagem de disco<span>Arraste o GigChain Keys para Aplicativos</span></a>"
+  },
+  "4e659e9c2388": {
+   "en": "<a class=\"file\" data-asset=\"mac-intel-dmg\" href=\"https://github.com/xDarkzx/GigChain-Keys/releases/latest\">Disk image for Intel Macs<span>If About This Mac says Intel</span></a>",
+   "t": "<a class=\"file\" data-asset=\"mac-intel-dmg\" href=\"https://github.com/xDarkzx/GigChain-Keys/releases/latest\">Imagem de disco para Macs Intel<span>Se Sobre Este Mac mostrar Intel</span></a>"
   },
   "c48d280c0dcd": {
    "en": "macOS won't open it?",

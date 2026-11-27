@@ -281,13 +281,17 @@
    "en": "The alpha isn't code-signed yet. Click <b>More info</b>, then <b>Run anyway</b>. This happens once.",
    "t": "アルファ版はまだコード署名されていません。<b>詳細情報</b> をクリックし、<b>実行</b> をクリックしてください。表示されるのは一度だけです。"
   },
-  "fad8b846a21d": {
-   "en": "macOS 13 or later, Apple Silicon (M1 or newer)",
-   "t": "macOS 13 以降、Apple シリコン（M1 以降）"
+  "220ccc4fce49": {
+   "en": "macOS 13 or later, Apple Silicon or Intel",
+   "t": "macOS 13 以降、Apple シリコンまたは Intel"
   },
   "39f7a3282a03": {
    "en": "<a class=\"file\" data-asset=\"mac-dmg\" href=\"https://github.com/xDarkzx/GigChain-Keys/releases/latest\">Disk image<span>Drag GigChain Keys to Applications</span></a>",
    "t": "<a class=\"file\" data-asset=\"mac-dmg\" href=\"https://github.com/xDarkzx/GigChain-Keys/releases/latest\">ディスクイメージ<span>GigChain Keys をアプリケーションフォルダーへドラッグ</span></a>"
+  },
+  "4e659e9c2388": {
+   "en": "<a class=\"file\" data-asset=\"mac-intel-dmg\" href=\"https://github.com/xDarkzx/GigChain-Keys/releases/latest\">Disk image for Intel Macs<span>If About This Mac says Intel</span></a>",
+   "t": "<a class=\"file\" data-asset=\"mac-intel-dmg\" href=\"https://github.com/xDarkzx/GigChain-Keys/releases/latest\">Intel Mac 用ディスクイメージ<span>「この Mac について」に Intel と表示される場合</span></a>"
   },
   "c48d280c0dcd": {
    "en": "macOS won't open it?",

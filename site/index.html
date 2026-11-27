@@ -283,8 +283,9 @@
         </div>
         <div class="dl" data-os="mac">
           <h3>macOS</h3>
-          <p class="req">macOS 13 or later, Apple Silicon (M1 or newer)</p>
+          <p class="req">macOS 13 or later, Apple Silicon or Intel</p>
           <a class="file" data-asset="mac-dmg" href="https://github.com/xDarkzx/GigChain-Keys/releases/latest">Disk image<span>Drag GigChain Keys to Applications</span></a>
+          <a class="file" data-asset="mac-intel-dmg" href="https://github.com/xDarkzx/GigChain-Keys/releases/latest">Disk image for Intel Macs<span>If About This Mac says Intel</span></a>
           <details><summary>macOS won't open it?</summary>
             <p>The alpha isn't notarized by Apple yet. Open it once, then go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>.</p></details>
         </div>
@@ -399,6 +400,7 @@
     "win-setup": /-x64-setup\.exe$/,
     "win-zip": /-x64-portable\.zip$/,
     "mac-dmg": /-arm64\.dmg$/,
+    "mac-intel-dmg": /-x86_64\.dmg$/,
     "appimage": /-x86_64\.AppImage$/,
     "deb": /_amd64\.deb$/
   };

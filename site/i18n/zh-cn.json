@@ -281,13 +281,17 @@
    "en": "The alpha isn't code-signed yet. Click <b>More info</b>, then <b>Run anyway</b>. This happens once.",
    "t": "测试版还没有代码签名。点击<b>更多信息</b>，然后点击<b>仍要运行</b>。只需要这一次。"
   },
-  "fad8b846a21d": {
-   "en": "macOS 13 or later, Apple Silicon (M1 or newer)",
-   "t": "macOS 13 或更高版本，Apple 芯片（M1 或更新）"
+  "220ccc4fce49": {
+   "en": "macOS 13 or later, Apple Silicon or Intel",
+   "t": "macOS 13 或更高版本，Apple 芯片或 Intel"
   },
   "39f7a3282a03": {
    "en": "<a class=\"file\" data-asset=\"mac-dmg\" href=\"https://github.com/xDarkzx/GigChain-Keys/releases/latest\">Disk image<span>Drag GigChain Keys to Applications</span></a>",
    "t": "<a class=\"file\" data-asset=\"mac-dmg\" href=\"https://github.com/xDarkzx/GigChain-Keys/releases/latest\">磁盘映像<span>把 GigChain Keys 拖到“应用程序”</span></a>"
+  },
+  "4e659e9c2388": {
+   "en": "<a class=\"file\" data-asset=\"mac-intel-dmg\" href=\"https://github.com/xDarkzx/GigChain-Keys/releases/latest\">Disk image for Intel Macs<span>If About This Mac says Intel</span></a>",
+   "t": "<a class=\"file\" data-asset=\"mac-intel-dmg\" href=\"https://github.com/xDarkzx/GigChain-Keys/releases/latest\">适用于 Intel Mac 的磁盘映像<span>如果“关于本机”显示 Intel</span></a>"
   },
   "c48d280c0dcd": {
    "en": "macOS won't open it?",
