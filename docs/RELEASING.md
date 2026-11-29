@@ -89,9 +89,13 @@ A version ships **every Monday** (New Zealand time). The week before it:
    `<candidate commit>` is the commit the candidate was built from, written
    down on Sunday (`git rev-parse HEAD` when building it): the tag names it,
    never whatever is checked out on Monday. Pushing the tag also starts the
-   Mac and Linux workflows again (their `v*` trigger); those runs are not
-   needed, so cancel them (Actions → Mac / Linux → Cancel) when Sunday's
-   files are being published. The Mac and Linux
+   Mac and Linux workflows again (their `v*` trigger). Never cancel them:
+   a cancelled run shows as failed on the repository. Let them finish, and
+   check that every run ends green before calling the release done. A run
+   that failed without a code problem (a runner or network hiccup) is run
+   again until it passes; a failure that needs a code fix means a new
+   candidate commit, built and tested as on Sunday, and the tag goes on
+   that commit instead. The Mac and Linux
    files published are the ones from Sunday's runs on that commit
    (`.github/workflows/mac.yml`, `.github/workflows/linux.yml`), not new
    builds: download their artifacts (`gh run download <run id>`), and rename
