@@ -367,6 +367,8 @@ void ChannelStrip::render(std::span<const MidiEvent> events, const AudioBlock& m
             }
         }
         if (mapped) continue;
+        // A knob the app has not learned: the selected channel's only (#108).
+        if (!reachesEveryChannel(event) && !m_takesKnobs.load(std::memory_order_relaxed)) continue;
         const auto routed = routeEvent(event, m_route);
         if (!routed) continue;
         if (routedCount == m_routed.size()) {

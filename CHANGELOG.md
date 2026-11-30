@@ -20,6 +20,15 @@ Downloads for every version are on the
   it cannot run at) no longer cuts the sound every few seconds while the app
   keeps trying: the stand-in output plays on, you are told once, and the app
   tries again less and less often (at once when a device is plugged in).
+- **A knob on your keyboard changes only the selected instrument.** A knob
+  or fader the app has not learned used to reach every instrument in the
+  sound, and each plugin moved whatever it maps that knob to (a piano's
+  reverb jumped to full while you set up another instrument). Now it reaches
+  only the selected channel (the strip you clicked). What you play on every
+  layer still reaches every layer: keys, the sustain and other pedals, the
+  mod wheel, pitch bend, aftertouch, volume and expression. A knob learned
+  with MIDI Learn moves its parameter whichever channel is selected, as
+  before. Reported on GitHub (#108).
 
 ## [0.13.0] - 2026-11-30 (alpha)
 

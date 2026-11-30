@@ -162,6 +162,8 @@ struct SongSections
     {
         int bars = 4;
         std::vector<core::ChannelId> live;
+
+        bool operator==(const Section&) const = default;
     };
     core::PatchId patch; // the patch `live` was worked out for
     std::vector<Section> sections;
@@ -172,6 +174,9 @@ struct SongSections
     // What plays outside any section (a song without sections): nullopt =
     // every channel; else only these (a sound playing one channel at a time).
     std::optional<std::vector<core::ChannelId>> unsectioned;
+    // The selected channel: the only one the keyboard's knobs that the app has
+    // not learned reach (#108); nullopt: every channel.
+    std::optional<core::ChannelId> selected;
 
     bool operator==(const SongSections&) const = default;
 };

@@ -25,6 +25,23 @@ uint16_t routeSourceFor(const QString& keyboard, const QStringList& playing)
     return keyboard.isEmpty() || !playing.contains(keyboard) ? uint16_t{0} : keyboardSource(keyboard);
 }
 
+bool reachesEveryChannel(const MidiEvent& event) noexcept
+{
+    if ((event.status & 0xF0) != 0xB0) return true; // not a controller
+    switch (event.data1) {
+    case 0: case 32:                    // bank select
+    case 1: case 2: case 4:             // mod wheel, breath, foot
+    case 6: case 38:                    // data entry (for RPN/NRPN)
+    case 7: case 11:                    // volume, expression
+    case 64: case 65: case 66: case 67: // sustain, portamento, sostenuto, soft
+    case 68: case 69:                   // legato, hold 2
+    case 84:                            // portamento control
+    case 96: case 97: case 98: case 99: case 100: case 101: // data increment, decrement; NRPN, RPN
+        return true;
+    default: return event.data1 >= 120; // channel mode: All Sound Off, Reset, All Notes Off...
+    }
+}
+
 std::optional<MidiEvent> routeEvent(const MidiEvent& event, const RouteSettings& route) noexcept
 {
     const int type = event.status & 0xF0;

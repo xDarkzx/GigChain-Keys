@@ -108,12 +108,11 @@ void DocumentController::setSelectedChannel(int index)
     if (clamped == m_selectedChannel) return;
     m_selectedChannel = clamped;
     emit selectedChannelChanged();
-    // One at a time: the selected instrument is the one that plays, at once
-    // (held notes of the last one ring on).
-    if (patch != nullptr && patch->playMode == core::PlayMode::Selected) {
-        m_engine.setSongSections(songSections());
-        emit sectionsChanged();
-    }
+    // The keyboard's knobs the app has not learned reach the selected channel
+    // only (#108). One at a time: the selected instrument is also the one that
+    // plays, at once (held notes of the last one ring on).
+    m_engine.setSongSections(songSections());
+    if (patch != nullptr && patch->playMode == core::PlayMode::Selected) emit sectionsChanged();
 }
 
 QString DocumentController::displayName() const
@@ -1925,6 +1924,7 @@ engine::SongSections DocumentController::songSections() const
     if (song == nullptr || patch == nullptr) return sections;
     const std::optional<core::ChannelId> selected = selectedChannelId();
     sections.patch = patch->id;
+    sections.selected = selected;
     sections.switchEarly = song->switchEarly;
     sections.unsectioned = core::unsectionedLive(*patch, selected);
     const std::vector<core::ResolvedSection> resolved = core::resolveSections(*song, *patch, selected);

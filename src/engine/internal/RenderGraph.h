@@ -129,6 +129,11 @@ public:
     // ring out as above.
     void setUnsectioned(bool plays) { m_unsectioned.store(plays, std::memory_order_relaxed); }
     [[nodiscard]] bool unsectioned() const { return m_unsectioned.load(std::memory_order_relaxed); }
+    // Whether the keyboard's knobs the app has not learned reach it: only the
+    // selected channel's do (#108; each plugin maps a knob to something of its
+    // own). Keys, pedals, wheels, bend and pressure reach every channel.
+    void setTakesKnobs(bool takes) { m_takesKnobs.store(takes, std::memory_order_relaxed); }
+    [[nodiscard]] bool takesKnobs() const { return m_takesKnobs.load(std::memory_order_relaxed); }
     // The loop-station slot this channel records into (-1: none). What it
     // records is its sound at its fader and pan: what is heard of it.
     void setLoopSlot(int slot) { m_loopSlot.store(slot, std::memory_order_relaxed); }
@@ -212,6 +217,7 @@ private:
     int m_outputPair = 0;
     std::atomic<uint64_t> m_sections{~uint64_t{0}};
     std::atomic<bool> m_unsectioned{true};
+    std::atomic<bool> m_takesKnobs{true};
     std::atomic<int> m_loopSlot{-1};
     std::atomic<float> m_peak{0.0F};
     std::atomic<float> m_rms{0.0F};
