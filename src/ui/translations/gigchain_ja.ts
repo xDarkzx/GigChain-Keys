@@ -1193,6 +1193,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>使えるオーディオ出力がありません（%1）：出力をつなぐと音が戻ります</translation>
     </message>
     <message>
+        <source>The audio server keeps changing its buffer size (%1 samples now): %2 cannot play at it. Choose the output again in Settings &gt; Audio, or restart the app</source>
+        <translation>オーディオサーバーがバッファーサイズを変え続けています（現在 %1 サンプル）：%2 はこのままでは再生できません。設定 &gt; オーディオで出力を選び直すか、アプリを再起動してください</translation>
+    </message>
+    <message>
         <source>The audio server changed its buffer size: %1 plays again at %2 samples (%3 ms)</source>
         <translation>オーディオサーバーがバッファサイズを変更しました: %1 を %2 サンプル (%3 ms) で再び鳴らします</translation>
     </message>
@@ -1207,6 +1211,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
     <message>
         <source>Playing through %1</source>
         <translation>%1 から鳴っています</translation>
+    </message>
+    <message>
+        <source>%1 is plugged in but would not open (%2): the app keeps trying, less often</source>
+        <translation>%1 は接続されていますが開けませんでした（%2）：アプリは間隔を空けながら試し続けます</translation>
     </message>
     <message>
         <source>No audio output is available: %1</source>

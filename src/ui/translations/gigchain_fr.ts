@@ -1205,6 +1205,10 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
         <translation>Aucune sortie audio disponible (%1) : le son reviendra dès qu’une sortie sera branchée</translation>
     </message>
     <message>
+        <source>The audio server keeps changing its buffer size (%1 samples now): %2 cannot play at it. Choose the output again in Settings &gt; Audio, or restart the app</source>
+        <translation>Le serveur audio change sans cesse la taille de son tampon (%1 échantillons maintenant) : %2 ne peut pas jouer ainsi. Choisissez de nouveau la sortie dans Réglages &gt; Audio, ou redémarrez l’app</translation>
+    </message>
+    <message>
         <source>The audio server changed its buffer size: %1 plays again at %2 samples (%3 ms)</source>
         <translation>Le serveur audio a changé sa taille de tampon : %1 rejoue à %2 échantillons (%3 ms)</translation>
     </message>
@@ -1219,6 +1223,10 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     <message>
         <source>Playing through %1</source>
         <translation>Lecture par %1</translation>
+    </message>
+    <message>
+        <source>%1 is plugged in but would not open (%2): the app keeps trying, less often</source>
+        <translation>%1 est branché mais ne s’est pas ouvert (%2) : l’app continue d’essayer, de moins en moins souvent</translation>
     </message>
     <message>
         <source>No audio output is available: %1</source>

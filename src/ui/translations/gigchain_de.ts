@@ -1206,6 +1206,10 @@ Setz einen Akkord in [eckige Klammern] direkt vor das Wort, auf dem er wechselt.
         <translation>Kein Audioausgang verfügbar (%1): Der Klang kommt zurück, sobald einer angeschlossen wird</translation>
     </message>
     <message>
+        <source>The audio server keeps changing its buffer size (%1 samples now): %2 cannot play at it. Choose the output again in Settings &gt; Audio, or restart the app</source>
+        <translation>Der Audioserver ändert seine Puffergröße immer wieder (jetzt %1 Samples): %2 kann damit nicht spielen. Wähle den Ausgang unter Einstellungen &gt; Audio neu oder starte die App neu</translation>
+    </message>
+    <message>
         <source>The audio server changed its buffer size: %1 plays again at %2 samples (%3 ms)</source>
         <translation>Der Audioserver hat seine Puffergröße geändert: %1 spielt wieder mit %2 Samples (%3 ms)</translation>
     </message>
@@ -1220,6 +1224,10 @@ Setz einen Akkord in [eckige Klammern] direkt vor das Wort, auf dem er wechselt.
     <message>
         <source>Playing through %1</source>
         <translation>Wiedergabe über %1</translation>
+    </message>
+    <message>
+        <source>%1 is plugged in but would not open (%2): the app keeps trying, less often</source>
+        <translation>%1 ist angeschlossen, ließ sich aber nicht öffnen (%2): Die App versucht es weiter, immer seltener</translation>
     </message>
     <message>
         <source>No audio output is available: %1</source>

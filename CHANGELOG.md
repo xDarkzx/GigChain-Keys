@@ -8,6 +8,19 @@ Downloads for every version are on the
 
 ## [Unreleased]
 
+### Fixed
+
+- **JACK on PipeWire: no more sound cut every second when the audio graph
+  changes size** (an interface coming back, another app joining). The app
+  now plays on at the server's new size instead of opening the sound again
+  and again; if a server truly will not settle, it stops trying after a few
+  times and says so. The log names the server's size. Reported on GitHub
+  (#106).
+- **An interface that is plugged in but will not open** (busy, or at a rate
+  it cannot run at) no longer cuts the sound every few seconds while the app
+  keeps trying: the stand-in output plays on, you are told once, and the app
+  tries again less and less often (at once when a device is plugged in).
+
 ## [0.13.0] - 2026-11-30 (alpha)
 
 The app in ten more languages; a download for Intel Macs; strips you drag

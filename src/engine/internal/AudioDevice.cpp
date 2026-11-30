@@ -36,10 +36,37 @@ std::unique_ptr<RtAudio> probe(AudioApi api)
 
 // How long a stop waits for a callback already running (a plugin's block) to end.
 constexpr auto kCallbackIdleWait = std::chrono::milliseconds(200);
-// RtAudio's warning when JACK runs at another block size than the stream's (6.0.1).
+// RtAudio's warning when JACK runs at another block size than the stream's
+// and the stream cannot follow it (6.0.1; with the server's size: our patch).
 constexpr std::string_view kJackSizeChanged = "JACK buffer size has changed";
-// At most one reopen for a size change in this long (the graph may still be moving).
+// Our RtAudio patch's warning when the stream follows the server's new size (#106).
+constexpr std::string_view kJackSizeFollowed = "JACK buffer size changed from";
+// At most one reopen for a size change in this long (the graph may still be
+// moving), doubling with each reopen in a row...
 constexpr auto kSizeReopenGap = std::chrono::seconds(1);
+// ... and at most this many in a row: a server that never settles is told,
+// not followed by a cut every second forever (#106).
+constexpr int kMaxSizeReopens = 5;
+// This long with no cycle refused after a reopen: the server settled.
+constexpr auto kSizeSettled = std::chrono::seconds(10);
+// The wanted device there but not opening: tried again after this long,
+// doubling each time up to the longest (at once on a device change).
+constexpr auto kTakeBackRetry = std::chrono::seconds(3);
+constexpr auto kTakeBackLongest = std::chrono::seconds(60);
+
+// The number right after `key` in RtAudio's text (0: none, or not a size).
+unsigned int numberAfter(std::string_view text, std::string_view key) noexcept
+{
+    const std::size_t at = text.find(key);
+    if (at == std::string_view::npos) return 0;
+    unsigned int number = 0;
+    for (const char c : text.substr(at + key.size())) {
+        if (c < '0' || c > '9') break;
+        number = (number * 10) + static_cast<unsigned int>(c - '0');
+        if (number > 1'000'000) return 0;
+    }
+    return number;
+}
 
 } // namespace
 
@@ -121,11 +148,19 @@ std::vector<AudioDeviceInfo> AudioDevice::listInputs()
 core::Result<void> AudioDevice::open(std::optional<DeviceChoice> choice, unsigned int bufferFrames, RenderCallback render,
                                      unsigned int askedRate, std::optional<DeviceChoice> input)
 {
+    close(); // (whether or not the new one opens)
+    m_requestedFrames = bufferFrames; // (asked for, even when it does not open)
+    m_requestedRate = askedRate;
+    m_requestedInput = input;
+    m_inputChannels = 0;
     m_render = std::move(render);
     m_wanted = choice;
     m_wantedRate = askedRate;
     m_wantedInput = input;
     m_standingIn = false;
+    m_sizeReopens = 0; // chosen again: a server that would not settle is tried again
+    m_sizeGaveUp = false;
+    m_takeBackFailures = 0;
     auto opened = openUnlogged(std::move(choice), bufferFrames, askedRate, std::move(input));
     if (opened) {
         qCInfo(lcEngine).noquote() << "Audio output:" << m_choice.name << "(" << apiName(m_choice.api) << ")"
@@ -143,12 +178,12 @@ core::Result<void> AudioDevice::open(std::optional<DeviceChoice> choice, unsigne
 core::Result<void> AudioDevice::openUnlogged(std::optional<DeviceChoice> choice, unsigned int bufferFrames,
                                              unsigned int askedRate, std::optional<DeviceChoice> input)
 {
-    close();
-    m_requestedFrames = bufferFrames;
-    m_requestedRate = askedRate;
-    m_requestedInput = input;
-    m_inputChannels = 0;
+    // The stream playing now plays on until the new one is known to exist
+    // (the device, its rate, its inputs): one that cannot is never a cut.
     const AudioApi driver = choice ? choice->api : AudioApi::System;
+    // Except with ASIO: one driver is loaded at a time in the whole app, so
+    // looking at devices while one plays would unload it. It closes first.
+    if (driver == AudioApi::Asio || (m_rtaudio && m_choice.api == AudioApi::Asio)) close();
     auto rt = std::make_unique<RtAudio>(
         toRtApi(driver), [this](RtAudioErrorType type, const std::string& text) { onError(type, text); });
 
@@ -225,6 +260,12 @@ core::Result<void> AudioDevice::openUnlogged(std::optional<DeviceChoice> choice,
         return text;
     };
 
+    // It exists: the one playing goes, and this one opens.
+    close();
+    m_requestedFrames = bufferFrames;
+    m_requestedRate = askedRate;
+    m_requestedInput = input;
+    m_inputChannels = 0;
     m_outputChannels = static_cast<int>(output.nChannels); // read by the callback
     bool opened = rt->openStream(&output, input ? &inputParameters : nullptr, RTAUDIO_FLOAT32, rate, &frames,
                                  &AudioDevice::callback, this, &options) == RTAUDIO_NO_ERROR;
@@ -253,6 +294,9 @@ core::Result<void> AudioDevice::openUnlogged(std::optional<DeviceChoice> choice,
     m_sampleRate = rt->getStreamSampleRate();
     m_quiet.store(false); // (quiet since the last stop)
     m_serverSizeChanged.store(false); // (refusals of the stream before are over)
+    m_refusedFrames.store(0);
+    m_followedFrames.store(0);
+    m_serverFrames = 0; // (its own size, until the server's changes)
     if (rt->startStream() != RTAUDIO_NO_ERROR) {
         rt->closeStream();
         m_inputChannels = 0;
@@ -371,19 +415,36 @@ std::vector<Notice> AudioDevice::poll()
         recover(notices);
         return notices;
     }
+    // JACK's server changed its size and the stream follows it (#106): its
+    // size and latency are the server's now (blocks bigger than the plugins'
+    // are rendered in pieces).
+    if (const unsigned int followed = m_followedFrames.exchange(0); followed > 0) {
+        qCInfo(lcEngine).noquote() << "JACK's server runs at" << followed << "frames now (" << m_choice.name << "was opened at"
+                                   << m_maxBlock << "): playing on at the server's size";
+        m_serverFrames = followed;
+        if (m_sampleRate > 0.0) m_latencyMs = 1000.0 * followed / m_sampleRate;
+    }
     // JACK runs at another size than the stream: silent until it is opened again (#82).
     // Not while paused on purpose (the flag waits for resume()).
-    if (m_serverSizeChanged.load() && m_rtaudio && m_expectRunning
-        && std::chrono::steady_clock::now() - m_lastSizeReopen >= kSizeReopenGap) {
-        reopenAtServerSize(notices);
-        return notices;
+    if (m_serverSizeChanged.load() && m_rtaudio && m_expectRunning) {
+        if (m_sizeGaveUp) {
+            m_serverSizeChanged.store(false); // (told already: waits for the output to be chosen again)
+        } else if (polledAt - m_lastSizeReopen >= sizeReopenGap()) {
+            reopenAtServerSize(notices);
+            return notices;
+        }
+    } else if (m_sizeReopens > 0 && polledAt - m_lastSizeReopen >= kSizeSettled) {
+        m_sizeReopens = 0; // settled: a later change starts again at one second
     }
     const bool changed = std::exchange(m_devicesChanged, false);
     const auto now = std::chrono::steady_clock::now();
     if (m_standingIn) { // (with the stand-in playing, or nothing at all)
         // Waiting for the wanted device: on every device change, and every
-        // few seconds (a change can go unnoticed).
-        if (changed || now - m_lastLook >= std::chrono::seconds(3)) {
+        // few seconds (a change can go unnoticed); one that is there but
+        // would not open, further apart each time (each try may cut the
+        // stand-in for a moment).
+        if (changed) m_takeBackAt = {};
+        if ((changed || now - m_lastLook >= kTakeBackRetry) && now >= m_takeBackAt) {
             m_lastLook = now;
             takeWantedBack(notices);
         }
@@ -433,12 +494,32 @@ void AudioDevice::recover(std::vector<Notice>& notices)
     }
 }
 
+std::chrono::steady_clock::duration AudioDevice::sizeReopenGap() const
+{
+    return kSizeReopenGap * (1 << std::min(m_sizeReopens, kMaxSizeReopens));
+}
+
 void AudioDevice::reopenAtServerSize(std::vector<Notice>& notices)
 {
     m_lastSizeReopen = std::chrono::steady_clock::now();
+    const unsigned int server = m_refusedFrames.load();
+    const QString serverSize = server > 0 ? QString::number(server) : u"?"_s; // (RtAudio unpatched does not say)
+    if (m_sizeReopens >= kMaxSizeReopens) {
+        // Opened again and again, and refused again each time: it will not settle.
+        m_sizeGaveUp = true;
+        m_serverSizeChanged.store(false);
+        notices.push_back(Notice::error(
+            QCoreApplication::translate("Engine", "The audio server keeps changing its buffer size (%1 samples now): %2 cannot "
+                                                  "play at it. Choose the output again in Settings > Audio, or restart the app")
+                .arg(serverSize, m_choice.name)));
+        qCWarning(lcEngine).noquote() << notices.back().text << "(opened again" << m_sizeReopens << "times in a row)";
+        return;
+    }
+    ++m_sizeReopens;
     const int before = m_maxBlock;
-    qCWarning(lcEngine).noquote() << "JACK's server runs at another block size than" << m_choice.name << "was opened at ("
-                                  << before << "frames): every cycle is refused; opening it again at the server's size";
+    qCWarning(lcEngine).noquote() << "JACK's server runs at another block size (" << serverSize << "frames) than" << m_choice.name
+                                  << "was opened at (" << before << "frames): every cycle is refused; opening it again at the"
+                                  << "server's size (time" << m_sizeReopens << "of" << kMaxSizeReopens << ")";
     // As it was opened (the wanted device, or the default standing in; the
     // same rate and inputs): only the size is the server's.
     const std::optional<DeviceChoice> device = m_standingIn ? std::nullopt : m_wanted;
@@ -482,17 +563,32 @@ void AudioDevice::takeWantedBack(std::vector<Notice>& notices)
         return;
     }
     const QString before = m_rtaudio ? m_choice.name : QString();
-    if (auto back = openUnlogged(m_wanted, m_requestedFrames, m_wantedRate, m_wantedInput)) {
+    auto back = openUnlogged(m_wanted, m_requestedFrames, m_wantedRate, m_wantedInput);
+    if (back) {
         m_standingIn = false;
+        m_takeBackFailures = 0;
+        m_takeBackAt = {};
         notices.push_back(Notice::info(m_wanted ? QCoreApplication::translate("Engine", "%1 is back: playing through it again").arg(m_choice.name)
                                                 : QCoreApplication::translate("Engine", "Playing through %1").arg(m_choice.name)));
         qCInfo(lcEngine).noquote() << notices.back().text;
         return;
-    } else {
-        qCWarning(lcEngine).noquote() << back.error().message;
     }
-    // There, but it would not open: keep playing through the stand-in.
-    if (!before.isEmpty()) {
+    qCWarning(lcEngine).noquote() << back.error().message;
+    // There, but it would not open: tried again further apart each time (a
+    // try that gets as far as opening it closes the stand-in for a moment),
+    // at once on a device change; the player told the first time.
+    const auto wait = std::min<std::chrono::steady_clock::duration>(kTakeBackRetry * (1 << std::min(m_takeBackFailures, 5)),
+                                                                     kTakeBackLongest);
+    m_takeBackAt = std::chrono::steady_clock::now() + wait;
+    if (m_takeBackFailures++ == 0 && m_wanted) {
+        notices.push_back(Notice::warning(
+            QCoreApplication::translate("Engine", "%1 is plugged in but would not open (%2): the app keeps trying, less often")
+                .arg(m_wanted->name, back.error().message)));
+        qCWarning(lcEngine).noquote() << notices.back().text;
+    }
+    // The stand-in plays on (a device that does not exist as asked is found
+    // out before anything closes); closed for the try, it opens again.
+    if (!before.isEmpty() && !isOpen()) {
         if (auto fallback = openUnlogged(std::nullopt, m_requestedFrames, 0, std::nullopt); !fallback) {
             notices.push_back(
                 Notice::error(QCoreApplication::translate("Engine", "No audio output is available: %1").arg(fallback.error().message)));
@@ -568,25 +664,35 @@ int AudioDevice::callback(void* output, void* input, unsigned int frames, double
     }
     // Non-interleaved: [left block][right block][output 3]..., and each input channel's block in turn.
     const auto outputs = static_cast<std::size_t>(self->m_outputChannels);
-    const std::span<float> allOutputs(static_cast<float*>(output), static_cast<std::size_t>(frames) * outputs);
-    const std::span<float> both = allOutputs.first(static_cast<std::size_t>(frames) * 2);
-    // Outputs 3 and up: silent unless something is sent there.
+    const auto length = static_cast<std::size_t>(frames);
+    const std::span<float> allOutputs(static_cast<float*>(output), length * outputs);
+    const std::span<const float> allInputs(static_cast<const float*>(input),
+                                           input != nullptr ? length * static_cast<std::size_t>(self->m_inputChannels) : 0);
+    // A block bigger than the plugins were prepared for (JACK's server
+    // changed its size, and the stream follows it: #106) plays in pieces.
+    const std::size_t most = self->m_maxBlock > 0 ? static_cast<std::size_t>(self->m_maxBlock) : length;
     self->m_extraCount = outputs - 2;
-    for (std::size_t c = 2; c < outputs; ++c) {
-        float* block = allOutputs.subspan(c * frames, frames).data();
-        std::fill_n(block, frames, 0.0F);
-        self->m_extraPointers.at(c - 2) = block;
+    for (std::size_t done = 0; done < length;) {
+        const std::size_t piece = std::min(most, length - done);
+        // Outputs 3 and up: silent unless something is sent there.
+        for (std::size_t c = 2; c < outputs; ++c) {
+            float* block = allOutputs.subspan((c * length) + done, piece).data();
+            std::fill_n(block, piece, 0.0F);
+            self->m_extraPointers.at(c - 2) = block;
+        }
+        AudioInputs inputs;
+        if (!allInputs.empty() && self->m_inputChannels > 0) {
+            const auto count = static_cast<std::size_t>(self->m_inputChannels);
+            for (std::size_t c = 0; c < count; ++c) self->m_inputPointers.at(c) = allInputs.subspan((c * length) + done).data();
+            inputs = AudioInputs{.channels = std::span<const float* const>(self->m_inputPointers.data(), count),
+                                 .frames = static_cast<int>(piece)};
+        }
+        self->m_render(AudioBlock{.left = allOutputs.subspan(done).data(),
+                                  .right = allOutputs.subspan(length + done).data(),
+                                  .frames = static_cast<int>(piece)},
+                       inputs);
+        done += piece;
     }
-    AudioInputs inputs;
-    if (input != nullptr && self->m_inputChannels > 0) {
-        const auto count = static_cast<std::size_t>(self->m_inputChannels);
-        const std::span<const float> all(static_cast<const float*>(input), count * frames);
-        for (std::size_t c = 0; c < count; ++c) self->m_inputPointers.at(c) = all.subspan(c * frames).data();
-        inputs = AudioInputs{.channels = std::span<const float* const>(self->m_inputPointers.data(), count),
-                             .frames = static_cast<int>(frames)};
-    }
-    self->m_render(AudioBlock{.left = both.data(), .right = both.subspan(frames).data(), .frames = static_cast<int>(frames)},
-                   inputs);
     return 0;
 }
 
@@ -596,8 +702,15 @@ void AudioDevice::onError(int type, const std::string& text)
         m_disconnectReported.store(true);
         m_deviceLost.store(true);
     }
+    if (text.find(kJackSizeFollowed) != std::string::npos) {
+        // The stream plays on at the server's new size (said once a change): logged by poll().
+        if (const unsigned int frames = numberAfter(text, " to "); frames > 0) m_followedFrames.store(frames);
+        return;
+    }
     if (text.find(kJackSizeChanged) != std::string::npos) {
-        // Said on every refused cycle (hundreds a second): flagged, logged once by poll().
+        // Refused (said on every cycle by RtAudio unpatched; once a size by our
+        // patch, with the server's size): flagged, logged once by poll().
+        m_refusedFrames.store(numberAfter(text, "(server "));
         m_serverSizeChanged.store(true);
         return;
     }

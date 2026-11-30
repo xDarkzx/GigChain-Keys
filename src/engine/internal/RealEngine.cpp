@@ -623,7 +623,7 @@ AudioSetup RealEngine::audioSetup() const
     return AudioSetup{.driver = m_audio.api(),
                       .device = m_audio.deviceName(),
                       .sampleRate = static_cast<unsigned int>(m_audio.sampleRate()),
-                      .bufferFrames = static_cast<unsigned int>(m_audio.maxBlock()),
+                      .bufferFrames = static_cast<unsigned int>(m_audio.serverBlock()), // (JACK's server's, when it changed: #106)
                       .inputDevice = m_audio.inputName()};
 }
 

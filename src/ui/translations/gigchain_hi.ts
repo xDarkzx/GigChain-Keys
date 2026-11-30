@@ -1239,6 +1239,10 @@ Chord को [brackets] में ठीक उस शब्द से पहल
         <translation>कोई audio output उपलब्ध नहीं (%1): कोई लगाते ही आवाज़ लौट आएगी</translation>
     </message>
     <message>
+        <source>The audio server keeps changing its buffer size (%1 samples now): %2 cannot play at it. Choose the output again in Settings &gt; Audio, or restart the app</source>
+        <translation>Audio server अपना buffer size बदलता ही जा रहा है (अभी %1 samples): %2 उस पर नहीं चल सकता। सेटिंग्स &gt; Audio में output फिर से चुनें, या app फिर से शुरू करें</translation>
+    </message>
+    <message>
         <source>The audio server changed its buffer size: %1 plays again at %2 samples (%3 ms)</source>
         <translation>ऑडियो सर्वर ने अपना बफ़र साइज़ बदला: %1 फिर से %2 सैंपल (%3 ms) पर बजता है</translation>
     </message>
@@ -1253,6 +1257,10 @@ Chord को [brackets] में ठीक उस शब्द से पहल
     <message>
         <source>Playing through %1</source>
         <translation>%1 से बज रहा है</translation>
+    </message>
+    <message>
+        <source>%1 is plugged in but would not open (%2): the app keeps trying, less often</source>
+        <translation>%1 जुड़ा है पर खुला नहीं (%2): app कोशिश करता रहता है, पहले से कम बार</translation>
     </message>
     <message>
         <source>No audio output is available: %1</source>

@@ -1196,6 +1196,10 @@ Pon un acorde entre [corchetes] justo antes de la palabra en la que cambia.</tra
         <translation>No hay ninguna salida de audio disponible (%1): el sonido vuelve cuando se conecte una</translation>
     </message>
     <message>
+        <source>The audio server keeps changing its buffer size (%1 samples now): %2 cannot play at it. Choose the output again in Settings &gt; Audio, or restart the app</source>
+        <translation>El servidor de audio no deja de cambiar el tamaño del búfer (ahora %1 muestras): %2 no puede sonar así. Elige de nuevo la salida en Ajustes &gt; Audio, o reinicia la app</translation>
+    </message>
+    <message>
         <source>The audio server changed its buffer size: %1 plays again at %2 samples (%3 ms)</source>
         <translation>El servidor de audio cambió su tamaño de búfer: %1 vuelve a sonar con %2 muestras (%3 ms)</translation>
     </message>
@@ -1210,6 +1214,10 @@ Pon un acorde entre [corchetes] justo antes de la palabra en la que cambia.</tra
     <message>
         <source>Playing through %1</source>
         <translation>Suena por %1</translation>
+    </message>
+    <message>
+        <source>%1 is plugged in but would not open (%2): the app keeps trying, less often</source>
+        <translation>%1 está conectado pero no se abrió (%2): la app sigue intentándolo, cada vez menos a menudo</translation>
     </message>
     <message>
         <source>No audio output is available: %1</source>

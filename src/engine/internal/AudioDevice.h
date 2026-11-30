@@ -124,7 +124,12 @@ public:
     [[nodiscard]] double sampleRate() const { return m_sampleRate; }
     [[nodiscard]] unsigned int requestedSampleRate() const { return m_requestedRate; }
     [[nodiscard]] unsigned int requestedBufferFrames() const { return m_requestedFrames; }
+    // The block size the plugins are prepared for (the stream's at open):
+    // bigger blocks are rendered in pieces of it.
     [[nodiscard]] int maxBlock() const { return m_maxBlock; }
+    // The block size the audio server runs at now: JACK's, when it changed
+    // after the open (the stream follows it, #106); else maxBlock().
+    [[nodiscard]] int serverBlock() const { return m_serverFrames > 0 ? static_cast<int>(m_serverFrames) : m_maxBlock; }
     // The outputs opened (2 when only the mix's).
     [[nodiscard]] int outputChannels() const { return m_outputChannels; }
     // Audio thread, inside the render callback only: outputs 3 and up for
@@ -163,9 +168,12 @@ private:
     // reported an error (its text is in m_errors).
     bool stopRunning();
     // JACK's server runs at another block size than the stream was opened at
-    // (PipeWire's graph changed): every cycle is refused, so the stream is
-    // opened again at the server's size (#82).
+    // (PipeWire's graph changed) and the stream cannot follow it: every cycle
+    // is refused, so the stream is opened again at the server's size (#82), a
+    // few times at most, further apart each time (#106).
     void reopenAtServerSize(std::vector<Notice>& notices);
+    // How long after the last size reopen the next may come.
+    [[nodiscard]] std::chrono::steady_clock::duration sizeReopenGap() const;
 
     std::unique_ptr<RtAudio> m_rtaudio;
     RenderCallback m_render;
@@ -204,6 +212,18 @@ private:
     // #82: RtAudio refused a JACK cycle of another size (its warning, any thread).
     std::atomic<bool> m_serverSizeChanged{false};
     std::chrono::steady_clock::time_point m_lastSizeReopen{};
+    // #106: the server's size RtAudio last refused (0: not said), and the one
+    // the stream now follows (0: none since the last poll). Any thread.
+    std::atomic<unsigned int> m_refusedFrames{0};
+    std::atomic<unsigned int> m_followedFrames{0};
+    unsigned int m_serverFrames = 0; // main thread: the server's size followed (0: the stream's own)
+    int m_sizeReopens = 0;           // size reopens in a row, the server not settling
+    bool m_sizeGaveUp = false;       // too many: no more until the next open()
+    // Around #106: the wanted device there but not opening: when to try again
+    // (further apart each time; at once on a device change), and whether the
+    // player was told.
+    int m_takeBackFailures = 0;
+    std::chrono::steady_clock::time_point m_takeBackAt{};
     std::atomic<uint64_t> m_underflows{0};
     // Main thread (poll): dropouts not told yet, and when they last were.
     // Off until the app's settings say (on by default there): an engine run

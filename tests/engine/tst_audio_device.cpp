@@ -12,6 +12,8 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <numeric>
+#include <span>
 #include <thread>
 
 using namespace gigchain;
@@ -396,6 +398,124 @@ private slots:
         device.m_lastSizeReopen = {}; // (the one-a-second limit is not under test here)
         QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"runs at another block size"_s));
         QVERIFY2(joined(device.poll()).contains(u"changed its buffer size"_s), "not opened again after resume()");
+    }
+
+    // #106: PipeWire's graph runs at another size than the stream opened at,
+    // and RtAudio (patched) follows it. A block bigger than the one the
+    // plugins were prepared for is rendered in pieces, in order, never refused
+    // and never past the prepared size; each output and input keeps its place.
+    void aBlockBiggerThanPreparedIsRenderedInPieces()
+    {
+        AudioDevice device;
+        device.m_outputChannels = 4;
+        device.m_inputChannels = 1;
+        device.m_maxBlock = 256;
+        constexpr std::size_t kFrames = 600;
+        std::vector<int> pieces;
+        device.m_render = [&](AudioBlock out, const AudioInputs& in) {
+            pieces.push_back(out.frames);
+            if (in.frames != out.frames || in.channels.size() != 1) return; // (checked below: nothing written)
+            std::copy_n(in.channels.front(), out.frames, out.left);
+            std::fill_n(out.right, out.frames, 2.0F);
+            for (float* extra : device.extraOutputs()) std::fill_n(extra, out.frames, 3.0F);
+        };
+        std::vector<float> input(kFrames);
+        std::iota(input.begin(), input.end(), 0.0F);
+        std::vector<float> out(4 * kFrames, -1.0F);
+        QCOMPARE(AudioDevice::callback(out.data(), input.data(), kFrames, 0.0, 0, &device), 0);
+        QCOMPARE(pieces, (std::vector<int>{256, 256, 88}));
+        const auto at = [&out](std::size_t channel) { return std::span<const float>(out).subspan(channel * kFrames, kFrames); };
+        QVERIFY(std::ranges::equal(at(0), input)); // the left: the input, in order
+        QVERIFY(std::ranges::all_of(at(1), [](float s) { return s == 2.0F; }));
+        QVERIFY(std::ranges::all_of(at(2), [](float s) { return s == 3.0F; }));
+        QVERIFY(std::ranges::all_of(at(3), [](float s) { return s == 3.0F; }));
+    }
+
+    // #106: RtAudio says once that the stream follows the server's new size:
+    // nothing to open again, no error to log per cycle; the size and latency
+    // now are the server's.
+    void aServerSizeFollowedNeedsNoReopen()
+    {
+        AudioDevice device;
+        device.m_sampleRate = 48000.0;
+        device.m_maxBlock = 256;
+        device.onError(RTAUDIO_WARNING, "RtApiJack::callbackEvent(): the JACK buffer size changed from 256 to 1024 frames: following it");
+        QVERIFY(!device.m_serverSizeChanged.load());
+        QVERIFY(device.m_errors.empty());
+        QVERIFY(device.poll().empty());
+        QCOMPARE(device.serverBlock(), 1024);
+        QCOMPARE(device.maxBlock(), 256); // (the plugins' size: blocks bigger are rendered in pieces)
+        QCOMPARE(qRound(device.latencyMs() * 10.0), 213);
+    }
+
+    // #106: a server whose size will not settle (refused again after every
+    // reopen): the stream is opened again a few times, further apart each
+    // time, then the player is told, instead of a cut every second forever.
+    // The log names the server's size, not only the stream's.
+    void aReopenThatNeverSettlesStops()
+    {
+        if (AudioDevice::listOutputs().empty()) QSKIP("No audio outputs on this machine");
+        AudioDevice device;
+        std::atomic<int> blocks{0};
+        QVERIFY(device.open(std::nullopt, 256, [&](AudioBlock out, const AudioInputs&) {
+            std::fill_n(out.left, out.frames, 0.0F);
+            std::fill_n(out.right, out.frames, 0.0F);
+            blocks.fetch_add(1);
+        }).has_value());
+        constexpr const char* kRefused = "RtApiJack::callbackEvent(): the JACK buffer size has changed (server 1024 frames, stream 256) ... cannot process!";
+        const auto now = std::chrono::steady_clock::now();
+        device.onError(RTAUDIO_WARNING, kRefused);
+        // One second after the last reopen is too soon after the first (the gap grows).
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"another block size \\( 1024 frames\\)"_s));
+        QVERIFY(joined(device.poll()).contains(u"changed its buffer size"_s));
+        device.onError(RTAUDIO_WARNING, kRefused);
+        device.m_lastSizeReopen = now - std::chrono::milliseconds(1500);
+        QVERIFY2(device.poll().empty(), "opened again only 1.5 s after the last time");
+        int reopens = 1;
+        for (; reopens < 20; ++reopens) {
+            device.onError(RTAUDIO_WARNING, kRefused);
+            device.m_lastSizeReopen = {};
+            QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"another block size \\( 1024 frames\\)|keeps changing"_s));
+            const QString said = joined(device.poll());
+            if (said.contains(u"keeps changing"_s)) break;
+            QVERIFY2(said.contains(u"changed its buffer size"_s), qPrintable(said));
+        }
+        QVERIFY2(reopens <= 6, qPrintable(u"opened again %1 times"_s.arg(reopens)));
+        // Given up: no more reopens until the player chooses the output again.
+        device.onError(RTAUDIO_WARNING, kRefused);
+        device.m_lastSizeReopen = {};
+        QVERIFY(device.poll().empty());
+    }
+
+    // Around #106: the wanted device is there again but will not open (here a
+    // rate it cannot run at): the stand-in plays on, never closed to try, and
+    // the player is told once, not every few seconds.
+    void aWantedDeviceThatWillNotOpenLeavesTheStandInPlaying()
+    {
+        if (AudioDevice::listOutputs().empty()) QSKIP("No audio outputs on this machine");
+        AudioDevice device;
+        std::atomic<int> blocks{0};
+        QVERIFY(device.open(std::nullopt, 256, [&](AudioBlock out, const AudioInputs&) {
+            std::fill_n(out.left, out.frames, 0.0F);
+            std::fill_n(out.right, out.frames, 0.0F);
+            blocks.fetch_add(1);
+        }).has_value());
+        waitForBlocks(blocks, 10);
+        device.standIn(DeviceChoice{.api = AudioApi::System, .name = device.deviceName()}, 12345, std::nullopt);
+        device.m_lastLook = {};
+        const double playedFor = device.m_rtaudio->getStreamTime();
+        QVERIFY(playedFor > 0.0);
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"cannot run at 12345 Hz"_s));
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"would not open"_s));
+        const QString said = joined(device.poll());
+        QVERIFY2(said.contains(u"would not open"_s), qPrintable(said));
+        QVERIFY2(device.m_rtaudio->getStreamTime() >= playedFor, "the stand-in was closed and opened again");
+        device.m_lastLook = {};
+        device.m_takeBackAt = {};
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"cannot run at 12345 Hz"_s));
+        QVERIFY(device.poll().empty()); // told once
+        QVERIFY(device.m_rtaudio->getStreamTime() >= playedFor);
+        QVERIFY(device.standingIn());
     }
 
     void unknownDeviceIsAnError()

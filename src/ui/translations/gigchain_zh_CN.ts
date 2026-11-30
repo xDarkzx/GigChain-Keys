@@ -1189,6 +1189,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>没有可用的音频输出（%1）：接上一个后声音就会回来</translation>
     </message>
     <message>
+        <source>The audio server keeps changing its buffer size (%1 samples now): %2 cannot play at it. Choose the output again in Settings &gt; Audio, or restart the app</source>
+        <translation>音频服务器不断改变缓冲区大小（现在为 %1 个采样）：%2 无法以此播放。请在 设置 &gt; 音频 中重新选择输出，或重启应用</translation>
+    </message>
+    <message>
         <source>The audio server changed its buffer size: %1 plays again at %2 samples (%3 ms)</source>
         <translation>音频服务器更改了缓冲区大小：%1 以 %2 个采样（%3 毫秒）重新播放</translation>
     </message>
@@ -1203,6 +1207,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
     <message>
         <source>Playing through %1</source>
         <translation>通过 %1 发声</translation>
+    </message>
+    <message>
+        <source>%1 is plugged in but would not open (%2): the app keeps trying, less often</source>
+        <translation>%1 已连接但无法打开（%2）：应用会继续尝试，间隔越来越长</translation>
     </message>
     <message>
         <source>No audio output is available: %1</source>
