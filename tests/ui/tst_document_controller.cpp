@@ -1472,6 +1472,21 @@ private slots:
         QVERIFY(m_doc->lastError().contains(u"7"_s));
     }
 
+    // #108: the keyboard's knobs the app has not learned reach only the
+    // selected channel: the engine is told which one whenever it changes,
+    // whether the sound plays its layers together or one at a time.
+    void theEngineKnowsTheSelectedChannelForTheKnobs()
+    {
+        addSectionsSong();
+        QCOMPARE(m_doc->playMode(), 0); // together
+        m_doc->setSelectedChannel(1);
+        QCOMPARE(m_engine->sections.selected, std::optional(channelId(1)));
+        m_doc->setSelectedChannel(0);
+        QCOMPARE(m_engine->sections.selected, std::optional(channelId(0)));
+        m_doc->setSelectedChannel(-1);
+        QVERIFY(!m_engine->sections.selected); // none: every channel
+    }
+
     void sectionsReachTheEngineBeforeThePatch()
     {
         addSectionsSong();

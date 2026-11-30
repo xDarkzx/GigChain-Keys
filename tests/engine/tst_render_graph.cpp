@@ -918,6 +918,40 @@ private slots:
         QCOMPARE(out.left.at(0), 0.0F); // no note sounded
     }
 
+    // #108: a keyboard knob the app has not learned reaches only the selected
+    // channel (the instrument being played or set up): each plugin maps a
+    // knob to something of its own, so on every channel it moved what the
+    // player never touched (a piano's reverb to full). What is played on every
+    // layer still reaches every channel: keys, pedals, the wheels, bend,
+    // pressure, volume and the channel messages; and a knob learned in the app
+    // moves its parameter whichever channel is selected.
+    void anUnlearnedKnobReachesOnlyTheSelectedChannel()
+    {
+        auto piano = std::make_shared<HeldNoteNode>(0.1F);
+        auto pad = std::make_shared<HeldNoteNode>(0.2F);
+        piano->received.reserve(16);
+        pad->received.reserve(16);
+        StripSpec padSpec = strip(pad);
+        padSpec.mappings.push_back(ParameterMapping{.controller = 20, .parameter = 5, .pickup = false});
+        std::vector<StripSpec> specs;
+        specs.push_back(strip(piano));
+        specs.push_back(std::move(padSpec));
+        RenderGraph graph(std::move(specs), 48000.0, kFrames);
+        QVERIFY(graph.strip(1)->takesKnobs()); // (every channel, until one is selected)
+        graph.strip(1)->setTakesKnobs(false);  // the piano is selected
+        const std::array events{cc(0xB0, 74, 127), cc(0xB0, 91, 127), cc(0xB0, 64, 127), cc(0xB0, 1, 64), cc(0xB0, 11, 90),
+                                cc(0xB0, 7, 100),  cc(0xE0, 0, 80),   cc(0xD0, 60, 0),   cc(0xB0, 123, 0), cc(0xB0, 20, 127),
+                                noteOn(60)};
+        Output out;
+        graph.render(events, out.block(), 1.0F);
+        QCOMPARE(piano->received.size(), events.size()); // the selected one: everything (CC 20 is not its knob)
+        const auto knob = [](const MidiEvent& e, int number) { return (e.status & 0xF0) == 0xB0 && std::cmp_equal(e.data1, number); };
+        QVERIFY(std::ranges::none_of(pad->received, [&](const MidiEvent& e) { return knob(e, 74) || knob(e, 91) || knob(e, 20); }));
+        QCOMPARE(pad->received.size(), std::size_t{8}); // sustain, mod, expression, volume, bend, pressure, all notes off, the note
+        QCOMPARE(pad->parameterCount, std::size_t{1});  // its learned knob, though not selected
+        QCOMPARE(pad->parameters.at(0).first, uint32_t{5});
+    }
+
     void renderDoesNotAllocate()
     {
         auto first = std::make_shared<HeldNoteNode>(0.3F);

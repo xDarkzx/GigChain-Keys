@@ -1786,9 +1786,12 @@ void RealEngine::setSongSections(const SongSections& sections)
                             << core::limits::kMaxSectionsPerSong;
         return;
     }
+    SongSections sameSelection = sections;
+    sameSelection.selected = m_sections.selected;
+    const bool onlyTheSelection = sameSelection == m_sections; // (another channel selected: the song plays on as it is)
     m_sections = sections;
     if (RenderGraph* graph = m_exchange.current()) applySectionMasks(*graph);
-    publishTimeline();
+    if (!onlyTheSelection) publishTimeline();
 }
 
 void RealEngine::publishTimeline()
@@ -1896,6 +1899,8 @@ void RealEngine::applySectionMasks(RenderGraph& graph) const
         strip->setSections(mask);
         // Outside any section: every channel, unless the sound plays one at a time.
         strip->setUnsectioned(!thisPatch || !unsectioned || std::ranges::find(*unsectioned, strip->id()) != unsectioned->end());
+        // The knobs the app has not learned: the selected channel's only (#108).
+        strip->setTakesKnobs(!thisPatch || !m_sections.selected || *m_sections.selected == strip->id());
     }
 }
 

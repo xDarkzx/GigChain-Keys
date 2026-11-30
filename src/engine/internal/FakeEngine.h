@@ -204,8 +204,11 @@ public:
     bool m_keyChordsOn = true;
     void setSongSections(const SongSections& sections) override
     {
+        SongSections sameSelection = sections;
+        sameSelection.selected = m_sections.selected;
+        const bool onlyTheSelection = sameSelection == m_sections; // (the song plays on as it is)
         m_sections = sections;
-        m_position = SongPosition{.section = sections.sections.empty() ? -1 : 0};
+        if (!onlyTheSelection) m_position = SongPosition{.section = sections.sections.empty() ? -1 : 0};
     }
     void playSong(int fromSection, bool) override
     {
