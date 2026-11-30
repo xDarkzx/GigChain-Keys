@@ -1,5 +1,5 @@
 diff --git a/RtAudio.cpp b/RtAudio.cpp
-index b13f04e..b02cefa 100644
+index b13f04e..1bea3c4 100644
 --- a/RtAudio.cpp
 +++ b/RtAudio.cpp
 @@ -2529,11 +2529,17 @@ struct JackHandle {
@@ -21,7 +21,7 @@ index b13f04e..b02cefa 100644
  std::string escapeJackPortRegex(std::string &str)
  {
    const std::string need_escaping = "()[]{}*+?$^.|\\";
-@@ -2888,9 +2894,15 @@ bool RtApiJack :: probeDeviceOpen( unsigned int deviceId, StreamMode mode, unsig
+@@ -2888,9 +2894,16 @@ bool RtApiJack :: probeDeviceOpen( unsigned int deviceId, StreamMode mode, unsig
    }
    handle->deviceName[mode] = deviceName;
  
@@ -33,13 +33,14 @@ index b13f04e..b02cefa 100644
 +  // (callbackEvent) instead of refusing every cycle.
    unsigned long bufferBytes;
 -  bufferBytes = stream_.nUserChannels[mode] * *bufferSize * formatBytes( stream_.userFormat );
-+  unsigned long frameRoom = *bufferSize > RTAUDIO_JACK_MAX_FRAMES ? *bufferSize : RTAUDIO_JACK_MAX_FRAMES;
++  unsigned long frameRoom; // (assigned, not initialised: the gotos above jump past it)
++  frameRoom = *bufferSize > RTAUDIO_JACK_MAX_FRAMES ? *bufferSize : RTAUDIO_JACK_MAX_FRAMES;
 +  handle->maxFrames = frameRoom;
 +  bufferBytes = stream_.nUserChannels[mode] * frameRoom * formatBytes( stream_.userFormat );
    stream_.userBuffer[mode] = (char *) calloc( bufferBytes, 1 );
    if ( stream_.userBuffer[mode] == NULL ) {
      errorText_ = "RtApiJack::probeDeviceOpen: error allocating user buffer memory.";
-@@ -3188,15 +3200,33 @@ bool RtApiJack :: callbackEvent( unsigned long nframes )
+@@ -3188,15 +3201,33 @@ bool RtApiJack :: callbackEvent( unsigned long nframes )
      error( RTAUDIO_WARNING );
      return FAILURE;
    }
