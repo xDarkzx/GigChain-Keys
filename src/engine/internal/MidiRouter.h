@@ -46,6 +46,12 @@ struct RouteSettings
 // keyboard (0): one swapped in on stage plays it, never silence.
 [[nodiscard]] uint16_t routeSourceFor(const QString& keyboard, const QStringList& playing);
 
+// Whether a message is played on every layer (keys, pedals, the wheels, bend,
+// pressure, volume and expression, bank select, RPN/NRPN and the channel mode
+// messages such as All Notes Off) rather than a knob, which each plugin maps
+// to something of its own and so reaches only the selected channel (#108).
+[[nodiscard]] bool reachesEveryChannel(const MidiEvent& event) noexcept;
+
 // The event as this channel should receive it, or nullopt when the channel
 // ignores it. Notes outside the key range, note-ons outside the velocity
 // range, and notes transposed outside 0..127 are dropped; controllers, pitch
