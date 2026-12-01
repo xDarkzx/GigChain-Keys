@@ -27,6 +27,7 @@
 #include "gigchain/core/Sections.h"
 #include "gigchain/core/SetlistFile.h"
 #include "gigchain/engine/IEngine.h"
+#include "gigchain/engine/PluginIdentity.h"
 #include "gigchain/platform/PluginFolders.h"
 
 #include <QDir>
@@ -2461,6 +2462,12 @@ bool DocumentController::open(const QString& path)
     }
     m_setlist = std::move(*loaded);
     setHasSetlist(true);
+    // Saved on another computer, where a plugin sits in another folder: the
+    // same plugin (class id) installed here plays instead (#107).
+    for (const engine::RelocatedPlugin& moved : engine::relocateByClassId(m_setlist, m_engine.availablePlugins())) {
+        qCInfo(lcUi).noquote() << "Plugin" << moved.name << "is not at" << moved.from << "here: playing the same plugin from"
+                               << moved.to;
+    }
     // Every sound up front (behind the splash or loading overlay), so
     // switching songs never loads anything mid-show.
     m_engine.preload(m_setlist);
@@ -2526,6 +2533,8 @@ bool DocumentController::saveAs(const QString& path)
     const std::vector<QString> media = copyMediaTo(QFileInfo(target).absoluteDir());
     problems.insert(problems.end(), media.begin(), media.end());
     const QString backups = QFileInfo::exists(target) ? backUp(target) : QString();
+    // What each plugin is, so the setlist finds it on another computer (#107).
+    (void)engine::stampClassIds(m_setlist, m_engine.availablePlugins());
     if (auto r = core::saveSetlistFile(m_setlist, target); !r) return report(r.error());
     pruneBackups(backups); // (only once the new one is safely written)
     m_autosaveFailedFor.clear(); // (saving works again: so does autosave)

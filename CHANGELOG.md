@@ -8,6 +8,15 @@ Downloads for every version are on the
 
 ## [Unreleased]
 
+### Added
+
+- **One setlist for two computers.** A setlist now remembers what each
+  plugin is (its VST3 class id), not only where it was installed. Opened on
+  another computer with the same plugins in other folders (another home
+  folder, another yabridge folder), every instrument and effect loads from
+  where it is installed there. Older setlists gain this the next time they
+  are saved. Asked for on GitHub (#107).
+
 ### Fixed
 
 - **JACK on PipeWire: no more sound cut every second when the audio graph

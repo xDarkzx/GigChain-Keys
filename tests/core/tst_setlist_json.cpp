@@ -182,10 +182,30 @@ private slots:
         if (!instrument) QFAIL("the instrument was lost");
         QVERIFY(instrument->state.isEmpty()); // the plugin's defaults
         QVERIFY(instrument->shareId.isEmpty()); // its song's own (older files too)
+        QVERIFY(instrument->classId.isEmpty()); // older files: not known
         // Written only when set, and a wrong type is refused.
         QVERIFY(!toJson(*parsed).contains("shareId"));
+        QVERIFY(!toJson(*parsed).contains("classId"));
+        QJsonObject wrongClass = slot;
+        wrongClass.insert(u"classId"_s, 7);
+        QVERIFY(!fromJson(withFirstChannelField(u"instrument"_s, wrongClass)).has_value());
         slot.insert(u"shareId"_s, 7);
         QVERIFY(!fromJson(withFirstChannelField(u"instrument"_s, slot)).has_value());
+    }
+
+    void aPluginsClassIdIsKept() // #107: what the plugin is, wherever it is installed
+    {
+        const QString id = u"ABCDEF019182FAEB566D624153465854"_s;
+        QJsonObject slot{{u"pluginId"_s, u"/home/a/.vst3/Analog Lab V.vst3"_s}, {u"displayName"_s, u"Analog Lab V"_s},
+                         {u"bypass"_s, false}, {u"classId"_s, id}};
+        const auto parsed = fromJson(withFirstChannelField(u"instrument"_s, slot));
+        QVERIFY2(parsed.has_value(), parsed ? "" : qPrintable(parsed.error().message));
+        const auto& instrument = parsed->songs.at(0).patches.at(0).channels.at(0).instrument;
+        if (!instrument) QFAIL("the instrument was lost");
+        QCOMPARE(instrument->classId, id);
+        const auto again = fromJson(toJson(*parsed));
+        QVERIFY2(again.has_value(), again ? "" : qPrintable(again.error().message));
+        QCOMPARE(again->songs.at(0).patches.at(0).channels.at(0).instrument->classId, id);
     }
 
     void rejectsBrokenPluginSettings()

@@ -27,6 +27,11 @@ struct PluginSlot
     // loaded instance, and a change to it changes all of them: MainStage's
     // channel strip aliases (PluginSharing.h). Empty: the slot's own song's.
     QString shareId;
+    // What the plugin is, wherever it is installed: its VST3 class id (or
+    // "VST2-" and its unique id), the same on every computer. A setlist
+    // opened where the plugin sits in another folder finds it by this
+    // (engine/PluginIdentity.h). Empty: not known (an older setlist).
+    QString classId;
 
     friend bool operator==(const PluginSlot&, const PluginSlot&) = default;
 };
