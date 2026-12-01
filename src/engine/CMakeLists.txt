@@ -100,6 +100,8 @@ add_library(gigchain_engine STATIC
     include/gigchain/engine/IPluginEditor.h
     include/gigchain/engine/SidechainCurves.h
     include/gigchain/engine/BuiltinReadings.h
+    include/gigchain/engine/PluginIdentity.h
+    internal/PluginIdentity.cpp
 )
 add_library(gigchain::engine ALIAS gigchain_engine)
 target_include_directories(gigchain_engine

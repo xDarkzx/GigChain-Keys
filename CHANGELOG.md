@@ -10,6 +10,13 @@ Downloads for every version are on the
 
 ### Added
 
+- **One setlist for two computers.** A setlist now remembers what each
+  plugin is (its VST3 class id), not only where it was installed. Opened on
+  another computer with the same plugins in other folders (another home
+  folder, another yabridge folder), every instrument and effect loads from
+  where it is installed there. Older setlists gain this the next time they
+  are saved, for each plugin installed on the computer saving them. Asked
+  for on GitHub (#107).
 - **JACK: a new buffer size applies at once.** With JACK (and PipeWire's
   JACK), Apply in Settings > Audio now asks the audio server for the size
   chosen, and the sound comes back a moment later at it: no restart, no
