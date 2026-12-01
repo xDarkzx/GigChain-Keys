@@ -19,7 +19,8 @@ Downloads for every version are on the
 - **An interface that is plugged in but will not open** no longer cuts the
   sound every few seconds while the app keeps trying. One set to a rate it
   cannot run at is found out before anything stops: the stand-in output
-  plays on, uncut. One that is busy is still tried (each try a short gap),
+  plays on, uncut (with ASIO, which allows one driver open at a time, each
+  try is a short gap). One that is busy is still tried (each try a short gap),
   but less and less often, at most once a minute, and at once when a device
   is plugged in. Either way you are told once.
 - **A knob on your keyboard changes only the selected instrument.** A knob
