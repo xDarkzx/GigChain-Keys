@@ -16,10 +16,12 @@ Downloads for every version are on the
   and again; if a server truly will not settle, it stops trying after a few
   times and says so. The log names the server's size. Reported on GitHub
   (#106).
-- **An interface that is plugged in but will not open** (busy, or at a rate
-  it cannot run at) no longer cuts the sound every few seconds while the app
-  keeps trying: the stand-in output plays on, you are told once, and the app
-  tries again less and less often (at once when a device is plugged in).
+- **An interface that is plugged in but will not open** no longer cuts the
+  sound every few seconds while the app keeps trying. One set to a rate it
+  cannot run at is found out before anything stops: the stand-in output
+  plays on, uncut. One that is busy is still tried (each try a short gap),
+  but less and less often, at most once a minute, and at once when a device
+  is plugged in. Either way you are told once.
 - **A knob on your keyboard changes only the selected instrument.** A knob
   or fader the app has not learned used to reach every instrument in the
   sound, and each plugin moved whatever it maps that knob to (a piano's

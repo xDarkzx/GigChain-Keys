@@ -444,6 +444,12 @@ private slots:
         QVERIFY(device.m_errors.empty());
         QVERIFY(device.poll().empty());
         QCOMPARE(device.serverBlock(), 1024);
+        // A refusal (a size too big to follow) then a follow before the next
+        // poll: the stream plays at the server's size, so nothing is opened
+        // again (a reopen would cut the sound for nothing).
+        device.onError(RTAUDIO_WARNING, "RtApiJack::callbackEvent(): the JACK buffer size has changed (server 16384 frames, stream 1024) ... cannot process!");
+        device.onError(RTAUDIO_WARNING, "RtApiJack::callbackEvent(): the JACK buffer size changed from 1024 to 512 frames: following it");
+        QVERIFY2(!device.m_serverSizeChanged.load(), "a refusal from before the follow would open the stream again");
         QCOMPARE(device.maxBlock(), 256); // (the plugins' size: blocks bigger are rendered in pieces)
         QCOMPARE(qRound(device.latencyMs() * 10.0), 213);
     }

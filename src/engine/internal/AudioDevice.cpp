@@ -704,6 +704,8 @@ void AudioDevice::onError(int type, const std::string& text)
     }
     if (text.find(kJackSizeFollowed) != std::string::npos) {
         // The stream plays on at the server's new size (said once a change): logged by poll().
+        // A refusal said before it is over: the stream needs no reopen (a later one says so again).
+        m_serverSizeChanged.store(false);
         if (const unsigned int frames = numberAfter(text, " to "); frames > 0) m_followedFrames.store(frames);
         return;
     }
