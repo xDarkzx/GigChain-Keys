@@ -1207,6 +1207,18 @@ Coloque o acorde entre [colchetes] logo antes da palavra em que ele muda.</trans
         <translation>O servidor de áudio mudou o tamanho do buffer: %1 volta a tocar com %2 amostras (%3 ms)</translation>
     </message>
     <message>
+        <source>Only JACK&apos;s server can change its buffer size while the app plays</source>
+        <translation>Só o servidor do JACK pode mudar o tamanho do buffer enquanto o app toca</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server kept its buffer size of %1 samples (asked for %2): %3</source>
+        <translation>O servidor do JACK manteve o tamanho de buffer de %1 amostras (pedido: %2): %3</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server took the request for %1 samples but still runs at %2: another program may hold the size. The size chosen is asked for again at the next start</source>
+        <translation>O servidor do JACK aceitou o pedido de %1 amostras, mas continua em %2: outro programa pode estar segurando o tamanho. O tamanho escolhido será pedido de novo no próximo início</translation>
+    </message>
+    <message>
         <source>Playing through %1 until %2 is back</source>
         <translation>Tocando por %1 até %2 voltar</translation>
     </message>
@@ -5733,8 +5745,8 @@ Digite ou cole na aba Cifra.</translation>
         <translation>O idioma do computador</translation>
     </message>
     <message>
-        <source>With JACK the audio server sets the buffer size: the size chosen here is asked for from the next start.</source>
-        <translation>Com JACK, o servidor de áudio define o tamanho do buffer: o tamanho escolhido aqui é pedido a partir da próxima inicialização.</translation>
+        <source>With JACK the audio server sets the buffer size: Apply asks it for the size chosen here, and the sound comes back a moment later at it. The whole audio server changes size, so other programs playing through it follow too.</source>
+        <translation>Com o JACK, o servidor de áudio define o tamanho do buffer: Aplicar pede a ele o tamanho escolhido aqui, e o som volta um instante depois nesse tamanho. Todo o servidor de áudio muda de tamanho, então os outros programas que tocam por ele também acompanham.</translation>
     </message>
     <message>
         <source>JACK runs at %1 samples now (%2 ms).</source>

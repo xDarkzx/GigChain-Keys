@@ -35,7 +35,9 @@ Open **Settings > Audio**.
 3. **Buffer size.** This sets the delay (shown as **Latency** in
    milliseconds). Smaller feels tighter under your fingers; bigger is safer
    against clicks and crackles. Start at **256 samples**; go down to 128 or
-   64 if your computer copes, up to 512 if you hear crackles.
+   64 if your computer copes, up to 512 if you hear crackles. With
+   **JACK** the audio server sets the size: **Apply** asks it for yours, and
+   other programs playing through JACK follow the new size too.
 4. **Sample rate.** 48000 Hz is a good choice; use what your interface is set to.
 
 **Running now** at the bottom shows what is really open, so you can check

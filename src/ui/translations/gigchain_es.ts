@@ -1204,6 +1204,18 @@ Pon un acorde entre [corchetes] justo antes de la palabra en la que cambia.</tra
         <translation>El servidor de audio cambió su tamaño de búfer: %1 vuelve a sonar con %2 muestras (%3 ms)</translation>
     </message>
     <message>
+        <source>Only JACK&apos;s server can change its buffer size while the app plays</source>
+        <translation>Solo el servidor de JACK puede cambiar su tamaño de búfer mientras la app suena</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server kept its buffer size of %1 samples (asked for %2): %3</source>
+        <translation>El servidor de JACK mantuvo su tamaño de búfer de %1 muestras (se pidieron %2): %3</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server took the request for %1 samples but still runs at %2: another program may hold the size. The size chosen is asked for again at the next start</source>
+        <translation>El servidor de JACK aceptó la petición de %1 muestras, pero sigue funcionando a %2: puede que otro programa retenga el tamaño. El tamaño elegido se volverá a pedir en el próximo inicio</translation>
+    </message>
+    <message>
         <source>Playing through %1 until %2 is back</source>
         <translation>Suena por %1 hasta que vuelva %2</translation>
     </message>
@@ -5726,8 +5738,8 @@ Escríbelos o pégalos en la pestaña Chart.</translation>
         <translation>El idioma del ordenador</translation>
     </message>
     <message>
-        <source>With JACK the audio server sets the buffer size: the size chosen here is asked for from the next start.</source>
-        <translation>Con JACK, el servidor de audio fija el tamaño de búfer: el tamaño elegido aquí se solicita a partir del próximo inicio.</translation>
+        <source>With JACK the audio server sets the buffer size: Apply asks it for the size chosen here, and the sound comes back a moment later at it. The whole audio server changes size, so other programs playing through it follow too.</source>
+        <translation>Con JACK, el servidor de audio fija el tamaño de búfer: Aplicar le pide el tamaño elegido aquí, y el sonido vuelve un momento después con ese tamaño. Todo el servidor de audio cambia de tamaño, así que los demás programas que suenan a través de él también lo siguen.</translation>
     </message>
     <message>
         <source>JACK runs at %1 samples now (%2 ms).</source>

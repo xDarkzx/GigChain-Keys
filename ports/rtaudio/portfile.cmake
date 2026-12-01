@@ -12,6 +12,11 @@
 # open that the graph may not run at), so the sound stopped, and opening the
 # stream again met the same mismatch, every second. The stream now follows the
 # server's size (up to 8192 frames), saying so once, with both sizes.
+# And add-jack-set-buffer-size.patch (#109): RtAudio::setServerBufferSize asks
+# the JACK server for another block size through the stream's own client
+# (jack_set_buffer_size; with PipeWire's JACK a client's request is its own,
+# so it must be the stream's), and the open stream follows it, so a new
+# buffer size applies while the app runs. Other APIs say it is not theirs.
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO thestk/rtaudio
@@ -23,6 +28,7 @@ vcpkg_from_github(
         fix-mmcss-handle-leak.patch
         fix-pulse-leaks.patch
         fix-jack-buffer-size-change.patch
+        add-jack-set-buffer-size.patch
 )
 
 string(COMPARE EQUAL "${VCPKG_CRT_LINKAGE}" "static" RTAUDIO_STATIC_MSVCRT)

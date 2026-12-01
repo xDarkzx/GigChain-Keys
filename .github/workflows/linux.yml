@@ -29,11 +29,14 @@ jobs:
 
       # As tools/setup-linux.sh --system: GCC 13 (22.04's GCC 11 lacks C++20
       # parts the code uses), the build tools, and the libraries Qt and
-      # RtAudio build against (ALSA, PulseAudio, JACK, X11).
+      # RtAudio build against (ALSA, PulseAudio, JACK, X11). And a JACK server
+      # (jackd2, its dummy driver): the tests that run a real one (#109).
       - name: System packages
         run: |
           sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
           sudo apt-get update
+          echo "jackd2 jackd/tweak_rt_limits boolean false" | sudo debconf-set-selections
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y jackd2
           sudo apt-get install -y \
             gcc-13 g++-13 ninja-build pkg-config autoconf autoconf-archive automake libtool bison flex file \
             libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 \

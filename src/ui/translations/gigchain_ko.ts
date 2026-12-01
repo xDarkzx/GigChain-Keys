@@ -1197,6 +1197,18 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>오디오 서버의 버퍼 크기가 바뀌었습니다: %1이(가) %2 샘플(%3 ms)로 다시 재생됩니다</translation>
     </message>
     <message>
+        <source>Only JACK&apos;s server can change its buffer size while the app plays</source>
+        <translation>앱이 재생되는 동안 버퍼 크기를 바꿀 수 있는 것은 JACK 서버뿐입니다</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server kept its buffer size of %1 samples (asked for %2): %3</source>
+        <translation>JACK 서버가 버퍼 크기를 %1 샘플로 유지했습니다(요청: %2): %3</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server took the request for %1 samples but still runs at %2: another program may hold the size. The size chosen is asked for again at the next start</source>
+        <translation>JACK 서버가 %1 샘플 요청을 받아들였지만 여전히 %2에서 동작합니다. 다른 프로그램이 크기를 붙잡고 있을 수 있습니다. 선택한 크기는 다음 시작 때 다시 요청됩니다</translation>
+    </message>
+    <message>
         <source>Playing through %1 until %2 is back</source>
         <translation>%2이(가) 돌아올 때까지 %1(으)로 소리가 납니다</translation>
     </message>
@@ -5678,8 +5690,8 @@ Type or paste them in the Chart tab.</source>
         <translation>컴퓨터 언어</translation>
     </message>
     <message>
-        <source>With JACK the audio server sets the buffer size: the size chosen here is asked for from the next start.</source>
-        <translation>JACK에서는 오디오 서버가 버퍼 크기를 정합니다. 여기서 고른 크기는 다음 시작부터 요청됩니다.</translation>
+        <source>With JACK the audio server sets the buffer size: Apply asks it for the size chosen here, and the sound comes back a moment later at it. The whole audio server changes size, so other programs playing through it follow too.</source>
+        <translation>JACK에서는 오디오 서버가 버퍼 크기를 정합니다. 적용을 누르면 여기서 고른 크기를 서버에 요청하고, 잠시 후 그 크기로 소리가 돌아옵니다. 오디오 서버 전체의 크기가 바뀌므로 그 서버로 소리를 내는 다른 프로그램도 함께 바뀝니다.</translation>
     </message>
     <message>
         <source>JACK runs at %1 samples now (%2 ms).</source>

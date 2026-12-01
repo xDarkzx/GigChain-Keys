@@ -16,6 +16,7 @@
 #include <span>
 #include <string_view>
 #include <thread>
+#include <utility>
 
 using namespace Qt::StringLiterals;
 
@@ -537,6 +538,48 @@ void AudioDevice::reopenAtServerSize(std::vector<Notice>& notices)
         qCWarning(lcEngine).noquote() << again.error().message;
     }
     recover(notices); // back to whatever works (its notices say what)
+}
+
+core::Result<void> AudioDevice::askServerSize(unsigned int frames)
+{
+    if (!m_rtaudio || !m_rtaudio->isStreamOpen() || m_rtaudio->getCurrentApi() != RtAudio::UNIX_JACK) {
+        return core::fail(core::ErrorCode::InvalidData,
+                          QCoreApplication::translate("Engine", "Only JACK's server can change its buffer size while the app plays"));
+    }
+    const int before = serverBlock();
+    if (std::cmp_equal(before, frames)) return {};
+    // The server switches between two cycles; the stream says so from its
+    // next one (onError), read here instead of by poll().
+    m_followedFrames.store(0);
+    if (m_rtaudio->setServerBufferSize(frames) != RTAUDIO_NO_ERROR) {
+        const QString problem = QCoreApplication::translate("Engine", "JACK's server kept its buffer size of %1 samples (asked for %2): %3")
+                                    .arg(before)
+                                    .arg(frames)
+                                    .arg(QString::fromStdString(m_rtaudio->getErrorText()));
+        qCWarning(lcEngine).noquote() << problem;
+        return core::fail(core::ErrorCode::DeviceUnavailable, problem);
+    }
+    const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(1);
+    unsigned int followed = 0;
+    while ((followed = m_followedFrames.load()) != frames && std::chrono::steady_clock::now() < until) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    if (followed != frames) {
+        // Taken, but the graph runs at another size (another program asks for its own).
+        const QString problem =
+            QCoreApplication::translate("Engine", "JACK's server took the request for %1 samples but still runs at %2: another "
+                                                  "program may hold the size. The size chosen is asked for again at the next start")
+                .arg(frames)
+                .arg(followed > 0 ? followed : static_cast<unsigned int>(before));
+        qCWarning(lcEngine).noquote() << problem;
+        return core::fail(core::ErrorCode::DeviceUnavailable, problem);
+    }
+    m_followedFrames.store(0); // (said here, not again by poll())
+    m_serverFrames = followed;
+    if (m_sampleRate > 0.0) m_latencyMs = 1000.0 * followed / m_sampleRate;
+    qCInfo(lcEngine).noquote() << "JACK's server runs at" << followed << "frames now, as asked (" << m_choice.name << "was at"
+                               << before << ")";
+    return {};
 }
 
 void AudioDevice::standIn(const DeviceChoice& missing, unsigned int rate, std::optional<DeviceChoice> input)

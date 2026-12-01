@@ -1225,6 +1225,18 @@ Taruh chord dalam [kurung siku] tepat sebelum kata tempat chord berganti.</trans
         <translation>Server audio mengubah ukuran buffernya: %1 berbunyi lagi pada %2 sampel (%3 ms)</translation>
     </message>
     <message>
+        <source>Only JACK&apos;s server can change its buffer size while the app plays</source>
+        <translation>Hanya server JACK yang dapat mengubah ukuran buffer-nya selagi aplikasi berbunyi</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server kept its buffer size of %1 samples (asked for %2): %3</source>
+        <translation>Server JACK mempertahankan ukuran buffer %1 sampel (diminta %2): %3</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server took the request for %1 samples but still runs at %2: another program may hold the size. The size chosen is asked for again at the next start</source>
+        <translation>Server JACK menerima permintaan %1 sampel tetapi masih berjalan di %2: mungkin program lain menahan ukurannya. Ukuran yang dipilih akan diminta lagi pada saat mulai berikutnya</translation>
+    </message>
+    <message>
         <source>Playing through %1 until %2 is back</source>
         <translation>Suara keluar lewat %1 sampai %2 kembali</translation>
     </message>
@@ -5800,8 +5812,8 @@ Ketik atau tempel di tab Chart.</translation>
         <translation>Bahasa komputer</translation>
     </message>
     <message>
-        <source>With JACK the audio server sets the buffer size: the size chosen here is asked for from the next start.</source>
-        <translation>Dengan JACK, server audio yang menentukan ukuran buffer: ukuran yang dipilih di sini diminta mulai saat dijalankan berikutnya.</translation>
+        <source>With JACK the audio server sets the buffer size: Apply asks it for the size chosen here, and the sound comes back a moment later at it. The whole audio server changes size, so other programs playing through it follow too.</source>
+        <translation>Dengan JACK, server audio yang menentukan ukuran buffer: Terapkan memintanya memakai ukuran yang dipilih di sini, dan suara kembali sesaat kemudian dengan ukuran itu. Seluruh server audio berganti ukuran, jadi program lain yang berbunyi melaluinya ikut berubah.</translation>
     </message>
     <message>
         <source>JACK runs at %1 samples now (%2 ms).</source>
