@@ -1214,6 +1214,18 @@ Setz einen Akkord in [eckige Klammern] direkt vor das Wort, auf dem er wechselt.
         <translation>Der Audioserver hat seine Puffergröße geändert: %1 spielt wieder mit %2 Samples (%3 ms)</translation>
     </message>
     <message>
+        <source>Only JACK&apos;s server can change its buffer size while the app plays</source>
+        <translation>Nur der Server von JACK kann seine Puffergröße ändern, während die App spielt</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server kept its buffer size of %1 samples (asked for %2): %3</source>
+        <translation>Der Server von JACK hat seine Puffergröße von %1 Samples behalten (angefordert: %2): %3</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server took the request for %1 samples but still runs at %2: another program may hold the size. The size chosen is asked for again at the next start</source>
+        <translation>Der Server von JACK hat die Anfrage nach %1 Samples angenommen, läuft aber weiter mit %2: Ein anderes Programm hält womöglich die Größe fest. Die gewählte Größe wird beim nächsten Start erneut angefordert</translation>
+    </message>
+    <message>
         <source>Playing through %1 until %2 is back</source>
         <translation>Wiedergabe über %1, bis %2 wieder da ist</translation>
     </message>
@@ -5777,8 +5789,8 @@ Tipp sie im Tab Chart ein oder füge sie ein.</translation>
         <translation>Die Sprache des Computers</translation>
     </message>
     <message>
-        <source>With JACK the audio server sets the buffer size: the size chosen here is asked for from the next start.</source>
-        <translation>Bei JACK legt der Audioserver die Puffergröße fest: Die hier gewählte Größe wird ab dem nächsten Start angefordert.</translation>
+        <source>With JACK the audio server sets the buffer size: Apply asks it for the size chosen here, and the sound comes back a moment later at it. The whole audio server changes size, so other programs playing through it follow too.</source>
+        <translation>Bei JACK legt der Audioserver die Puffergröße fest: Übernehmen fordert die hier gewählte Größe an, und der Ton kommt einen Moment später in dieser Größe zurück. Der ganze Audioserver ändert seine Größe, daher folgen auch andere Programme, die über ihn spielen.</translation>
     </message>
     <message>
         <source>JACK runs at %1 samples now (%2 ms).</source>

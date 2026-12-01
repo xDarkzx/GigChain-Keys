@@ -819,8 +819,9 @@ void SettingsController::showChosenJackBuffer()
 QString SettingsController::bufferNote() const
 {
     if (m_pending.driver != engine::AudioDriver::Jack) return {};
-    QString general = tr("With JACK the audio server sets the buffer size: the size chosen here is asked for "
-                               "from the next start.");
+    QString general = tr("With JACK the audio server sets the buffer size: Apply asks it for the size chosen here, and "
+                         "the sound comes back a moment later at it. The whole audio server changes size, so other "
+                         "programs playing through it follow too.");
     if (m_serverFrames == 0 || m_loaded.sampleRate == 0) return general;
     return tr("JACK runs at %1 samples now (%2 ms).").arg(m_serverFrames).arg(1000.0 * m_serverFrames / m_loaded.sampleRate, 0, 'f', 1)
            + u" "_s + general;

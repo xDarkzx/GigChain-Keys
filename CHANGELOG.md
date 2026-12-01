@@ -17,6 +17,13 @@ Downloads for every version are on the
   where it is installed there. Older setlists gain this the next time they
   are saved, for each plugin installed on the computer saving them. Asked
   for on GitHub (#107).
+- **JACK: a new buffer size applies at once.** With JACK (and PipeWire's
+  JACK), Apply in Settings > Audio now asks the audio server for the size
+  chosen, and the sound comes back a moment later at it: no restart, no
+  reloading the setlist. The whole audio server changes size, so other
+  programs playing through it follow too. If the server refuses or keeps
+  another size, you are told why, and the size is asked for again at the
+  next start. Asked for on GitHub (#109).
 
 ### Fixed
 

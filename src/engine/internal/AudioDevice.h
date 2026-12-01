@@ -130,6 +130,11 @@ public:
     // The block size the audio server runs at now: JACK's, when it changed
     // after the open (the stream follows it, #106); else maxBlock().
     [[nodiscard]] int serverBlock() const { return m_serverFrames > 0 ? static_cast<int>(m_serverFrames) : m_maxBlock; }
+    // JACK only: asks the server to run at `frames` while the stream plays
+    // (#109), through the stream's own client, and waits (up to a second)
+    // for the stream to follow; serverBlock() is the new size then. An error
+    // says why not (the server refused, or still runs at its old size).
+    core::Result<void> askServerSize(unsigned int frames);
     // The outputs opened (2 when only the mix's).
     [[nodiscard]] int outputChannels() const { return m_outputChannels; }
     // Audio thread, inside the render callback only: outputs 3 and up for

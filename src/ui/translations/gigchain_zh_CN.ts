@@ -1197,6 +1197,18 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>音频服务器更改了缓冲区大小：%1 以 %2 个采样（%3 毫秒）重新播放</translation>
     </message>
     <message>
+        <source>Only JACK&apos;s server can change its buffer size while the app plays</source>
+        <translation>只有 JACK 服务器能在应用播放时更改缓冲区大小</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server kept its buffer size of %1 samples (asked for %2): %3</source>
+        <translation>JACK 服务器保留了 %1 个采样的缓冲区大小（请求的是 %2）：%3</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server took the request for %1 samples but still runs at %2: another program may hold the size. The size chosen is asked for again at the next start</source>
+        <translation>JACK 服务器接受了 %1 个采样的请求，但仍以 %2 运行：可能有其他程序占用了这个大小。所选大小会在下次启动时再次请求</translation>
+    </message>
+    <message>
         <source>Playing through %1 until %2 is back</source>
         <translation>在 %2 回来之前通过 %1 发声</translation>
     </message>
@@ -5678,8 +5690,8 @@ Type or paste them in the Chart tab.</source>
         <translation>电脑的语言</translation>
     </message>
     <message>
-        <source>With JACK the audio server sets the buffer size: the size chosen here is asked for from the next start.</source>
-        <translation>使用 JACK 时，缓冲区大小由音频服务器决定：此处选择的大小将从下次启动时开始请求。</translation>
+        <source>With JACK the audio server sets the buffer size: Apply asks it for the size chosen here, and the sound comes back a moment later at it. The whole audio server changes size, so other programs playing through it follow too.</source>
+        <translation>使用 JACK 时，缓冲区大小由音频服务器决定：“应用”会向它请求这里选择的大小，片刻后声音就以该大小恢复。整个音频服务器都会改变大小，因此通过它播放的其他程序也会随之改变。</translation>
     </message>
     <message>
         <source>JACK runs at %1 samples now (%2 ms).</source>

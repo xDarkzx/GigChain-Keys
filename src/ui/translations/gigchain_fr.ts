@@ -1213,6 +1213,18 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
         <translation>Le serveur audio a changé sa taille de tampon : %1 rejoue à %2 échantillons (%3 ms)</translation>
     </message>
     <message>
+        <source>Only JACK&apos;s server can change its buffer size while the app plays</source>
+        <translation>Seul le serveur JACK peut changer sa taille de tampon pendant que l&apos;app joue</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server kept its buffer size of %1 samples (asked for %2): %3</source>
+        <translation>Le serveur JACK a gardé sa taille de tampon de %1 échantillons (demandé : %2) : %3</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server took the request for %1 samples but still runs at %2: another program may hold the size. The size chosen is asked for again at the next start</source>
+        <translation>Le serveur JACK a accepté la demande de %1 échantillons mais tourne toujours à %2 : un autre programme impose peut-être sa taille. La taille choisie sera redemandée au prochain démarrage</translation>
+    </message>
+    <message>
         <source>Playing through %1 until %2 is back</source>
         <translation>Lecture par %1 jusqu’au retour de %2</translation>
     </message>
@@ -5754,8 +5766,8 @@ Tapez-les ou collez-les dans l’onglet Grille.</translation>
         <translation>La langue de l’ordinateur</translation>
     </message>
     <message>
-        <source>With JACK the audio server sets the buffer size: the size chosen here is asked for from the next start.</source>
-        <translation>Avec JACK, le serveur audio fixe la taille du tampon : la taille choisie ici est demandée dès le prochain démarrage.</translation>
+        <source>With JACK the audio server sets the buffer size: Apply asks it for the size chosen here, and the sound comes back a moment later at it. The whole audio server changes size, so other programs playing through it follow too.</source>
+        <translation>Avec JACK, le serveur audio fixe la taille du tampon : Appliquer lui demande la taille choisie ici, et le son revient un instant plus tard à cette taille. Tout le serveur audio change de taille, donc les autres programmes qui jouent par lui suivent aussi.</translation>
     </message>
     <message>
         <source>JACK runs at %1 samples now (%2 ms).</source>
