@@ -433,6 +433,38 @@
    "en": "Not now",
    "t": "Ahora no"
   },
+  "d9ad48bcc901": {
+   "en": "<a href=\"index.html\">Download GigChain Keys</a>",
+   "t": "<a href=\"index.html\">Descargar GigChain Keys</a>"
+  },
+  "515e5ffa3c7b": {
+   "en": "<a href=\"mainstage-for-windows.html\">MainStage for Windows?</a>",
+   "t": "<a href=\"mainstage-for-windows.html\">¿MainStage para Windows?</a>"
+  },
+  "c3edda68411f": {
+   "en": "<a href=\"free-mainstage-alternatives.html\">Free MainStage alternatives</a>",
+   "t": "<a href=\"free-mainstage-alternatives.html\">Alternativas gratuitas a MainStage</a>"
+  },
+  "f772b815ac64": {
+   "en": "<a href=\"play-vst-plugins-live.html\">Play VST plugins live without a DAW</a>",
+   "t": "<a href=\"play-vst-plugins-live.html\">Tocar plugins VST en vivo sin DAW</a>"
+  },
+  "08dbbcfde781": {
+   "en": "<a href=\"cantabile-alternative.html\">Cantabile alternative</a>",
+   "t": "<a href=\"cantabile-alternative.html\">Alternativa a Cantabile</a>"
+  },
+  "5c00866973cc": {
+   "en": "<a href=\"gig-performer-alternative.html\">Gig Performer alternative</a>",
+   "t": "<a href=\"gig-performer-alternative.html\">Alternativa a Gig Performer</a>"
+  },
+  "630264c48a05": {
+   "en": "<a href=\"carla-vs-gigchain-keys.html\">Carla vs GigChain Keys</a>",
+   "t": "<a href=\"carla-vs-gigchain-keys.html\">Carla o GigChain Keys</a>"
+  },
+  "95b35269295a": {
+   "en": "<a href=\"support.html\">Support GigChain Keys</a>",
+   "t": "<a href=\"support.html\">Apoyar GigChain Keys</a>"
+  },
   "35ec8d316d80": {
    "en": "GigChain Keys is free software under the GNU GPL, version 3 or later.",
    "t": "GigChain Keys es software libre bajo la licencia GNU GPL, versión 3 o posterior."
