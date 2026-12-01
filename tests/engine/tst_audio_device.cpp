@@ -338,7 +338,86 @@ private slots:
         QVERIFY2(joined(notices).contains(u"until it is back"_s) || joined(notices).contains(u"No audio output"_s),
                  qPrintable(joined(notices)));
     }
+
+    // #109: a new buffer size applies while the app plays: the JACK server is
+    // asked for it through the stream's own client, and the stream follows.
+    void aNewSizeIsAskedOfTheJackServer()
+    {
+        if (QStandardPaths::findExecutable(u"jackd"_s).isEmpty()) QSKIP("jackd is not installed");
+        const QByteArray server = "gigchain-test-size";
+        qputenv("JACK_DEFAULT_SERVER", server);
+        QProcess jackd;
+        const auto stop = qScopeGuard([&jackd] {
+            qunsetenv("JACK_DEFAULT_SERVER");
+            if (jackd.state() == QProcess::NotRunning) return;
+            jackd.terminate();
+            if (!jackd.waitForFinished(3000)) jackd.kill();
+            jackd.waitForFinished(3000);
+        });
+        jackd.setProcessChannelMode(QProcess::MergedChannels);
+        jackd.start(u"jackd"_s, {u"-n"_s, QString::fromLatin1(server), u"-d"_s, u"dummy"_s, u"-r"_s, u"48000"_s,
+                                 u"-p"_s, u"256"_s});
+        QVERIFY2(jackd.waitForStarted(), qPrintable(jackd.errorString()));
+        std::optional<QString> name;
+        for (int i = 0; i < 100 && !name; ++i) {
+            const auto outputs = AudioDevice::listOutputs();
+            const auto found = std::ranges::find_if(outputs, [](const AudioDeviceInfo& d) { return d.api == AudioApi::Jack; });
+            if (found != outputs.end()) name = found->name;
+            else std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        }
+        QVERIFY2(name.has_value(), jackd.readAll().constData());
+
+        AudioDevice device;
+        std::atomic<int> blocks{0};
+        std::atomic<int> lastFrames{0};
+        const auto opened = device.open(DeviceChoice{.api = AudioApi::Jack, .name = *name}, 256,
+                                        [&](AudioBlock out, const AudioInputs&) {
+            std::fill_n(out.left, out.frames, 0.0F);
+            std::fill_n(out.right, out.frames, 0.0F);
+            lastFrames.store(static_cast<int>(out.frames));
+            blocks.fetch_add(1);
+        });
+        QVERIFY2(opened.has_value(), opened ? "" : qPrintable(opened.error().message));
+        waitForBlocks(blocks, 5);
+        QCOMPARE(device.serverBlock(), 256);
+
+        // Smaller, for the stage: the server and the stream both run at it.
+        const auto smaller = device.askServerSize(128);
+        QVERIFY2(smaller.has_value(), smaller ? "" : qPrintable(smaller.error().message));
+        QCOMPARE(device.serverBlock(), 128);
+        blocks = 0;
+        waitForBlocks(blocks, 5);
+        QCOMPARE(lastFrames.load(), 128);
+        QVERIFY(device.isOpen()); // followed, not opened again
+
+        // Bigger than the stream was opened at (rendered in pieces of it).
+        const auto bigger = device.askServerSize(512);
+        QVERIFY2(bigger.has_value(), bigger ? "" : qPrintable(bigger.error().message));
+        QCOMPARE(device.serverBlock(), 512);
+        blocks = 0;
+        waitForBlocks(blocks, 5);
+        QVERIFY(blocks.load() >= 5);
+
+        // More than any server runs at: refused, said why, and nothing changes.
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"kept its buffer size of 512 samples.*out of range"_s));
+        const auto tooBig = device.askServerSize(16384);
+        QVERIFY(!tooBig.has_value());
+        QVERIFY2(tooBig.error().message.contains(u"out of range"_s), qPrintable(tooBig.error().message));
+        QCOMPARE(device.serverBlock(), 512);
+        QVERIFY(device.poll().empty()); // (the follows were said already: nothing left to tell)
+        device.close();
+    }
 #endif
+
+    // Only JACK's server changes size while the app plays (#109): other
+    // outputs, or none open, say so.
+    void aSizeIsAskedOnlyOfAJackServer()
+    {
+        AudioDevice device;
+        const auto none = device.askServerSize(128);
+        QVERIFY(!none.has_value());
+        QVERIFY2(none.error().message.contains(u"Only JACK"_s), qPrintable(none.error().message));
+    }
 
     // #81: while a stop is under way the callback plays silence and calls no
     // plugin (PipeWire's JACK cancels the audio thread: never inside a plugin),

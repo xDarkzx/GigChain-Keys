@@ -1197,6 +1197,18 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>Аудиосервер изменил размер буфера: %1 снова играет с %2 сэмплами (%3 мс)</translation>
     </message>
     <message>
+        <source>Only JACK&apos;s server can change its buffer size while the app plays</source>
+        <translation>Только сервер JACK может менять размер буфера, пока приложение играет</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server kept its buffer size of %1 samples (asked for %2): %3</source>
+        <translation>Сервер JACK оставил размер буфера %1 сэмплов (запрошено %2): %3</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server took the request for %1 samples but still runs at %2: another program may hold the size. The size chosen is asked for again at the next start</source>
+        <translation>Сервер JACK принял запрос на %1 сэмплов, но всё ещё работает на %2: возможно, размер удерживает другая программа. Выбранный размер будет запрошен снова при следующем запуске</translation>
+    </message>
+    <message>
         <source>Playing through %1 until %2 is back</source>
         <translation>Звук идёт через %1, пока не вернётся %2</translation>
     </message>
@@ -5686,8 +5698,8 @@ Type or paste them in the Chart tab.</source>
         <translation>Язык компьютера</translation>
     </message>
     <message>
-        <source>With JACK the audio server sets the buffer size: the size chosen here is asked for from the next start.</source>
-        <translation>С JACK размер буфера задаёт аудиосервер: выбранный здесь размер запрашивается со следующего запуска.</translation>
+        <source>With JACK the audio server sets the buffer size: Apply asks it for the size chosen here, and the sound comes back a moment later at it. The whole audio server changes size, so other programs playing through it follow too.</source>
+        <translation>С JACK размер буфера задаёт аудиосервер: «Применить» запрашивает у него выбранный здесь размер, и звук через мгновение возвращается уже с ним. Размер меняется у всего аудиосервера, поэтому другие программы, играющие через него, тоже переходят на него.</translation>
     </message>
     <message>
         <source>JACK runs at %1 samples now (%2 ms).</source>

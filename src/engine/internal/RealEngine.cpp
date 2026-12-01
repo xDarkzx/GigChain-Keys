@@ -645,6 +645,13 @@ core::Result<void> RealEngine::setAudioSetup(const AudioSetup& setup)
         return opened;
     }
     syncPluginsToDevice();
+    // With JACK the stream opens at the server's size: the size chosen is
+    // asked of the server, and the stream follows it (#109).
+    if (setup.driver == AudioDriver::Jack && setup.bufferFrames > 0 && std::cmp_not_equal(m_audio.serverBlock(), setup.bufferFrames)) {
+        if (auto asked = m_audio.askServerSize(setup.bufferFrames); !asked) { // (logged)
+            m_pendingNotices.push_back(Notice::warning(asked.error().message));
+        }
+    }
     qCInfo(lcEngine).noquote() << "Audio setup changed:" << statusText();
     return {};
 }

@@ -1247,6 +1247,18 @@ Chord को [brackets] में ठीक उस शब्द से पहल
         <translation>ऑडियो सर्वर ने अपना बफ़र साइज़ बदला: %1 फिर से %2 सैंपल (%3 ms) पर बजता है</translation>
     </message>
     <message>
+        <source>Only JACK&apos;s server can change its buffer size while the app plays</source>
+        <translation>ऐप के बजते समय केवल JACK का सर्वर ही अपना बफ़र आकार बदल सकता है</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server kept its buffer size of %1 samples (asked for %2): %3</source>
+        <translation>JACK के सर्वर ने अपना बफ़र आकार %1 सैंपल ही रखा (माँगा गया: %2): %3</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server took the request for %1 samples but still runs at %2: another program may hold the size. The size chosen is asked for again at the next start</source>
+        <translation>JACK के सर्वर ने %1 सैंपल का अनुरोध स्वीकार किया, पर अब भी %2 पर चल रहा है: शायद कोई और प्रोग्राम आकार थामे हुए है। चुना गया आकार अगली बार शुरू होने पर फिर माँगा जाएगा</translation>
+    </message>
+    <message>
         <source>Playing through %1 until %2 is back</source>
         <translation>%2 वापस आने तक %1 से बज रहा है</translation>
     </message>
@@ -5917,8 +5929,8 @@ Type or paste them in the Chart tab.</source>
         <translation>कंप्यूटर की भाषा</translation>
     </message>
     <message>
-        <source>With JACK the audio server sets the buffer size: the size chosen here is asked for from the next start.</source>
-        <translation>JACK में बफ़र साइज़ ऑडियो सर्वर तय करता है: यहाँ चुना गया साइज़ अगली बार शुरू करने से माँगा जाता है।</translation>
+        <source>With JACK the audio server sets the buffer size: Apply asks it for the size chosen here, and the sound comes back a moment later at it. The whole audio server changes size, so other programs playing through it follow too.</source>
+        <translation>JACK में बफ़र आकार ऑडियो सर्वर तय करता है: लागू करें उससे यहाँ चुना गया आकार माँगता है, और आवाज़ एक पल बाद उसी आकार पर लौट आती है। पूरा ऑडियो सर्वर आकार बदलता है, इसलिए उससे बजने वाले दूसरे प्रोग्राम भी साथ बदलते हैं।</translation>
     </message>
     <message>
         <source>JACK runs at %1 samples now (%2 ms).</source>

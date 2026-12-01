@@ -8,6 +8,16 @@ Downloads for every version are on the
 
 ## [Unreleased]
 
+### Added
+
+- **JACK: a new buffer size applies at once.** With JACK (and PipeWire's
+  JACK), Apply in Settings > Audio now asks the audio server for the size
+  chosen, and the sound comes back a moment later at it: no restart, no
+  reloading the setlist. The whole audio server changes size, so other
+  programs playing through it follow too. If the server refuses or keeps
+  another size, you are told why, and the size is asked for again at the
+  next start. Asked for on GitHub (#109).
+
 ### Fixed
 
 - **JACK on PipeWire: no more sound cut every second when the audio graph

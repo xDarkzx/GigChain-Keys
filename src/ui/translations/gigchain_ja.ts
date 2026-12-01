@@ -1201,6 +1201,18 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>オーディオサーバーがバッファサイズを変更しました: %1 を %2 サンプル (%3 ms) で再び鳴らします</translation>
     </message>
     <message>
+        <source>Only JACK&apos;s server can change its buffer size while the app plays</source>
+        <translation>アプリの再生中にバッファーサイズを変更できるのは JACK のサーバーだけです</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server kept its buffer size of %1 samples (asked for %2): %3</source>
+        <translation>JACK のサーバーはバッファーサイズを %1 サンプルのまま維持しました（要求: %2）: %3</translation>
+    </message>
+    <message>
+        <source>JACK&apos;s server took the request for %1 samples but still runs at %2: another program may hold the size. The size chosen is asked for again at the next start</source>
+        <translation>JACK のサーバーは %1 サンプルの要求を受け付けましたが、まだ %2 で動作しています。別のプログラムがサイズを固定している可能性があります。選んだサイズは次回の起動時に再び要求されます</translation>
+    </message>
+    <message>
         <source>Playing through %1 until %2 is back</source>
         <translation>%2 が戻るまで %1 から鳴っています</translation>
     </message>
@@ -5688,8 +5700,8 @@ Type or paste them in the Chart tab.</source>
         <translation>コンピューターの言語</translation>
     </message>
     <message>
-        <source>With JACK the audio server sets the buffer size: the size chosen here is asked for from the next start.</source>
-        <translation>JACK ではバッファサイズはオーディオサーバーが決めます。ここで選んだサイズは次回の起動から要求されます。</translation>
+        <source>With JACK the audio server sets the buffer size: Apply asks it for the size chosen here, and the sound comes back a moment later at it. The whole audio server changes size, so other programs playing through it follow too.</source>
+        <translation>JACK ではバッファーサイズをオーディオサーバーが決めます。「適用」でここで選んだサイズをサーバーに要求し、少し後にそのサイズで音が戻ります。オーディオサーバー全体のサイズが変わるため、そこを通して鳴っている他のプログラムも同じサイズになります。</translation>
     </message>
     <message>
         <source>JACK runs at %1 samples now (%2 ms).</source>

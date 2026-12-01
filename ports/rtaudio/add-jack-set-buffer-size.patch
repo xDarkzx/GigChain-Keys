@@ -1,0 +1,84 @@
+diff --git a/RtAudio.cpp b/RtAudio.cpp
+index 0914f97..f75bbe3 100644
+--- a/RtAudio.cpp
++++ b/RtAudio.cpp
+@@ -149,6 +149,7 @@ public:
+   RtAudioErrorType startStream( void ) override;
+   RtAudioErrorType stopStream( void ) override;
+   RtAudioErrorType abortStream( void ) override;
++  RtAudioErrorType setServerBufferSize( unsigned int frames ) override;
+ 
+   // This function is intended for internal use only.  It must be
+   // public because it is called by the internal callback handler,
+@@ -3179,6 +3180,31 @@ RtAudioErrorType RtApiJack :: abortStream( void )
+   return stopStream();
+ }
+ 
++// Asks the server for another block size, through the stream's own client
++// (with PipeWire's JACK the size a client asks for is that client's, so it
++// must be the stream's). The stream follows the new size (callbackEvent).
++// Failures are returned with their text, not sent to the error callback.
++RtAudioErrorType RtApiJack :: setServerBufferSize( unsigned int frames )
++{
++  JackHandle *handle = (JackHandle *) stream_.apiHandle;
++  if ( stream_.state == STREAM_CLOSED || handle == 0 || handle->client == 0 ) {
++    errorText_ = "RtApiJack::setServerBufferSize(): no stream is open!";
++    return RTAUDIO_INVALID_USE;
++  }
++  if ( frames == 0 || frames > handle->maxFrames ) {
++    errorText_ = "RtApiJack::setServerBufferSize(): the size is out of range!";
++    return RTAUDIO_INVALID_PARAMETER;
++  }
++  int result = jack_set_buffer_size( handle->client, (jack_nframes_t) frames );
++  if ( result != 0 ) {
++    errorStream_ << "RtApiJack::setServerBufferSize(): the server refused " << frames << " frames (error " << result << ").";
++    errorText_ = errorStream_.str();
++    errorStream_.str( "" );
++    return RTAUDIO_SYSTEM_ERROR;
++  }
++  return RTAUDIO_NO_ERROR;
++}
++
+ // This function will be called by a spawned thread when the user
+ // callback function signals that the stream should be stopped or
+ // aborted.  It is necessary to handle it this way because the
+diff --git a/RtAudio.h b/RtAudio.h
+index e767ddb..4fecff9 100644
+--- a/RtAudio.h
++++ b/RtAudio.h
+@@ -621,6 +621,15 @@ class RTAUDIO_DLL_PUBLIC RtAudio
+   */
+   long getStreamLatency( void );
+ 
++  //! Asks the audio server to run at another block size (JACK only).
++  /*!
++    The open stream follows the server's new size. Returns
++    RTAUDIO_NO_ERROR when the server took the request; otherwise an
++    error type, with getErrorText() saying why. Other APIs return
++    RTAUDIO_INVALID_USE: their size is chosen when the stream opens.
++  */
++  RtAudioErrorType setServerBufferSize( unsigned int frames );
++
+   //! Returns actual sample rate in use by the (open) stream.
+   /*!
+     On some systems, the sample rate used may be slightly different
+@@ -766,6 +775,11 @@ public:
+   virtual RtAudioErrorType abortStream( void ) = 0;
+   const std::string getErrorText( void ) const { return errorText_; }
+   long getStreamLatency( void );
++  virtual RtAudioErrorType setServerBufferSize( unsigned int /*frames*/ )
++  {
++    errorText_ = "RtApi::setServerBufferSize(): this API chooses the size when the stream opens.";
++    return RTAUDIO_INVALID_USE;
++  }
+   unsigned int getStreamSampleRate( void );
+   virtual double getStreamTime( void ) const { return stream_.streamTime; }
+   virtual void setStreamTime( double time );
+@@ -921,6 +935,7 @@ inline const std::string RtAudio :: getErrorText( void ) { return rtapi_->getErr
+ inline bool RtAudio :: isStreamOpen( void ) const { return rtapi_->isStreamOpen(); }
+ inline bool RtAudio :: isStreamRunning( void ) const { return rtapi_->isStreamRunning(); }
+ inline long RtAudio :: getStreamLatency( void ) { return rtapi_->getStreamLatency(); }
++inline RtAudioErrorType RtAudio :: setServerBufferSize( unsigned int frames ) { return rtapi_->setServerBufferSize( frames ); }
+ inline unsigned int RtAudio :: getStreamSampleRate( void ) { return rtapi_->getStreamSampleRate(); }
+ inline double RtAudio :: getStreamTime( void ) { return rtapi_->getStreamTime(); }
+ inline void RtAudio :: setStreamTime( double time ) { return rtapi_->setStreamTime( time ); }
