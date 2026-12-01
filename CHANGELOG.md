@@ -15,7 +15,8 @@ Downloads for every version are on the
   another computer with the same plugins in other folders (another home
   folder, another yabridge folder), every instrument and effect loads from
   where it is installed there. Older setlists gain this the next time they
-  are saved. Asked for on GitHub (#107).
+  are saved, for each plugin installed on the computer saving them. Asked
+  for on GitHub (#107).
 
 ### Fixed
 

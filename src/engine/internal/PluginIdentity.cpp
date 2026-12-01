@@ -43,8 +43,11 @@ int stampClassIds(core::Setlist& setlist, const std::vector<PluginInfo>& plugins
 {
     int changed = 0;
     forEachSlot(setlist, [&](core::PluginSlot& slot) {
+        // Only a slot whose class id is not known yet: one already known is
+        // what the slot means, never replaced by whatever sits at its path.
+        if (!slot.classId.isEmpty()) return;
         const PluginInfo* plugin = byFile(plugins, slot.pluginId);
-        if (!plugin || plugin->classId.isEmpty() || plugin->classId == slot.classId) return;
+        if (!plugin || plugin->classId.isEmpty()) return;
         slot.classId = plugin->classId;
         ++changed;
     });
@@ -55,10 +58,16 @@ std::vector<RelocatedPlugin> relocateByClassId(core::Setlist& setlist, const std
 {
     std::vector<RelocatedPlugin> moved;
     forEachSlot(setlist, [&](core::PluginSlot& slot) {
-        if (slot.classId.isEmpty() || byFile(plugins, slot.pluginId)) return;
-        const auto found = std::ranges::find_if(plugins, [&slot](const PluginInfo& p) {
+        if (slot.classId.isEmpty()) return;
+        const auto sameClass = [&slot](const PluginInfo& p) {
             return QString::compare(p.classId, slot.classId, Qt::CaseInsensitive) == 0;
-        });
+        };
+        // At its saved path and the same plugin (or one whose class id is not
+        // known): it stays. Another plugin there is not taken for it.
+        if (const PluginInfo* atPath = byFile(plugins, slot.pluginId); atPath && (atPath->classId.isEmpty() || sameClass(*atPath))) {
+            return;
+        }
+        const auto found = std::ranges::find_if(plugins, sameClass);
         if (found == plugins.end()) return;
         moved.push_back(RelocatedPlugin{.name = slot.displayName, .from = slot.pluginId, .to = found->id});
         slot.pluginId = found->id;

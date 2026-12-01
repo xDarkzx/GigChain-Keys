@@ -90,6 +90,25 @@ private slots:
         QVERIFY(setlist == before);
     }
 
+    void aDifferentPluginAtTheSavedPathIsNotTakenForIt()
+    {
+        // Here the saved path holds another plugin (the EQ); the one the
+        // setlist means (by class id) is installed elsewhere: that one plays.
+        std::vector<PluginInfo> plugins = installedHere();
+        plugins.push_back(PluginInfo{.id = u"/home/a/.vst3/Analog Lab V.vst3"_s, .name = u"EQ v2"_s, .classId = kEqId});
+        core::Setlist setlist = setlistWith(slot(u"/home/a/.vst3/Analog Lab V.vst3"_s, u"Analog Lab V"_s, kLabId),
+                                            slot(u"/home/b/.vst3/EQ.vst3"_s, u"EQ"_s, kEqId));
+        const auto moved = relocateByClassId(setlist, plugins);
+        QCOMPARE(moved.size(), std::size_t{1});
+        const core::Channel& channel = setlist.songs.at(0).patches.at(0).channels.at(0);
+        QCOMPARE(channel.instrument->pluginId, u"/home/b/.vst3/yabridge/Analog Lab V.vst3"_s);
+        // And saving never swaps a slot's class id for another plugin's.
+        core::Setlist kept = setlistWith(slot(u"/home/a/.vst3/Analog Lab V.vst3"_s, u"Analog Lab V"_s, kLabId),
+                                         slot(u"/home/b/.vst3/EQ.vst3"_s, u"EQ"_s, kEqId));
+        QCOMPARE(stampClassIds(kept, plugins), 0);
+        QCOMPARE(kept.songs.at(0).patches.at(0).channels.at(0).instrument->classId, kLabId);
+    }
+
     void withoutAClassIdOrAMatchNothingMoves()
     {
         // An older setlist (no class id), and a plugin not installed here at all.
