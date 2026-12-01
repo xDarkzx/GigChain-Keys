@@ -6,6 +6,12 @@
 # And fix-pulse-leaks.patch: PulseAudio's device listing never gave back its
 # three requests, and closing a stream never freed its conversion buffer
 # (found by LeakSanitizer, the linux-asan build).
+# And fix-jack-buffer-size-change.patch (#106): a JACK stream took the server's
+# block size once, at open, and refused every cycle of another size; PipeWire's
+# graph changes size as clients come and go (and its JACK reports a size at
+# open that the graph may not run at), so the sound stopped, and opening the
+# stream again met the same mismatch, every second. The stream now follows the
+# server's size (up to 8192 frames), saying so once, with both sizes.
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO thestk/rtaudio
@@ -16,6 +22,7 @@ vcpkg_from_github(
         fix-pulse.patch
         fix-mmcss-handle-leak.patch
         fix-pulse-leaks.patch
+        fix-jack-buffer-size-change.patch
 )
 
 string(COMPARE EQUAL "${VCPKG_CRT_LINKAGE}" "static" RTAUDIO_STATIC_MSVCRT)

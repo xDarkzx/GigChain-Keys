@@ -1189,6 +1189,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>Нет доступного аудиовыхода (%1): звук вернётся, когда какой-нибудь подключат</translation>
     </message>
     <message>
+        <source>The audio server keeps changing its buffer size (%1 samples now): %2 cannot play at it. Choose the output again in Settings &gt; Audio, or restart the app</source>
+        <translation>Аудиосервер постоянно меняет размер буфера (сейчас %1 сэмплов): %2 не может так играть. Выберите выход заново в Настройки &gt; Аудио или перезапустите приложение</translation>
+    </message>
+    <message>
         <source>The audio server changed its buffer size: %1 plays again at %2 samples (%3 ms)</source>
         <translation>Аудиосервер изменил размер буфера: %1 снова играет с %2 сэмплами (%3 мс)</translation>
     </message>
@@ -1203,6 +1207,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
     <message>
         <source>Playing through %1</source>
         <translation>Звук идёт через %1</translation>
+    </message>
+    <message>
+        <source>%1 is plugged in but would not open (%2): the app keeps trying, less often</source>
+        <translation>%1 подключено, но не открылось (%2): приложение продолжает пытаться, всё реже</translation>
     </message>
     <message>
         <source>No audio output is available: %1</source>

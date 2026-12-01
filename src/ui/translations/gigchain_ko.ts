@@ -1189,6 +1189,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>사용할 수 있는 오디오 출력이 없습니다(%1): 출력을 연결하면 소리가 돌아옵니다</translation>
     </message>
     <message>
+        <source>The audio server keeps changing its buffer size (%1 samples now): %2 cannot play at it. Choose the output again in Settings &gt; Audio, or restart the app</source>
+        <translation>오디오 서버가 버퍼 크기를 계속 바꾸고 있습니다(지금 %1 샘플): %2에서 재생할 수 없습니다. 설정 &gt; 오디오에서 출력을 다시 고르거나 앱을 다시 시작하세요</translation>
+    </message>
+    <message>
         <source>The audio server changed its buffer size: %1 plays again at %2 samples (%3 ms)</source>
         <translation>오디오 서버의 버퍼 크기가 바뀌었습니다: %1이(가) %2 샘플(%3 ms)로 다시 재생됩니다</translation>
     </message>
@@ -1203,6 +1207,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
     <message>
         <source>Playing through %1</source>
         <translation>%1(으)로 소리가 납니다</translation>
+    </message>
+    <message>
+        <source>%1 is plugged in but would not open (%2): the app keeps trying, less often</source>
+        <translation>%1이(가) 연결되어 있지만 열리지 않았습니다(%2): 앱이 점점 더 드물게 계속 시도합니다</translation>
     </message>
     <message>
         <source>No audio output is available: %1</source>

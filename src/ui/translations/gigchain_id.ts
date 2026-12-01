@@ -1217,6 +1217,10 @@ Taruh chord dalam [kurung siku] tepat sebelum kata tempat chord berganti.</trans
         <translation>Tidak ada output audio yang tersedia (%1): suara kembali begitu ada yang dicolokkan</translation>
     </message>
     <message>
+        <source>The audio server keeps changing its buffer size (%1 samples now): %2 cannot play at it. Choose the output again in Settings &gt; Audio, or restart the app</source>
+        <translation>Server audio terus mengubah ukuran buffer-nya (sekarang %1 sampel): %2 tidak bisa berbunyi dengan itu. Pilih lagi output di Pengaturan &gt; Audio, atau mulai ulang aplikasi</translation>
+    </message>
+    <message>
         <source>The audio server changed its buffer size: %1 plays again at %2 samples (%3 ms)</source>
         <translation>Server audio mengubah ukuran buffernya: %1 berbunyi lagi pada %2 sampel (%3 ms)</translation>
     </message>
@@ -1231,6 +1235,10 @@ Taruh chord dalam [kurung siku] tepat sebelum kata tempat chord berganti.</trans
     <message>
         <source>Playing through %1</source>
         <translation>Suara keluar lewat %1</translation>
+    </message>
+    <message>
+        <source>%1 is plugged in but would not open (%2): the app keeps trying, less often</source>
+        <translation>%1 tersambung tetapi tidak mau terbuka (%2): aplikasi terus mencoba, makin jarang</translation>
     </message>
     <message>
         <source>No audio output is available: %1</source>

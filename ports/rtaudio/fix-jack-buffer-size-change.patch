@@ -1,0 +1,87 @@
+diff --git a/RtAudio.cpp b/RtAudio.cpp
+index b13f04e..03e1b06 100644
+--- a/RtAudio.cpp
++++ b/RtAudio.cpp
+@@ -2529,11 +2529,17 @@ struct JackHandle {
+   pthread_cond_t condition;
+   int drainCounter;       // Tracks callback counts when draining
+   bool internalDrain;     // Indicates if stop is initiated from callback or not.
++  unsigned long maxFrames;     // The biggest block the user buffers hold.
++  unsigned long refusedFrames; // The last block size refused (said once, not every cycle).
+ 
+   JackHandle()
+-    :client(0), drainCounter(0), internalDrain(false) { ports[0] = 0; ports[1] = 0; xrun[0] = false; xrun[1] = false; }
++    :client(0), drainCounter(0), internalDrain(false), maxFrames(0), refusedFrames(0) { ports[0] = 0; ports[1] = 0; xrun[0] = false; xrun[1] = false; }
+ };
+ 
++// The biggest JACK block a stream follows without being opened again
++// (PipeWire's largest quantum).
++static const unsigned long RTAUDIO_JACK_MAX_FRAMES = 8192;
++
+ std::string escapeJackPortRegex(std::string &str)
+ {
+   const std::string need_escaping = "()[]{}*+?$^.|\\";
+@@ -2888,9 +2894,16 @@ bool RtApiJack :: probeDeviceOpen( unsigned int deviceId, StreamMode mode, unsig
+   }
+   handle->deviceName[mode] = deviceName;
+ 
+-  // Allocate necessary internal buffers.
++  // Allocate necessary internal buffers. The user buffers have room for the
++  // biggest block a server runs at, not only today's: the server's block size
++  // can change while the stream runs (PipeWire's graph follows its clients'
++  // latencies), and a stream that converts no samples follows it
++  // (callbackEvent) instead of refusing every cycle.
+   unsigned long bufferBytes;
+-  bufferBytes = stream_.nUserChannels[mode] * *bufferSize * formatBytes( stream_.userFormat );
++  unsigned long frameRoom; // (assigned, not initialised: the gotos above jump past it)
++  frameRoom = *bufferSize > RTAUDIO_JACK_MAX_FRAMES ? *bufferSize : RTAUDIO_JACK_MAX_FRAMES;
++  handle->maxFrames = frameRoom;
++  bufferBytes = stream_.nUserChannels[mode] * frameRoom * formatBytes( stream_.userFormat );
+   stream_.userBuffer[mode] = (char *) calloc( bufferBytes, 1 );
+   if ( stream_.userBuffer[mode] == NULL ) {
+     errorText_ = "RtApiJack::probeDeviceOpen: error allocating user buffer memory.";
+@@ -3188,15 +3201,38 @@ bool RtApiJack :: callbackEvent( unsigned long nframes )
+     error( RTAUDIO_WARNING );
+     return FAILURE;
+   }
+-  if ( stream_.bufferSize != nframes ) {
+-    errorText_ = "RtApiJack::callbackEvent(): the JACK buffer size has changed ... cannot process!";
+-    error( RTAUDIO_WARNING );
+-    return FAILURE;
+-  }
+-
+   CallbackInfo *info = (CallbackInfo *) &stream_.callbackInfo;
+   JackHandle *handle = (JackHandle *) stream_.apiHandle;
+ 
++  if ( stream_.bufferSize != nframes ) {
++    char text[200];
++    if ( nframes > 0 && nframes <= handle->maxFrames &&
++         !stream_.doConvertBuffer[0] && !stream_.doConvertBuffer[1] ) {
++      // The server runs at another block size now: the stream follows it.
++      snprintf( text, sizeof( text ), "RtApiJack::callbackEvent(): the JACK buffer size changed from %u to %lu frames: following it",
++                stream_.bufferSize, nframes );
++      stream_.bufferSize = (unsigned int) nframes;
++      handle->refusedFrames = 0;
++      // The callback reads the input the last cycle left, laid out at the old
++      // size: read at the new one, its channels would be mixed up. This one
++      // block's input is silence instead.
++      if ( ( stream_.mode == INPUT || stream_.mode == DUPLEX ) && stream_.userBuffer[1] )
++        memset( stream_.userBuffer[1], 0, stream_.nUserChannels[1] * handle->maxFrames * formatBytes( stream_.userFormat ) );
++      errorText_ = text;
++      error( RTAUDIO_WARNING );
++    }
++    else {
++      if ( handle->refusedFrames != nframes ) {
++        handle->refusedFrames = nframes;
++        snprintf( text, sizeof( text ), "RtApiJack::callbackEvent(): the JACK buffer size has changed (server %lu frames, stream %u) ... cannot process!",
++                  nframes, stream_.bufferSize );
++        errorText_ = text;
++        error( RTAUDIO_WARNING );
++      }
++      return FAILURE;
++    }
++  }
++
+   // Check if we were draining the stream and signal is finished.
+   if ( handle->drainCounter > 3 ) {
+     ThreadHandle threadId;
