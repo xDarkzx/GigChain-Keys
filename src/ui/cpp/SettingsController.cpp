@@ -94,6 +94,8 @@ int savedClickOutput(const QSettings& settings)
     return std::clamp(settings.value(kClickOutputKey, 0).toInt(), 0, core::limits::kMaxOutputPair);
 }
 const QString kChartSizeKey = u"perform/chartTextSize"_s;
+// The main area's tab last used, opened on at the next start (0 the chart, 1 the instrument; #115).
+const QString kMainTabKey = u"session/mainTab"_s;
 constexpr double kDefaultChartSize = 1.7;
 constexpr double kSmallestChartSize = 1.0;
 constexpr double kLargestChartSize = 3.0;
@@ -1076,6 +1078,19 @@ void SettingsController::setChartTextSize(double size)
     if (qFuzzyCompare(kept, chartTextSize()) && m_settings.contains(kChartSizeKey)) return;
     m_settings.setValue(kChartSizeKey, kept);
     emit chartTextSizeChanged();
+}
+
+int SettingsController::mainTab() const
+{
+    const int tab = m_settings.value(kMainTabKey, 0).toInt();
+    return tab == 1 ? 1 : 0;
+}
+
+void SettingsController::setMainTab(int tab)
+{
+    if ((tab != 0 && tab != 1) || tab == mainTab()) return;
+    m_settings.setValue(kMainTabKey, tab);
+    emit mainTabChanged();
 }
 
 void SettingsController::checkInputPermission()

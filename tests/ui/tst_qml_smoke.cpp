@@ -808,6 +808,31 @@ private slots:
         QCOMPARE(tabs->property("currentIndex").toInt(), 0); // the chart tab
     }
 
+    // #115: the main area opens on the tab last used (the Instrument tab opens
+    // the selected plugin's window, which is what some keyboards' screens follow).
+    void theMainAreaReopensOnTheLastTab()
+    {
+        auto* root = m_qml->rootObjects().constFirst();
+        settle();
+        auto* tabs = root->findChild<QObject*>(u"mainTabs"_s);
+        QVERIFY(tabs != nullptr);
+        QCOMPARE(tabs->property("currentIndex").toInt(), 0); // the chart, until another is chosen
+        QVERIFY(tabs->setProperty("currentIndex", 1));
+        settle();
+        QCOMPARE(m_session->settingsController().mainTab(), 1);
+
+        // The next start.
+        m_qml = std::make_unique<QQmlApplicationEngine>();
+        ui::PluginIconProvider::install(*m_qml);
+        m_qml->setInitialProperties(m_session->initialProperties());
+        m_qml->loadFromModule(u"GigChain.Ui"_s, u"Main"_s);
+        QCOMPARE(m_qml->rootObjects().size(), 1);
+        settle();
+        tabs = m_qml->rootObjects().constFirst()->findChild<QObject*>(u"mainTabs"_s);
+        QVERIFY(tabs != nullptr);
+        QCOMPARE(tabs->property("currentIndex").toInt(), 1);
+    }
+
     // On stage with a touch screen: Play, Next part and Loop part are big
     // enough for a finger and work with one; a part tile tapped is where the
     // song goes; a finger slid over the chart scrolls it (and plays nothing,
