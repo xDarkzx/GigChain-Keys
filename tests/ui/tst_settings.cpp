@@ -725,11 +725,14 @@ private slots:
 
         // Keys that ignore case, as the Windows registry's: general/ and General/
         // are one key, kept as it is (never removed as if it were the old one).
+        // (Windows only: elsewhere Qt keeps a custom format's keys case-sensitive.)
+#ifdef Q_OS_WIN
         const QSettings::Format caseIgnored = QSettings::registerFormat(u"uncased"_s, read, write, Qt::CaseInsensitive);
         QSettings windows(m_dir->filePath(u"windows.uncased"_s), caseIgnored);
         windows.setValue(u"general/tuningHz"_s, 442.0);
         QVERIFY(moveGeneralSettings(windows).has_value());
         QCOMPARE(windows.value(u"General/tuningHz"_s).toDouble(), 442.0);
+#endif
 
         // A store that cannot be written: said, not passed over.
         const auto refuse = [](QIODevice&, const QSettings::SettingsMap&) { return false; };
