@@ -102,15 +102,17 @@ constexpr double kLargestChartSize = 3.0;
 const QString kLimiterCeilingKey = u"master/limiterCeilingDb"_s;
 constexpr double kDefaultCeilingDb = -1.0;
 // General: the app's own instruments' A4, and the whole rig's transpose.
-const QString kTuningKey = u"general/tuningHz"_s;
+// (The group is General, capital G: in an INI file, Linux's, general/… is
+// written [%General] and never read back; moveGeneralSettings, #114.)
+const QString kTuningKey = u"General/tuningHz"_s;
 constexpr double kDefaultTuningHz = 440.0;
 constexpr double kLowestTuningHz = 415.3;  // 100 cents under 440
 constexpr double kHighestTuningHz = 466.2; // 100 cents over
-const QString kGlobalTransposeKey = u"general/transpose"_s;
+const QString kGlobalTransposeKey = u"General/transpose"_s;
 // Opening the last setlist: straight into Perform (MainStage's "Open Most Recent Concert in Perform Mode").
-const QString kStartInPerformKey = u"general/startInPerform"_s;
+const QString kStartInPerformKey = u"General/startInPerform"_s;
 // General: at a patch change, the old patch stops at once instead of ringing out.
-const QString kSilencePreviousKey = u"general/silencePreviousPatch"_s;
+const QString kSilencePreviousKey = u"General/silencePreviousPatch"_s;
 // MIDI: middle C named C3 instead of C4 (display only).
 const QString kMiddleCKey = u"midi/middleCOctave"_s;
 // Audio: dropouts told to the player (MainStage's overload message), not only logged.
@@ -118,7 +120,7 @@ const QString kDropoutWarningsKey = u"audio/dropoutWarnings"_s;
 // Audio: the screen kept on while the sound runs (#92: a MIDI keyboard is no activity to the system).
 const QString kKeepScreenOnKey = u"audio/keepScreenOn"_s;
 // Autosave every N minutes (0: never); the choices offered.
-const QString kAutosaveKey = u"general/autosaveMinutes"_s;
+const QString kAutosaveKey = u"General/autosaveMinutes"_s;
 constexpr int kDefaultAutosave = 5;
 constexpr std::array kAutosaveChoices{0, 1, 2, 5, 10, 15};
 

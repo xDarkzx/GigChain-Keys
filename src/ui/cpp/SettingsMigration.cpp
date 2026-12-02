@@ -17,7 +17,8 @@ namespace gigchain::ui {
 bool carryOverSettings(const QSettings& previous, QSettings& current)
 {
     QStringList have = current.allKeys();
-    have.removeAll(Language::kSettingKey); // (the installer's language alone: not settings of this name yet)
+    // (The installer's language alone, general\language as the registry spells it: not settings of this name yet.)
+    have.removeIf([](const QString& key) { return key.compare(Language::kSettingKey, Qt::CaseInsensitive) == 0; });
     if (!have.isEmpty()) return false;     // the current name already has settings
     const QStringList keys = previous.allKeys();
     if (keys.isEmpty()) return false;
@@ -60,6 +61,39 @@ void carryOverPreviousSettings(QSettings& current)
         QSettings previous(parts.at(0), parts.at(1));
         if (carryOverSettings(previous, current)) return;
     }
+}
+
+core::Result<void> moveGeneralSettings(QSettings& settings)
+{
+    // (allKeys spells each key as stored: both spellings listed are two keys;
+    // only general/ listed while General/ is found is one key that ignores case.)
+    const QStringList stored = settings.allKeys();
+    QStringList moved;
+    for (const QString& name : {u"language"_s, u"tuningHz"_s, u"transpose"_s, u"startInPerform"_s,
+                                u"silencePreviousPatch"_s, u"autosaveMinutes"_s}) {
+        const QString now = u"General/"_s + name;
+        const QString before = u"general/"_s + name;
+        if (!stored.contains(before)) continue;
+        if (stored.contains(now)) {
+            settings.remove(before); // stale beside the one in use
+        } else if (!settings.contains(now)) {
+            settings.setValue(now, settings.value(before));
+            settings.remove(before);
+        } else {
+            continue; // one key, case ignored
+        }
+        moved << before;
+    }
+    if (moved.isEmpty()) return {};
+    settings.sync(); // (before status(): a delayed write's error shows)
+    if (settings.status() != QSettings::NoError) {
+        const QString problem = u"Settings > General could not be saved (%1): it may fall back to defaults"_s
+                                    .arg(settings.fileName());
+        qCWarning(lcUi).noquote() << problem;
+        return core::fail(core::ErrorCode::FileWriteFailed, problem);
+    }
+    qCInfo(lcUi).noquote() << "Settings: moved to General/:" << moved.join(u", "_s);
+    return {};
 }
 
 } // namespace gigchain::ui

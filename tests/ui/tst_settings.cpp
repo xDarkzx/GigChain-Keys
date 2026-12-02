@@ -654,6 +654,98 @@ private slots:
         QVERIFY(carryOverSettings(previous, *m_settings));
         QCOMPARE(m_settings->value(u"audio/bufferFrames"_s).toInt(), 128);
         QCOMPARE(m_settings->value(Language::kSettingKey).toString(), u"de"_s);
+
+        // As the Windows registry reports the key the installer writes (general\language).
+        QSettings fresh(m_dir->filePath(u"fresh.ini"_s), QSettings::IniFormat);
+        fresh.setValue(u"general/language"_s, u"fr"_s);
+        QVERIFY(carryOverSettings(previous, fresh));
+        QCOMPARE(fresh.value(u"audio/bufferFrames"_s).toInt(), 128);
+    }
+
+    // #114: Settings > General as Linux saves it (an INI file, where the
+    // group is written [%General]): every choice is read back at the next start.
+    void generalSettingsSavedOnLinuxSurviveARestart()
+    {
+        const QString path = m_dir->filePath(u"linux.conf"_s);
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("[%General]\n"
+                   "autosaveMinutes=10\n"
+                   "language=en\n"
+                   "silencePreviousPatch=true\n"
+                   "startInPerform=true\n"
+                   "transpose=-2\n"
+                   "tuningHz=442\n");
+        file.close();
+
+        QSettings saved(path, QSettings::IniFormat); // the next start
+        QCOMPARE(saved.value(Language::kSettingKey).toString(), u"en"_s);
+        QVERIFY(SettingsController::startInPerform(saved));
+        SettingsController next(*m_engine, *m_doc, saved);
+        QCOMPARE(m_engine->tuningHz, 442.0);
+        QCOMPARE(m_engine->transpose, -2);
+        next.load();
+        QCOMPARE(next.language(), u"en"_s);
+        QCOMPARE(next.tuningHz(), 442.0);
+        QCOMPARE(next.autosaveMinutes(), 10);
+        QVERIFY(next.startInPerformMode());
+        QVERIFY(next.silencePreviousPatch());
+        QCOMPARE(next.globalTranspose(), -2);
+    }
+
+    // #114: Mac kept them as general/…, case and all: moved to General/… once,
+    // and a General/… already there is never overwritten.
+    void lowercaseGeneralSettingsAreMovedOnce()
+    {
+        // Keys that keep their case, as Mac's do (an INI file on Windows ignores it).
+        const auto read = [](QIODevice& device, QSettings::SettingsMap& map) {
+            for (const QByteArray& line : device.readAll().split('\n')) {
+                if (const qsizetype at = line.indexOf('='); at > 0)
+                    map.insert(QString::fromUtf8(line.left(at)), QString::fromUtf8(line.mid(at + 1)));
+            }
+            return true;
+        };
+        const auto write = [](QIODevice& device, const QSettings::SettingsMap& map) {
+            for (auto it = map.cbegin(); it != map.cend(); ++it)
+                device.write(it.key().toUtf8() + '=' + it.value().toString().toUtf8() + '\n');
+            return true;
+        };
+        const QSettings::Format caseKept = QSettings::registerFormat(u"cased"_s, read, write, Qt::CaseSensitive);
+        QSettings mac(m_dir->filePath(u"mac.cased"_s), caseKept);
+        mac.setValue(u"general/tuningHz"_s, 442.0);
+        mac.setValue(u"general/language"_s, u"de"_s);
+        mac.setValue(u"General/language"_s, u"en"_s);
+        QVERIFY(!mac.contains(u"General/tuningHz"_s));
+
+        QVERIFY(moveGeneralSettings(mac).has_value());
+        QCOMPARE(mac.value(u"General/tuningHz"_s).toDouble(), 442.0);
+        QVERIFY(!mac.contains(u"general/tuningHz"_s));
+        QCOMPARE(mac.value(Language::kSettingKey).toString(), u"en"_s); // never overwritten
+        QVERIFY(!mac.contains(u"general/language"_s)); // the stale one gone: a reset never brings it back
+
+        // Keys that ignore case, as the Windows registry's: general/ and General/
+        // are one key, kept as it is (never removed as if it were the old one).
+        // (Windows only: elsewhere Qt keeps a custom format's keys case-sensitive.)
+#ifdef Q_OS_WIN
+        const QSettings::Format caseIgnored = QSettings::registerFormat(u"uncased"_s, read, write, Qt::CaseInsensitive);
+        QSettings windows(m_dir->filePath(u"windows.uncased"_s), caseIgnored);
+        windows.setValue(u"general/tuningHz"_s, 442.0);
+        QVERIFY(moveGeneralSettings(windows).has_value());
+        QCOMPARE(windows.value(u"General/tuningHz"_s).toDouble(), 442.0);
+#endif
+
+        // A store that cannot be written: said, not passed over.
+        const auto refuse = [](QIODevice&, const QSettings::SettingsMap&) { return false; };
+        const QSettings::Format readOnly = QSettings::registerFormat(u"stuck"_s, read, refuse, Qt::CaseSensitive);
+        QFile stuckFile(m_dir->filePath(u"mac.stuck"_s));
+        QVERIFY(stuckFile.open(QIODevice::WriteOnly));
+        stuckFile.write("general/tuningHz=442\n");
+        stuckFile.close();
+        QSettings stuck(stuckFile.fileName(), readOnly);
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"could not be saved"_s));
+        const auto moved = moveGeneralSettings(stuck);
+        QVERIFY(!moved.has_value());
+        QVERIFY2(moved.error().message.contains(u"mac.stuck"_s), qPrintable(moved.error().message));
     }
 
     // #115: the main area's tab (0 the chart, 1 the instrument): kept at once,

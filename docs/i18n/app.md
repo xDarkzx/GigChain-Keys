@@ -43,7 +43,7 @@ program: readable and natural first, perfect later.
   `qt_add_translations` compiles them (`lrelease`) into the app's
   resources at build time, so nothing extra is shipped or installed.
 - **Startup** (`main.cpp`, before the first window): the language is read
-  from the setting (`general/language`, empty for the computer's), and the
+  from the setting (`General/language`, empty for the computer's), and the
   app's translator plus Qt's own (`qtbase_<language>.qm`, standard dialog
   buttons, where Qt has one) are installed.
 - **The installer** (`installer/setup.iss`): a `[Languages]` entry per

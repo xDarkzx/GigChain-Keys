@@ -12,7 +12,7 @@ using namespace Qt::StringLiterals;
 
 namespace gigchain::ui {
 
-const QString Language::kSettingKey = u"general/language"_s;
+const QString Language::kSettingKey = u"General/language"_s; // (General, not general: #114)
 
 const std::vector<Language::Info>& Language::available()
 {
