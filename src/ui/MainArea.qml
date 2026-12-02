@@ -11,6 +11,8 @@ Rectangle {
     required property EditorService editorService
     required property InstrumentWindows instrumentWindows
     required property EngineStatus engineStatus
+    // Remembers the tab: the app opens on the one last used (#115).
+    property SettingsController settings: null
     property bool suspended: false
     property alias currentTab: tabs.currentIndex
 
@@ -60,6 +62,13 @@ Rectangle {
             StageTabButton { text: qsTr("Chart"); width: implicitWidth + 40 }
             StageTabButton { text: qsTr("Instrument"); width: implicitWidth + 40 }
             background: Rectangle { color: Theme.barBottom }
+            // (Kept only once restored: the tabs being built select the first one.)
+            property bool restored: false
+            Component.onCompleted: {
+                if (area.settings !== null) tabs.currentIndex = area.settings.mainTab
+                tabs.restored = true
+            }
+            onCurrentIndexChanged: if (tabs.restored && area.settings !== null) area.settings.mainTab = tabs.currentIndex
         }
         StageDivider { Layout.fillWidth: true }
 
