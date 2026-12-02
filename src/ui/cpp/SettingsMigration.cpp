@@ -63,17 +63,37 @@ void carryOverPreviousSettings(QSettings& current)
     }
 }
 
-void moveGeneralSettings(QSettings& settings)
+core::Result<void> moveGeneralSettings(QSettings& settings)
 {
+    // (allKeys spells each key as stored: both spellings listed are two keys;
+    // only general/ listed while General/ is found is one key that ignores case.)
+    const QStringList stored = settings.allKeys();
+    QStringList moved;
     for (const QString& name : {u"language"_s, u"tuningHz"_s, u"transpose"_s, u"startInPerform"_s,
                                 u"silencePreviousPatch"_s, u"autosaveMinutes"_s}) {
         const QString now = u"General/"_s + name;
         const QString before = u"general/"_s + name;
-        if (settings.contains(now) || !settings.contains(before)) continue;
-        settings.setValue(now, settings.value(before));
-        settings.remove(before);
-        qCInfo(lcUi).noquote() << "Settings: moved" << before << "to" << now;
+        if (!stored.contains(before)) continue;
+        if (stored.contains(now)) {
+            settings.remove(before); // stale beside the one in use
+        } else if (!settings.contains(now)) {
+            settings.setValue(now, settings.value(before));
+            settings.remove(before);
+        } else {
+            continue; // one key, case ignored
+        }
+        moved << before;
     }
+    if (moved.isEmpty()) return {};
+    settings.sync(); // (before status(): a delayed write's error shows)
+    if (settings.status() != QSettings::NoError) {
+        const QString problem = u"Settings > General could not be saved (%1): it may fall back to defaults"_s
+                                    .arg(settings.fileName());
+        qCWarning(lcUi).noquote() << problem;
+        return core::fail(core::ErrorCode::FileWriteFailed, problem);
+    }
+    qCInfo(lcUi).noquote() << "Settings: moved to General/:" << moved.join(u", "_s);
+    return {};
 }
 
 } // namespace gigchain::ui

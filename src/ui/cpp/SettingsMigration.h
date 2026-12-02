@@ -1,5 +1,7 @@
 #pragma once
 
+#include "gigchain/core/Error.h"
+
 class QSettings;
 
 namespace gigchain::ui {
@@ -18,7 +20,10 @@ void carryOverPreviousSettings(QSettings& current);
 // Linux's, a group named general is written [%General] and read back as
 // General). Copies each general/… key still there to General/… unless that is
 // set already, then removes the copied one: Mac kept them case-sensitively.
-// (Where keys ignore case, Windows' registry, General/… is always set already.)
-void moveGeneralSettings(QSettings& settings);
+// A general/… left beside its General/… is removed (a reset of General/…
+// never brings it back). Where keys ignore case, Windows' registry, both
+// spellings are one key: left alone. A store that cannot be written is
+// returned (the settings file, why) and logged.
+[[nodiscard]] core::Result<void> moveGeneralSettings(QSettings& settings);
 
 } // namespace gigchain::ui

@@ -717,10 +717,32 @@ private slots:
         mac.setValue(u"General/language"_s, u"en"_s);
         QVERIFY(!mac.contains(u"General/tuningHz"_s));
 
-        moveGeneralSettings(mac);
+        QVERIFY(moveGeneralSettings(mac).has_value());
         QCOMPARE(mac.value(u"General/tuningHz"_s).toDouble(), 442.0);
         QVERIFY(!mac.contains(u"general/tuningHz"_s));
         QCOMPARE(mac.value(Language::kSettingKey).toString(), u"en"_s); // never overwritten
+        QVERIFY(!mac.contains(u"general/language"_s)); // the stale one gone: a reset never brings it back
+
+        // Keys that ignore case, as the Windows registry's: general/ and General/
+        // are one key, kept as it is (never removed as if it were the old one).
+        const QSettings::Format caseIgnored = QSettings::registerFormat(u"uncased"_s, read, write, Qt::CaseInsensitive);
+        QSettings windows(m_dir->filePath(u"windows.uncased"_s), caseIgnored);
+        windows.setValue(u"general/tuningHz"_s, 442.0);
+        QVERIFY(moveGeneralSettings(windows).has_value());
+        QCOMPARE(windows.value(u"General/tuningHz"_s).toDouble(), 442.0);
+
+        // A store that cannot be written: said, not passed over.
+        const auto refuse = [](QIODevice&, const QSettings::SettingsMap&) { return false; };
+        const QSettings::Format readOnly = QSettings::registerFormat(u"stuck"_s, read, refuse, Qt::CaseSensitive);
+        QFile stuckFile(m_dir->filePath(u"mac.stuck"_s));
+        QVERIFY(stuckFile.open(QIODevice::WriteOnly));
+        stuckFile.write("general/tuningHz=442\n");
+        stuckFile.close();
+        QSettings stuck(stuckFile.fileName(), readOnly);
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"could not be saved"_s));
+        const auto moved = moveGeneralSettings(stuck);
+        QVERIFY(!moved.has_value());
+        QVERIFY2(moved.error().message.contains(u"mac.stuck"_s), qPrintable(moved.error().message));
     }
 
     // The Perform view's chart size (A−/A+): kept at once, remembered at the
