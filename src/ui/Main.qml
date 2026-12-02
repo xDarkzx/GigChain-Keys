@@ -571,6 +571,7 @@ ApplicationWindow {
                         // (Small enough for the panel bar and whole strips below on a short screen.)
                         SplitView.minimumHeight: 120
                         doc: root.doc
+                        settings: root.settings
                         editorService: root.editorService
                         instrumentWindows: root.instrumentWindows
                         engineStatus: root.engineStatus

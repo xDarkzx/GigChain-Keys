@@ -745,6 +745,26 @@ private slots:
         QVERIFY2(moved.error().message.contains(u"mac.stuck"_s), qPrintable(moved.error().message));
     }
 
+    // #115: the main area's tab (0 the chart, 1 the instrument): kept at once,
+    // remembered at the next start, and only one of the two.
+    void theMainTabIsRemembered()
+    {
+        SettingsController settings(*m_engine, *m_doc, *m_settings);
+        QCOMPARE(settings.mainTab(), 0);
+        QSignalSpy changed(&settings, &SettingsController::mainTabChanged);
+        settings.setMainTab(1);
+        QCOMPARE(settings.mainTab(), 1);
+        QCOMPARE(changed.count(), 1);
+        settings.setMainTab(1);
+        QCOMPARE(changed.count(), 1); // the same: nothing to say
+        settings.setMainTab(7);       // no such tab: ignored
+        QCOMPARE(settings.mainTab(), 1);
+        SettingsController next(*m_engine, *m_doc, *m_settings); // next start
+        QCOMPARE(next.mainTab(), 1);
+        m_settings->setValue(u"session/mainTab"_s, -3); // a file edited by hand
+        QCOMPARE(next.mainTab(), 0);
+    }
+
     // The Perform view's chart size (A−/A+): kept at once, remembered at the
     // next start, and never too small to read or too big to fit.
     void theChartSizeIsRemembered()

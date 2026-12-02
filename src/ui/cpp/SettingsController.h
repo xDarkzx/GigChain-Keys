@@ -89,6 +89,8 @@ class SettingsController : public QObject
     // The Perform view's chart size (A−/A+): kept at once (not with Apply),
     // 1.0 to 3.0 times the edit view's.
     Q_PROPERTY(double chartTextSize READ chartTextSize WRITE setChartTextSize NOTIFY chartTextSizeChanged)
+    // The main area's tab the app opens on: the last one used (0 the chart, 1 the instrument; #115).
+    Q_PROPERTY(int mainTab READ mainTab WRITE setMainTab NOTIFY mainTabChanged)
     // Audio: the safety limiter, last before the output.
     Q_PROPERTY(bool limiterEnabled READ limiterEnabled WRITE setLimiterEnabled NOTIFY changed)
     Q_PROPERTY(double limiterCeilingDb READ limiterCeilingDb WRITE setLimiterCeilingDb NOTIFY changed)
@@ -152,6 +154,8 @@ public:
     [[nodiscard]] bool reopenLastSetlist() const { return m_reopenLast; }
     [[nodiscard]] double chartTextSize() const;
     void setChartTextSize(double size);
+    [[nodiscard]] int mainTab() const;
+    void setMainTab(int tab);
     void setReopenLastSetlist(bool reopen);
     [[nodiscard]] bool startInPerformMode() const { return m_startInPerform; }
     void setStartInPerformMode(bool perform);
@@ -265,6 +269,7 @@ public:
 signals:
     void changed();
     void chartTextSizeChanged();
+    void mainTabChanged();
     // The plugins were looked for again: the plugin lists read them again.
     void pluginsChanged();
     // A plugin switched off by the plugin guard was switched back on (Settings > Plugins).
