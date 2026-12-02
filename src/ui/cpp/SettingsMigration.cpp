@@ -17,7 +17,8 @@ namespace gigchain::ui {
 bool carryOverSettings(const QSettings& previous, QSettings& current)
 {
     QStringList have = current.allKeys();
-    have.removeAll(Language::kSettingKey); // (the installer's language alone: not settings of this name yet)
+    // (The installer's language alone, general\language as the registry spells it: not settings of this name yet.)
+    have.removeIf([](const QString& key) { return key.compare(Language::kSettingKey, Qt::CaseInsensitive) == 0; });
     if (!have.isEmpty()) return false;     // the current name already has settings
     const QStringList keys = previous.allKeys();
     if (keys.isEmpty()) return false;
@@ -59,6 +60,19 @@ void carryOverPreviousSettings(QSettings& current)
         }
         QSettings previous(parts.at(0), parts.at(1));
         if (carryOverSettings(previous, current)) return;
+    }
+}
+
+void moveGeneralSettings(QSettings& settings)
+{
+    for (const QString& name : {u"language"_s, u"tuningHz"_s, u"transpose"_s, u"startInPerform"_s,
+                                u"silencePreviousPatch"_s, u"autosaveMinutes"_s}) {
+        const QString now = u"General/"_s + name;
+        const QString before = u"general/"_s + name;
+        if (settings.contains(now) || !settings.contains(before)) continue;
+        settings.setValue(now, settings.value(before));
+        settings.remove(before);
+        qCInfo(lcUi).noquote() << "Settings: moved" << before << "to" << now;
     }
 }
 

@@ -129,6 +129,7 @@ int runApp(int argc, char** argv)
     for (const QString& report : lastCrash) qCWarning(lcApp).noquote() << "The last run crashed; report:" << report;
     const ui::FreezeWatchdog watchdog; // logs any moment the window stops responding
     ui::carryOverPreviousSettings(settings); // after a rename: nothing to set up again
+    ui::moveGeneralSettings(settings);       // Settings > General's keys, from general/ to General/ (#114)
 
     // The language, before any text is shown (the splash's included): the
     // player's choice in Settings > General, else the computer's (docs/i18n/app.md).
