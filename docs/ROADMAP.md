@@ -250,6 +250,13 @@ the community) players choose when they stop buying racks of gear.
   same engine, setlist, Perform mode and installers, with Keys, Vocals,
   Guitar and Drums inside. Each part brings its own players, videos and
   searches to the same download.
+- **Our own effects, and the player's plugins too.** GigChain builds its
+  own effects for every part, as good as can be made, so nothing has to be
+  bought; any VST3 or VST2 plugin the player owns always works instead or
+  alongside.
+- **Interest decides the order:** players tick what they'd use on the
+  website's roadmap page (`site/roadmap.html`, counted anonymously with
+  GoatCounter); the most-wanted part is built first.
 - **What is built already:** audio input channels (a mic or guitar through
   any effects, see 0), per-song sounds switched in one press, VST hosting,
   the built-in reverb, backing tracks and click, MIDI from any controller.
