@@ -392,6 +392,10 @@
    "en": "Your feedback decides what gets fixed and built next.",
    "t": "Vos retours décident de ce qui est corrigé et construit ensuite."
   },
+  "da58420743a2": {
+   "en": "<a href=\"roadmap.html\">🗺 Roadmap: vote for what's next</a>",
+   "t": "<a href=\"roadmap.html\">🗺 Feuille de route : votez pour la suite</a>"
+  },
   "d41804736a6c": {
    "en": "<a href=\"https://discord.gg/BGn8Ujh37m\">Join the Discord</a>",
    "t": "<a href=\"https://discord.gg/BGn8Ujh37m\">Rejoindre le Discord</a>"
@@ -463,6 +467,10 @@
   "630264c48a05": {
    "en": "<a href=\"carla-vs-gigchain-keys.html\">Carla vs GigChain Keys</a>",
    "t": "<a href=\"carla-vs-gigchain-keys.html\">Carla ou GigChain Keys</a>"
+  },
+  "60e3167546b4": {
+   "en": "<a href=\"roadmap.html\">Roadmap</a>",
+   "t": "<a href=\"roadmap.html\">Feuille de route</a>"
   },
   "95b35269295a": {
    "en": "<a href=\"support.html\">Support GigChain Keys</a>",

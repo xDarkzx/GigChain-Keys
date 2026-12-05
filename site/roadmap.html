@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap: Free Live Vocal Effects, Guitar Pedalboard and Drums | GigChain Keys</title>
+<meta name="description" content="What comes next for GigChain Keys: the whole live rig on one laptop, free. Live vocal effects (harmonizer, doubler, vocoder, pitch correction), a guitar and bass pedalboard, electronic drum kits and band mode. Tick what you'd use and it gets built first.">
+<link rel="canonical" href="https://xdarkzx.github.io/GigChain-Keys/roadmap.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GigChain Keys roadmap: the whole live rig, free">
+<meta property="og:description" content="Vocals, guitar, drums and keys from one laptop: no mixer, no pedalboard, no vocal box. Tick what you'd use.">
+<meta property="og:url" content="https://xdarkzx.github.io/GigChain-Keys/roadmap.html">
+<meta property="og:image" content="https://xdarkzx.github.io/GigChain-Keys/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="images/app-icon.png">
+<link rel="stylesheet" href="guide.css">
+<style>
+  .rm-hero { text-align: center; padding: 48px 0 8px; }
+  .rm-hero .lead { max-width: 680px; margin: 0 auto 10px; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    border-radius: 999px; padding: 2px 10px; border: 1px solid var(--border); color: var(--dim); white-space: nowrap; }
+  .pill.built { color: var(--green); border-color: rgba(67, 211, 107, 0.5); }
+  .pill.next { color: var(--amber); border-color: rgba(255, 180, 58, 0.5); }
+  .pill.vote { color: var(--accent); border-color: rgba(74, 163, 255, 0.5); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }
+  .steps div { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+  .steps strong { display: block; color: var(--text); margin-bottom: 4px; }
+  .steps span { color: var(--dim); font-size: 15px; }
+  .vote-box { background: var(--panel); border: 1px solid var(--border); border-top: 4px solid var(--accent); border-radius: 14px; padding: 22px 24px; margin: 26px 0; }
+  .vote-box h2 { margin-top: 0; }
+  .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0 18px; }
+  .choices label { display: flex; gap: 12px; align-items: flex-start; background: var(--raised); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; cursor: pointer; }
+  .choices label:hover { border-color: var(--accent); }
+  .choices input { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--accent); flex: none; }
+  .choices b { display: block; color: var(--text); }
+  .choices small { color: var(--dim); font-size: 14px; }
+  .choices label.counted { border-color: rgba(67, 211, 107, 0.5); }
+  .choices label.counted small::after { content: " · counted, thank you"; color: var(--green); }
+  .vote-btn { font: inherit; font-weight: 700; font-size: 17px; border: 0; border-radius: 10px; padding: 13px 24px;
+    background: var(--accent); color: #06121f; cursor: pointer; }
+  .vote-btn:hover { background: #6db6ff; }
+  .vote-msg { margin: 12px 0 0; min-height: 1.7em; color: var(--text); }
+  .vote-fine { font-size: 14px; color: var(--dim); margin: 10px 0 0; }
+  .part { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 6px 24px 22px; margin: 26px 0; }
+  .part > h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .part .tag { color: var(--dim); margin-top: -4px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 28px; }
+  .grid2 h3 { margin-top: 18px; }
+  .grid2 ul { padding-left: 20px; margin: 0; }
+  .grid2 li { margin-bottom: 6px; font-size: 16px; }
+  .today { color: var(--green); font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .count-me { font: inherit; font-weight: 700; font-size: 15px; border: 1px solid var(--accent); background: transparent; color: var(--accent);
+    border-radius: 10px; padding: 9px 18px; cursor: pointer; margin-top: 18px; }
+  .count-me:hover { background: rgba(74, 163, 255, 0.12); }
+  .count-me[disabled] { border-color: rgba(67, 211, 107, 0.5); color: var(--green); cursor: default; background: transparent; }
+  .principles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 16px 0; }
+  .principles div { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+  .principles strong { display: block; color: var(--text); margin-bottom: 4px; }
+  .principles span { color: var(--dim); font-size: 15px; }
+  .related { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 720px) { .steps, .choices, .grid2, .principles, .related { grid-template-columns: 1fr; } }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "GigChain Keys", "item": "https://xdarkzx.github.io/GigChain-Keys/" },
+        { "@type": "ListItem", "position": 2, "name": "Roadmap" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Will the vocal, guitar and drum features be free?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Everything on this roadmap goes into the same free app: no ads, no account, no paid version." } },
+        { "@type": "Question", "name": "Can I use my own plugins?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Always. GigChain builds its own effects so nothing has to be bought, and any VST3 or VST2 plugin you own can be used instead or alongside them." } },
+        { "@type": "Question", "name": "When will it be ready?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The parts most players ask for are built first. Progress is shared on the Discord and in the release notes every Monday." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="./"><img src="images/app-icon.png" alt="" width="28" height="28">GigChain Keys</a>
+    <nav>
+      <a href="./#features" class="hide-small">Features</a>
+      <a href="./#download">Download</a>
+      <a href="roadmap.html" aria-current="page">Roadmap</a>
+      <a href="support.html">♥ Support</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<article>
+  <div class="rm-hero">
+    <p class="crumb"><a href="./">GigChain Keys</a> › Roadmap</p>
+    <h1>The whole live rig, on one laptop, free</h1>
+    <p class="lead">GigChain Keys already runs a keyboard player's whole show. Next, it can run the singer's vocal effects, the
+      guitarist's pedalboard and the drummer's kit too: one app instead of a mixer, a pedalboard, a vocal box and a drum module.
+      Tick what you'd use, and the most-wanted parts get built first.</p>
+  </div>
+
+  <div class="steps">
+    <div><strong>1. Tick what you'd use</strong><span>Below, or with the "Count me in" button under each part. No account, no email.</span></div>
+    <div><strong>2. We count it</strong><span>Each tick is counted once, anonymously. Nothing about you is kept.</span></div>
+    <div><strong>3. The most-wanted comes first</strong><span>Building starts when enough players ask. Progress is shared every Monday.</span></div>
+  </div>
+
+  <section class="vote-box" aria-labelledby="vote-title">
+    <h2 id="vote-title">What would you use?</h2>
+    <p>Tick everything you'd play through GigChain, then press <b>Count me in</b>.</p>
+    <div class="choices" id="choices">
+      <label><input type="checkbox" value="vocals"><span><b>🎤 Vocals</b><small>Live vocal effects, harmonies, vocoder, pitch correction</small></span></label>
+      <label><input type="checkbox" value="guitar"><span><b>🎸 Guitar &amp; bass</b><small>Amps, pedals, cabinets and a footswitch board</small></span></label>
+      <label><input type="checkbox" value="drums"><span><b>🥁 Drums</b><small>Electronic kits, sample pads, kits per song</small></span></label>
+      <label><input type="checkbox" value="band"><span><b>👥 Band mode</b><small>The whole band from one laptop, a mix for each player</small></span></label>
+      <label><input type="checkbox" value="tablet"><span><b>📱 Tablet remote</b><small>Run the show from a tablet on the music stand</small></span></label>
+      <label><input type="checkbox" value="stacks"><span><b>🎹 Stack presets</b><small>Save big layered EDM stacks and play them in any song</small></span></label>
+    </div>
+    <button class="vote-btn" type="button" id="vote">Count me in</button>
+    <p class="vote-msg" id="vote-msg" role="status" aria-live="polite"></p>
+    <p class="vote-fine">Counted with <a href="https://www.goatcounter.com/">GoatCounter</a>: no cookies, no account, nothing personal kept.
+      This device remembers what you ticked, so a tick counts once. Want to say more? <a href="https://discord.gg/BGn8Ujh37m">Join the Discord</a>.</p>
+  </section>
+
+  <h2>Where it stands</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Part</th><th>Status</th><th>What it replaces</th></tr></thead>
+    <tbody>
+      <tr><td><b>Keys</b></td><td><span class="pill built">Built</span></td><td>A keyboard rig computer running MainStage or Gig Performer, an arranger's registrations, a rack of synth modules</td></tr>
+      <tr><td><b>Audio inputs</b> (mic or guitar through effects)</td><td><span class="pill built">Built</span></td><td>The first step for everything below: it works today</td></tr>
+      <tr><td><b>Vocals</b></td><td><span class="pill vote">Your vote</span></td><td>A vocal effects processor, a harmony box, a vocoder</td></tr>
+      <tr><td><b>Guitar &amp; bass</b></td><td><span class="pill vote">Your vote</span></td><td>A pedalboard, an amp modeller, a multi-effects floor unit</td></tr>
+      <tr><td><b>Drums</b></td><td><span class="pill vote">Your vote</span></td><td>A drum module, a sample pad, a click and backing-track player</td></tr>
+      <tr><td><b>Band mode</b></td><td><span class="pill vote">Your vote</span></td><td>A small mixer, monitor mixes, a playback rig</td></tr>
+      <tr><td><b>Stack presets</b>, <b>tablet remote</b></td><td><span class="pill vote">Your vote</span></td><td>Hours of layering in a DAW; a laptop in front of the player</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>How it's built</h2>
+  <div class="principles">
+    <div><strong>Our own effects, built in</strong><span>Every effect on this page is made by GigChain, so a new player has nothing to buy. They're built to sound as good as the paid ones.</span></div>
+    <div><strong>Your plugins too, always</strong><span>Any VST3 or VST2 effect or instrument you own works instead of ours, or alongside them, as it does today.</span></div>
+    <div><strong>It changes with the song</strong><span>Every chain follows the setlist and the song's parts: a dry verse, a huge chorus, a solo boost, with no tap-dancing on pedals.</span></div>
+    <div><strong>Made for the stage</strong><span>Low latency, nothing loads mid-song, a safety limiter on every output, and every control learnable to a footswitch, pad or knob.</span></div>
+  </div>
+
+  <!-- Keys -->
+  <section class="part" id="keys" aria-labelledby="keys-title">
+    <h2 id="keys-title">🎹 Keys <span class="pill built">Built</span></h2>
+    <p class="tag">What GigChain Keys does today, and what's next for keyboard players.</p>
+    <div class="grid2">
+      <div>
+        <h3>Works today</h3>
+        <ul>
+          <li>Your VST3 and VST2 plugins, with instant song and sound changes and held notes ringing on</li>
+          <li>Splits, layers, MIDI effects (arpeggiator, chords), knobs learned to your keyboard</li>
+          <li>Its own instruments: Saw Stack Pro, Piano Pro, Pads Pro, Sustain Pads, a SoundFont player</li>
+          <li>Its own effects: Squash, Enhance and Sidechain</li>
+          <li>Chord charts, song parts that switch sounds, a timeline, a loop station</li>
+          <li>Backing tracks and stems, a click, outputs for in-ears, recording the gig</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Next</h3>
+        <ul>
+          <li><b>Stack presets:</b> save a big layered EDM stack (supersaws, octaves, sub, air) with its sidechain pump, and drop it into any song</li>
+          <li><b>Tablet remote:</b> the setlist, parts, volumes, loops and the chart on a tablet on the music stand, with the computer out of the way</li>
+          <li>More than one aux bus (a reverb and a delay to share)</li>
+          <li>Recording every channel on its own track</li>
+        </ul>
+      </div>
+    </div>
+    <button class="count-me" type="button" data-interest="stacks">Count me in for stack presets</button>
+    <button class="count-me" type="button" data-interest="tablet">Count me in for the tablet remote</button>
+  </section>
+
+  <!-- Vocals -->
+  <section class="part" id="vocals" aria-labelledby="vocals-title">
+    <h2 id="vocals-title">🎤 Vocals <span class="pill vote">Your vote</span></h2>
+    <p class="tag">A complete live vocal chain on your mic input, from a natural lift to stacked harmonies and robot voices, changing with every song and every part.</p>
+    <div class="grid2">
+      <div>
+        <h3>Clean it up</h3>
+        <ul>
+          <li><b>Noise gate</b>: silence between lines, so the mic doesn't pick up the drums and the crowd</li>
+          <li><b>High-pass filter</b>: rumble, handling noise and pops gone</li>
+          <li><b>De-esser</b>: hard "s" sounds softened</li>
+          <li><b>EQ</b>: a parametric EQ, with starting points for your kind of voice</li>
+          <li><b>Compressor</b>: gentle, levelling or in-your-face, so every word sits on top of the band</li>
+        </ul>
+        <h3>Polish and character</h3>
+        <ul>
+          <li><b>Enhance</b>: one knob for a fuller, finished sound <span class="today">works today</span></li>
+          <li><b>Air and exciter</b>: the bright, expensive sheen of a studio vocal</li>
+          <li><b>Warmth</b>: tape and tube saturation</li>
+          <li><b>Lo-fi, radio, telephone and megaphone</b> voices for a line or a whole song</li>
+        </ul>
+        <h3>Space</h3>
+        <ul>
+          <li><b>Reverbs</b>: room, plate, hall, and huge ambient spaces</li>
+          <li><b>Delays on the song's tempo</b>: slapback, quarter, dotted eighth, ping-pong, tape</li>
+          <li><b>Delay throws</b>: a footswitch sends just the last word into the delay</li>
+          <li><b>Shimmer and reverse swells</b> for intros and breakdowns</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Thicken</h3>
+        <ul>
+          <li><b>Doubler</b>: a natural double, as if you'd sung it twice</li>
+          <li><b>Triple and quad stacks</b>, spread wide across the speakers</li>
+          <li><b>Octave layers</b>: an octave below for weight, or above for sparkle</li>
+          <li><b>Wide chorus</b> for a lush, modern pop sound</li>
+        </ul>
+        <h3>Pitch</h3>
+        <ul>
+          <li><b>Pitch correction</b>: from gentle and natural to the hard, robotic modern tune</li>
+          <li><b>Knows the song's key</b> from its chord chart, so there's nothing to set per song</li>
+          <li><b>Pitch shift and formant</b>: a deeper or younger voice, or a monster</li>
+          <li><b>Pitch glides</b> on an expression pedal</li>
+        </ul>
+        <h3>Harmony</h3>
+        <ul>
+          <li><b>Harmonizer</b>: 1 to 4 extra voices that follow the song's key</li>
+          <li><b>Follows the chord chart</b>: harmonies change with the chords as the song plays, which a box on the floor can't know</li>
+          <li><b>Harmony from the keys</b>: play chords on the keyboard and your voice sings them</li>
+          <li><b>Choir</b>: one voice turned into a whole section</li>
+        </ul>
+        <h3>Creative</h3>
+        <ul>
+          <li><b>Vocoder</b>: your voice played by any instrument in the app (a Saw Stack Pro chord, a pad, your own synth)</li>
+          <li><b>Talk box</b>, <b>robot</b> and <b>ring modulator</b> voices</li>
+          <li><b>Stutter and glitch</b> on the beat, <b>filter sweeps</b>, <b>freeze</b> a note and sing over it</li>
+          <li><b>Vocal loops</b> on the loop station <span class="today">works today</span></li>
+        </ul>
+      </div>
+    </div>
+    <h3>On stage</h3>
+    <ul>
+      <li><b>Changes with the song</b>: each part of the song can switch the chain (dry verse, doubled pre-chorus, huge chorus) by itself</li>
+      <li><b>Talk button</b>: one press goes dry for talking to the crowd between songs, and back again</li>
+      <li><b>Feedback protection</b> and a limiter, so a loud moment never hurts the speakers or anyone's ears</li>
+      <li><b>Your own in-ear mix</b>, on its own output <span class="today">works today</span></li>
+      <li><b>Ready-made chains</b>: Natural, Pop lead, Big ballad, Rock, Rap, R&amp;B, Choir, Lo-fi, Robot, and more</li>
+    </ul>
+    <button class="count-me" type="button" data-interest="vocals">Count me in for vocals</button>
+  </section>
+
+  <!-- Guitar -->
+  <section class="part" id="guitar" aria-labelledby="guitar-title">
+    <h2 id="guitar-title">🎸 Guitar &amp; bass <span class="pill vote">Your vote</span></h2>
+    <p class="tag">A full pedalboard and amp rig on the laptop. Plug in through any audio interface, and change the whole board with the song.</p>
+    <div class="grid2">
+      <div>
+        <h3>The board</h3>
+        <ul>
+          <li><b>Tuner</b>, always one press away, muting the output while you tune</li>
+          <li><b>Noise gate</b> and <b>compressor</b></li>
+          <li><b>Boost, overdrive, distortion and fuzz</b></li>
+          <li><b>Wah</b> and <b>volume</b> on an expression pedal</li>
+          <li><b>Chorus, flanger, phaser, tremolo, vibrato and rotary</b></li>
+          <li><b>Delays</b>: analog, tape, digital, ping-pong, on the song's tempo or tapped</li>
+          <li><b>Reverbs</b>: spring, plate, hall and shimmer</li>
+        </ul>
+        <h3>Amps and cabinets</h3>
+        <ul>
+          <li><b>Amp models</b>: clean, edge-of-breakup, crunch and high gain</li>
+          <li><b>Cabinets</b>, and your own <b>impulse responses (IRs)</b></li>
+          <li>Any <b>amp-sim plugin</b> you already own works too</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Pitch</h3>
+        <ul>
+          <li><b>Octaver</b>, <b>pitch shifter</b> and <b>whammy</b> on a pedal</li>
+          <li><b>Drop tunings without retuning</b>: play in drop D or a half-step down from standard tuning</li>
+          <li><b>Harmonies</b> that follow the song's key and chords</li>
+        </ul>
+        <h3>Acoustic and bass</h3>
+        <ul>
+          <li><b>Acoustic</b>: body sound for a piezo pickup, feedback control, EQ</li>
+          <li><b>Bass</b>: bass amps, a clean DI blend, octave down, bass synth</li>
+        </ul>
+        <h3>On stage</h3>
+        <ul>
+          <li><b>Scenes per song part</b>: the clean verse, crunch chorus and lead solo switch by themselves</li>
+          <li><b>Footswitch view</b>: big stomp buttons on screen, each one learnable to a MIDI footswitch <span class="today">learning works today</span></li>
+          <li><b>Looper</b>: the loop station <span class="today">works today</span></li>
+          <li><b>Ready-made boards</b>: Clean, Crunch, Classic rock, Metal, Lead, Ambient, Acoustic, Bass</li>
+        </ul>
+      </div>
+    </div>
+    <button class="count-me" type="button" data-interest="guitar">Count me in for guitar &amp; bass</button>
+  </section>
+
+  <!-- Drums -->
+  <section class="part" id="drums" aria-labelledby="drums-title">
+    <h2 id="drums-title">🥁 Drums <span class="pill vote">Your vote</span></h2>
+    <p class="tag">Your electronic kit, or triggers on acoustic drums, playing great-sounding kits that change with the song.</p>
+    <div class="grid2">
+      <div>
+        <h3>Electronic kits</h3>
+        <ul>
+          <li><b>Plug in and play</b>: any USB or MIDI e-kit, mapped for you</li>
+          <li><b>Hi-hat pedal</b>: open, closed and everything in between; cymbal chokes</li>
+          <li><b>Feel</b>: a velocity curve for each pad, so a soft ghost note stays soft</li>
+          <li><b>Kits of our own</b>: acoustic, rock, jazz brushes, 808, 909 and electronic</li>
+          <li>Any <b>drum plugin</b> you own works too, and SoundFont kits <span class="today">works today</span></li>
+        </ul>
+        <h3>Sample pads</h3>
+        <ul>
+          <li><b>One-shots and loops</b> on any pad: hits, risers, claps, vocal chops</li>
+          <li>A different set of samples <b>for each song</b></li>
+          <li><b>Start a backing track</b> or stem from a pad</li>
+        </ul>
+      </div>
+      <div>
+        <h3>The drummer runs the show</h3>
+        <ul>
+          <li><b>Click and count-in</b>, <b>backing tracks and stems</b> <span class="today">works today</span></li>
+          <li><b>Your own in-ear mix</b> on its own output <span class="today">works today</span></li>
+          <li><b>A kit per song</b>, and per part (a tight verse kit, a big chorus kit)</li>
+          <li><b>Change the song from a pad</b>, for the whole band</li>
+        </ul>
+        <h3>Sound</h3>
+        <ul>
+          <li><b>Drum bus</b>: compression, parallel crush, transient shaping, room reverb</li>
+          <li><b>Acoustic drums</b>: triggers turned into notes, to blend samples with the real kit</li>
+          <li><b>Miked kits</b>: several inputs mixed in the app (with band mode)</li>
+        </ul>
+      </div>
+    </div>
+    <button class="count-me" type="button" data-interest="drums">Count me in for drums</button>
+  </section>
+
+  <!-- Band -->
+  <section class="part" id="band" aria-labelledby="band-title">
+    <h2 id="band-title">👥 Band mode <span class="pill vote">Your vote</span></h2>
+    <p class="tag">One laptop for the whole band: everyone's sound in one setlist.</p>
+    <ul>
+      <li><b>One setlist drives everyone</b>: a song change switches the keys sounds, the vocal chain, the guitar board and the drum kit at once</li>
+      <li><b>A channel for each player</b> on a multi-input audio interface, each with its own chain</li>
+      <li><b>A monitor mix for each player</b>, on its own output <span class="today">outputs work today</span></li>
+      <li><b>Anyone's footswitch</b> can move the song on</li>
+      <li><b>A talkback mic</b> to the band's in-ears</li>
+      <li><b>Stems to the sound desk</b>, and every channel recorded on its own track</li>
+    </ul>
+    <button class="count-me" type="button" data-interest="band">Count me in for band mode</button>
+  </section>
+
+  <h2>Questions</h2>
+  <div class="faq">
+    <details><summary>Will the vocal, guitar and drum features be free?</summary>
+      <p>Yes. Everything on this roadmap goes into the same free app: no ads, no account, no paid version.</p></details>
+    <details><summary>Can I use my own plugins?</summary>
+      <p>Always. GigChain builds its own effects so nothing has to be bought, and any VST3 or VST2 plugin you own can be used
+        instead of them or alongside them.</p></details>
+    <details><summary>Is it a separate app for each instrument?</summary>
+      <p>No. It's one app and one download, with one setlist for your whole rig, or your whole band.</p></details>
+    <details><summary>When will it be ready?</summary>
+      <p>The parts most players ask for are built first. Progress is shared on the <a href="https://discord.gg/BGn8Ujh37m">Discord</a>
+        and in the release notes, with a new version every Monday.</p></details>
+    <details><summary>Can I use a mic or guitar today?</summary>
+      <p>Yes. Choose your audio interface's input in Settings &gt; Audio, add an audio input channel in the mixer, and put any
+        effect plugins on it. The roadmap adds GigChain's own effects, ready-made chains and the stage features above.</p></details>
+    <details><summary>Something missing?</summary>
+      <p><a href="https://github.com/xDarkzx/GigChain-Keys/issues/new/choose">Suggest it on GitHub</a> or tell us on the
+        <a href="https://discord.gg/BGn8Ujh37m">Discord</a>. What players ask for decides what comes next.</p></details>
+  </div>
+
+  <div class="cta">
+    <p>The keys part is ready now. Free on Windows, Mac and Linux.</p>
+    <a class="btn" href="./#download">Download GigChain Keys</a>
+  </div>
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav class="guides" aria-label="Guides">
+      <a href="index.html">Download GigChain Keys</a>
+      <a href="mainstage-for-windows.html">MainStage for Windows?</a>
+      <a href="free-mainstage-alternatives.html">Free MainStage alternatives</a>
+      <a href="play-vst-plugins-live.html">Play VST plugins live without a DAW</a>
+      <a href="cantabile-alternative.html">Cantabile alternative</a>
+      <a href="gig-performer-alternative.html">Gig Performer alternative</a>
+      <a href="carla-vs-gigchain-keys.html">Carla vs GigChain Keys</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="support.html">Support GigChain Keys</a>
+    </nav>
+    <p>GigChain Keys is free software under the GNU GPL, version 3 or later.</p>
+    <p>MainStage is a trademark of Apple Inc. VST is a registered trademark of Steinberg Media Technologies GmbH. Other names belong to their owners. GigChain Keys is not affiliated with them.</p>
+  </div>
+</footer>
+<script>
+  // Interest ticks: each one sent once to GoatCounter as an event (no cookies, nothing personal);
+  // this device remembers what it sent, so a tick counts once.
+  (function () {
+    var KEY = "gk-roadmap-interest";
+    var names = { vocals: "Vocals", guitar: "Guitar & bass", drums: "Drums", band: "Band mode", tablet: "Tablet remote", stacks: "Stack presets" };
+    var msg = document.getElementById("vote-msg");
+    function sent() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
+    function remember(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} }
+    function show() {
+      var done = sent();
+      document.querySelectorAll("#choices input").forEach(function (box) {
+        var on = done.indexOf(box.value) >= 0;
+        if (on) { box.checked = true; box.disabled = true; box.closest("label").classList.add("counted"); }
+      });
+      document.querySelectorAll(".count-me").forEach(function (b) {
+        if (done.indexOf(b.dataset.interest) >= 0) { b.disabled = true; b.textContent = "✓ Counted: " + names[b.dataset.interest]; }
+      });
+    }
+    function count(list) {
+      var done = sent();
+      var fresh = list.filter(function (v) { return done.indexOf(v) < 0; });
+      if (!fresh.length) { msg.textContent = list.length ? "Already counted on this device. Thank you!" : "Tick at least one first."; return; }
+      if (!window.goatcounter || typeof window.goatcounter.count !== "function") {
+        msg.textContent = "Your browser blocked the counter (often an ad blocker). Tell us on the Discord instead, and thank you!";
+        return;
+      }
+      fresh.forEach(function (v) {
+        window.goatcounter.count({ path: "roadmap-interest-" + v, title: "Roadmap interest: " + names[v], event: true });
+      });
+      remember(done.concat(fresh));
+      msg.textContent = "Thank you! Counted: " + fresh.map(function (v) { return names[v]; }).join(", ") + ".";
+      show();
+    }
+    document.getElementById("vote").addEventListener("click", function () {
+      var list = [];
+      document.querySelectorAll("#choices input:checked:not(:disabled)").forEach(function (b) { list.push(b.value); });
+      count(list);
+    });
+    document.querySelectorAll(".count-me").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var box = document.querySelector('#choices input[value="' + b.dataset.interest + '"]');
+        if (box) box.checked = true;
+        count([b.dataset.interest]);
+      });
+    });
+    show();
+  })();
+</script>
+<!-- Visitor counts (GoatCounter: no cookies, nothing personal kept) -->
+<script data-goatcounter="https://gigchainkeys.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

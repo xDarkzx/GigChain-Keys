@@ -389,6 +389,10 @@
    "en": "Your feedback decides what gets fixed and built next.",
    "t": "你的反馈决定接下来修什么、做什么。"
   },
+  "da58420743a2": {
+   "en": "<a href=\"roadmap.html\">🗺 Roadmap: vote for what's next</a>",
+   "t": "<a href=\"roadmap.html\">🗺 路线图：投票决定下一步做什么</a>"
+  },
   "d41804736a6c": {
    "en": "<a href=\"https://discord.gg/BGn8Ujh37m\">Join the Discord</a>",
    "t": "<a href=\"https://discord.gg/BGn8Ujh37m\">加入 Discord</a>"
@@ -460,6 +464,10 @@
   "630264c48a05": {
    "en": "<a href=\"carla-vs-gigchain-keys.html\">Carla vs GigChain Keys</a>",
    "t": "<a href=\"carla-vs-gigchain-keys.html\">Carla 与 GigChain Keys 对比</a>"
+  },
+  "60e3167546b4": {
+   "en": "<a href=\"roadmap.html\">Roadmap</a>",
+   "t": "<a href=\"roadmap.html\">路线图</a>"
   },
   "95b35269295a": {
    "en": "<a href=\"support.html\">Support GigChain Keys</a>",
