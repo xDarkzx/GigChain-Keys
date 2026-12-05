@@ -237,3 +237,55 @@ beta. Four pieces:
   usbipd could pass one through); a Linux desktop tester would check them.
 - Plugin artwork (`PlugIn.ico`) is a Windows folder icon; Linux and macOS
   plugins carry theirs differently or not at all.
+
+## 8. The whole live rig: Keys, Vocals, Guitar and Drums
+
+**The idea:** one free app that replaces the mixer, the pedalboard and the
+vocal rack: a singer's, guitarist's, drummer's and keyboard player's whole
+live rig on one laptop, every sound and effect changing with the song.
+Software and plugins are becoming free; GigChain wants to be the app (and
+the community) players choose when they stop buying racks of gear.
+
+- **One app, one download, one community.** Not separate programs: the
+  same engine, setlist, Perform mode and installers, with Keys, Vocals,
+  Guitar and Drums inside. Each part brings its own players, videos and
+  searches to the same download.
+- **What is built already:** audio input channels (a mic or guitar through
+  any effects, see 0), per-song sounds switched in one press, VST hosting,
+  the built-in reverb, backing tracks and click, MIDI from any controller.
+
+**Keys:** what the app does today.
+
+**Vocals:**
+- Ready-made vocal chains on a mic input (clean, big ballad, rock,
+  doubled/wide), from the app's own effects (EQ, compression, delay,
+  reverb), changing with each song and section.
+- Any vocal plugin the singer owns can be loaded instead.
+
+**Guitar:**
+- A pedalboard on the laptop: ready-made chains (clean, crunch, lead,
+  ambient) on a guitar input, switched per song or by a footswitch.
+- Loads any amp-sim plugin the player owns.
+
+**Drums:**
+- An electronic kit as the controller: each pad plays a drum plugin
+  (free ones such as Steven Slate Drums Free or MT Power Drum Kit, or
+  EZdrummer, Superior Drummer, Addictive Drums).
+- A different kit per song, switched with the setlist like keyboard sounds.
+- Click and backing tracks for the drummer (built already).
+- Miked acoustic drums later: several inputs at once.
+
+**Suggested order:** Drums first if a quick win is wanted (it mostly reuses
+MIDI and per-song sounds), then Vocals, then Guitar. One video for each
+("Free live vocal effects from your laptop", "A free pedalboard, no
+pedals"), all pointing to the same download.
+
+**Open:**
+- Which ready-made chains ship, and which of the app's own effects they
+  need that do not exist yet (amp and cabinet, pitch correction, doubler).
+- Whether each part has its own look or start screen, or one app shows
+  them all.
+- Low latency matters more for a singer and a guitarist hearing
+  themselves than for keys: what buffer and monitoring each needs.
+- The name: "Keys" fits a keyboard app; a whole-rig app may want a broader
+  name later.
