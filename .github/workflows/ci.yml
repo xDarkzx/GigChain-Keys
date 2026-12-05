@@ -11,7 +11,42 @@ permissions:
   contents: read
 
 jobs:
+  # A change to docs only (the roadmap, guides, the website, other .md files)
+  # builds nothing: the builds are for the app. build-and-test still runs and
+  # passes in seconds, so the required checks report and a docs PR can merge.
+  # The help pages and CHANGELOG.md are built into the app, so they build.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.files.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: App code changed?
+        id: files
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          code=false
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            code=true # no base to compare with: build
+          else
+            while IFS= read -r f; do
+              case "$f" in
+                CHANGELOG.md|docs/help/*) code=true ;; # built into the app
+                docs/*|site/*|*.md|LICENSE|.github/ISSUE_TEMPLATE/*) ;;
+                *) code=true ;;
+              esac
+            done < <(git diff --name-only "$BASE" "$GITHUB_SHA")
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "App code changed: $code"
+
   build-and-test:
+    needs: changes
     # GigChain Keys is Windows-first (WASAPI/ASIO, VST3 HWND editors); the Mac
     # build is mac.yml, Linux is checked at home (tools/verify.sh).
     runs-on: windows-latest
@@ -27,9 +62,16 @@ jobs:
       VCPKG_BINARY_SOURCES: clear;files,${{ github.workspace }}\..\vcpkg-cache,readwrite
 
     steps:
+      - name: Docs only, nothing to build
+        if: needs.changes.outputs.code != 'true'
+        shell: pwsh
+        run: Write-Output "Only docs changed: the app is not built."
+
       - uses: actions/checkout@v7
+        if: needs.changes.outputs.code == 'true'
 
       - name: Install Qt
+        if: needs.changes.outputs.code == 'true'
         uses: jurplel/install-qt-action@v4
         with:
           version: "6.10.2"
@@ -40,6 +82,7 @@ jobs:
       # The same vcpkg commit as vcpkg.json's builtin-baseline, so CI builds
       # exactly the library versions developers build.
       - name: Get vcpkg
+        if: needs.changes.outputs.code == 'true'
         shell: pwsh
         run: |
           $baseline = (Get-Content vcpkg.json | ConvertFrom-Json).'builtin-baseline'
@@ -49,6 +92,7 @@ jobs:
           New-Item -ItemType Directory -Force "${{ github.workspace }}\..\vcpkg-cache" | Out-Null
 
       - name: Cache vcpkg packages
+        if: needs.changes.outputs.code == 'true'
         uses: actions/cache@v6
         with:
           path: ${{ github.workspace }}\..\vcpkg-cache
@@ -57,6 +101,7 @@ jobs:
 
       # Piano Pro's samples (cmake/PianoSamples.cmake downloads them, ~650 MB, once).
       - name: Piano samples
+        if: needs.changes.outputs.code == 'true'
         uses: actions/cache@v6
         with:
           path: ${{ github.workspace }}\..\piano-samples
@@ -66,6 +111,7 @@ jobs:
       # test. Tests needing an audio device, MIDI keyboard or installed
       # plugins skip themselves on the runner.
       - name: Build and test
+        if: needs.changes.outputs.code == 'true'
         shell: pwsh
         run: .\tools\build.ps1 -Preset ${{ matrix.preset }}
 
