@@ -65,7 +65,7 @@ jobs:
       - name: Docs only, nothing to build
         if: needs.changes.outputs.code != 'true'
         shell: pwsh
-        run: Write-Output "Only docs changed: the app is not built."
+        run: Write-Output "Only docs changed, so the app is not built."
 
       - uses: actions/checkout@v7
         if: needs.changes.outputs.code == 'true'
