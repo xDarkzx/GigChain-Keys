@@ -10,6 +10,17 @@ name: Linux
   workflow_dispatch:
   pull_request:
     branches: [main]
+    # Not for docs-only changes (as ci.yml); the help pages and CHANGELOG.md
+    # are built into the app, so they still build.
+    paths:
+      - "**"
+      - "!docs/**"
+      - "!site/**"
+      - "!**.md"
+      - "!LICENSE"
+      - "!.github/ISSUE_TEMPLATE/**"
+      - "docs/help/**"
+      - "CHANGELOG.md"
   push:
     tags: ["v*"]
 
