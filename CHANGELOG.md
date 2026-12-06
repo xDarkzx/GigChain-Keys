@@ -8,6 +8,12 @@ Downloads for every version are on the
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-07 (alpha)
+
+One setlist that works on two computers; the app opening where you left it;
+JACK buffer sizes that apply at once; and the fixes players reported on
+GitHub.
+
 ### Added
 
 - **One setlist for two computers.** A setlist now remembers what each
@@ -24,8 +30,18 @@ Downloads for every version are on the
   programs playing through it follow too. If the server refuses or keeps
   another size, you are told why, and the size is asked for again at the
   next start. Asked for on GitHub (#109).
+- **The app opens on the tab you last used**, Chart or Instrument. If you
+  perform from the Instrument tab, the app now starts there, with the
+  selected plugin's window open. With **Start in Perform** on, the app
+  still opens in Perform, and the tab comes back when you leave it. Asked
+  for on GitHub (#115).
 
 ### Fixed
+
+- **Linux: Settings > General is kept after a restart.** The language,
+  tuning, transpose, start in Perform, silence previous patch and autosave
+  choices were saved but forgotten at the next start (since 0.11). They are
+  kept now. Windows and Mac were not affected. Reported on GitHub (#114).
 
 - **JACK on PipeWire: no more sound cut every second when the audio graph
   changes size** (an interface coming back, another app joining). The app
