@@ -32,7 +32,9 @@ GitHub.
   next start. Asked for on GitHub (#109).
 - **The app opens on the tab you last used**, Chart or Instrument. If you
   perform from the Instrument tab, the app now starts there, with the
-  selected plugin's window open. Asked for on GitHub (#115).
+  selected plugin's window open. With **Start in Perform** on, the app
+  still opens in Perform, and the tab comes back when you leave it. Asked
+  for on GitHub (#115).
 
 ### Fixed
 
