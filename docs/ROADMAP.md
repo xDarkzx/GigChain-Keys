@@ -58,6 +58,11 @@ Audited again against MainStage 3 on 2026-10-09; still to build, in this order:
   with them.
 - **VST2 shell plugins** (several plugins in one file, as Waves'), and
   **Audio Units** on the Mac if players ask for them.
+- **LV2 plugins on Linux** (asked for on YouTube, 2026-12-11): many Linux
+  instruments and effects come only as LV2. Hosting them needs lilv (to
+  find and load them) and suil (to show their windows), with scanning,
+  setlist saving and the same crash guards as VST3. Built once more players
+  ask; until then, Linux players use VST3 builds (Surge XT, Vital, Dexed).
 
 ---
 
