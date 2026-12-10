@@ -45,6 +45,153 @@
     </message>
 </context>
 <context>
+    <name>AiAskDialog</name>
+    <message>
+        <source>An AI app wants to connect</source>
+        <translation>एक AI ऐप जुड़ना चाहता है</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1&lt;/b&gt;, an AI app on this computer, asks to connect to %2. If you didn&apos;t just ask your AI to connect, press Deny.</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt;, इस कंप्यूटर का एक AI ऐप, %2 से जुड़ने की अनुमति माँग रहा है। अगर आपने अभी अपने AI से जुड़ने को नहीं कहा, तो मना करें दबाएँ।</translation>
+    </message>
+    <message>
+        <source>What may it do?</source>
+        <translation>यह क्या कर सकता है?</translation>
+    </message>
+    <message>
+        <source>Watch: see the setlist, the sounds and the meters</source>
+        <translation>देखें: सेटलिस्ट, साउंड और मीटर देखना</translation>
+    </message>
+    <message>
+        <source>Suggest: watch, and suggest changes you apply with a click</source>
+        <translation>सुझाएँ: देखना, और ऐसे बदलाव सुझाना जिन्हें आप एक क्लिक में लागू करें</translation>
+    </message>
+    <message>
+        <source>Change: watch, and make changes (while a song plays, only small level and knob moves)</source>
+        <translation>बदलें: देखना और बदलाव करना (गाना बजते समय, सिर्फ़ लेवल और नॉब में छोटे बदलाव)</translation>
+    </message>
+    <message>
+        <source>You can change this, or remove it, any time in AI control. Every change it makes can be undone.</source>
+        <translation>आप इसे AI नियंत्रण में कभी भी बदल या हटा सकते हैं। इसका हर बदलाव पूर्ववत किया जा सकता है।</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>मना करें</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>अनुमति दें</translation>
+    </message>
+</context>
+<context>
+    <name>AiControlDialog</name>
+    <message>
+        <source>AI control</source>
+        <translation>AI नियंत्रण</translation>
+    </message>
+    <message>
+        <source>The MCP server is on: AI apps on this computer can ask to connect. Nothing reaches the internet, and nothing gets in without your Allow.</source>
+        <translation>MCP सर्वर चालू है: इस कंप्यूटर के AI ऐप जुड़ने की अनुमति माँग सकते हैं। कुछ भी इंटरनेट तक नहीं जाता, और आपकी अनुमति के बिना कुछ अंदर नहीं आता।</translation>
+    </message>
+    <message>
+        <source>The MCP server is off. Tick Enable MCP server in Settings &gt; General to let AI apps ask to connect.</source>
+        <translation>MCP सर्वर बंद है। AI ऐप्स को जुड़ने की अनुमति माँगने देने के लिए सेटिंग्स &gt; सामान्य में MCP सर्वर चालू करें पर टिक करें।</translation>
+    </message>
+    <message>
+        <source>Stop all AI</source>
+        <translation>सारे AI रोकें</translation>
+    </message>
+    <message>
+        <source>Cuts every AI app off at once and switches the MCP server off</source>
+        <translation>सभी AI ऐप्स को एक साथ हटाता है और MCP सर्वर बंद करता है</translation>
+    </message>
+    <message>
+        <source>Settings…</source>
+        <translation>सेटिंग्स…</translation>
+    </message>
+    <message>
+        <source>AI apps let in</source>
+        <translation>अनुमति पाए AI ऐप</translation>
+    </message>
+    <message>
+        <source>None yet.</source>
+        <translation>अभी कोई नहीं।</translation>
+    </message>
+    <message>
+        <source>%1 (connected)</source>
+        <translation>%1 (जुड़ा हुआ)</translation>
+    </message>
+    <message>
+        <source>%1 (last seen %2)</source>
+        <translation>%1 (आख़िरी बार %2)</translation>
+    </message>
+    <message>
+        <source>Watch</source>
+        <translation>देखें</translation>
+    </message>
+    <message>
+        <source>Suggest</source>
+        <translation>सुझाएँ</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>बदलें</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>हटाएँ</translation>
+    </message>
+    <message>
+        <source>Its key stops working: to come back, it has to ask again</source>
+        <translation>इसकी कुंजी काम करना बंद कर देती है: वापस आने के लिए इसे फिर से माँगना होगा</translation>
+    </message>
+    <message>
+        <source>Suggestions</source>
+        <translation>सुझाव</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>लागू करें</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>ख़ारिज करें</translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation>गतिविधि</translation>
+    </message>
+    <message>
+        <source>Nothing yet. Every change an AI makes shows here, and can be undone like your own (%1).</source>
+        <translation>अभी कुछ नहीं। AI का हर बदलाव यहाँ दिखता है, और आपके अपने बदलावों की तरह पूर्ववत होता है (%1)।</translation>
+    </message>
+    <message>
+        <source>Connecting an AI app</source>
+        <translation>AI ऐप जोड़ना</translation>
+    </message>
+    <message>
+        <source>Add this to your AI app&apos;s MCP settings (Claude Desktop: Settings &gt; Developer &gt; Edit Config). The AI app starts %1&apos;s bridge itself; when the AI first uses it, you are asked to allow it here.</source>
+        <translation>इसे अपने AI ऐप की MCP सेटिंग्स में जोड़ें (Claude Desktop: Settings &gt; Developer &gt; Edit Config)। AI ऐप %1 का ब्रिज ख़ुद चलाता है; जब AI पहली बार इसे इस्तेमाल करेगा, यहाँ आपसे अनुमति माँगी जाएगी।</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>कॉपी करें</translation>
+    </message>
+    <message>
+        <source>How it works</source>
+        <translation>यह कैसे काम करता है</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>बंद करें</translation>
+    </message>
+</context>
+<context>
     <name>Audio</name>
     <message>
         <source>This session&apos;s realtime priority limit is 0, so the audio (and Wine plugins above all) can drop out more often. Fix: sudo usermod -aG pipewire $USER (-aG audio if no pipewire group), then log in again</source>
@@ -3566,6 +3713,18 @@ Type or paste them in the Chart tab.</source>
         <translation>Tuning: ऐसे piano या recording के साथ सुर में बजाएँ जो 440 Hz पर नहीं है। यह %1 के अपने instruments को tune करता है (Piano Pro, Saw Stack Pro, Pads Pro, SoundFont Player); VST plugins की अपनी tuning होती है। Transpose: हर keyboard एक साथ खिसकता है, हर channel के अपने transpose के ऊपर, और यह तुरंत काम करता है, गाने के बीच में भी। चालू रहने तक toolbar इसे दिखाता है।</translation>
     </message>
     <message>
+        <source>AI control</source>
+        <translation>AI नियंत्रण</translation>
+    </message>
+    <message>
+        <source>Enable MCP server</source>
+        <translation>MCP सर्वर चालू करें</translation>
+    </message>
+    <message>
+        <source>Lets AI apps on this computer (Claude Desktop, Cursor and others that speak MCP) ask to watch your rig, suggest changes or make them. Each one needs your Allow first, and nothing is opened to the network. Off unless you tick it. The robot button in the top bar shows what they do, and stops them all.</source>
+        <translation>इस कंप्यूटर के AI ऐप्स (Claude Desktop, Cursor और MCP बोलने वाले दूसरे) को आपका रिग देखने, बदलाव सुझाने या करने की अनुमति माँगने देता है। हर एक को पहले आपकी अनुमति चाहिए, और नेटवर्क के लिए कुछ नहीं खुलता। जब तक आप टिक न करें, बंद रहता है। ऊपर की बार का रोबोट बटन दिखाता है कि वे क्या करते हैं, और सबको रोकता है।</translation>
+    </message>
+    <message>
         <source>Audio output</source>
         <translatorcomment>same</translatorcomment>
         <translation>Audio output</translation>
@@ -4917,6 +5076,14 @@ Type or paste them in the Chart tab.</source>
         <translation>MIDI</translation>
     </message>
     <message>
+        <source>AI control: an AI app is connected. Click to see what it does, or to stop it</source>
+        <translation>AI नियंत्रण: एक AI ऐप जुड़ा है। यह क्या कर रहा है देखने या इसे रोकने के लिए क्लिक करें</translation>
+    </message>
+    <message>
+        <source>AI control: AI apps may ask to be let in. Click to see them</source>
+        <translation>AI नियंत्रण: AI ऐप्स अंदर आने की अनुमति माँग सकते हैं। उन्हें देखने के लिए क्लिक करें</translation>
+    </message>
+    <message>
         <source>Show or hide the keyboard: the keys light up as you play</source>
         <translation>Keyboard दिखाएँ या छुपाएँ: बजाते समय keys जलती हैं</translation>
     </message>
@@ -5319,6 +5486,57 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>%1 (%2 songs)</source>
         <translation>%1 (%2 गाने)</translation>
+    </message>
+</context>
+<context>
+    <name>gigchain::ui::AiControl</name>
+    <message>
+        <source>Another copy of %1 is already letting AI apps in</source>
+        <translation>%1 की दूसरी कॉपी पहले से AI ऐप्स को अंदर आने दे रही है</translation>
+    </message>
+    <message>
+        <source>The MCP server could not start: %1</source>
+        <translation>MCP सर्वर शुरू नहीं हो सका: %1</translation>
+    </message>
+    <message>
+        <source>Left before it was let in</source>
+        <translation>अनुमति मिलने से पहले चला गया</translation>
+    </message>
+    <message>
+        <source>Let in</source>
+        <translation>अनुमति दी</translation>
+    </message>
+    <message>
+        <source>Not let in</source>
+        <translation>अनुमति नहीं दी</translation>
+    </message>
+    <message>
+        <source>Removed</source>
+        <translation>हटाया गया</translation>
+    </message>
+    <message>
+        <source>You</source>
+        <translation>आप</translation>
+    </message>
+    <message>
+        <source>Stopped all AI</source>
+        <translation>सारे AI रोके गए</translation>
+    </message>
+    <message>
+        <source>You (from %1)</source>
+        <translation>आप (%1 से)</translation>
+    </message>
+    <message>
+        <source>Refused: %1</source>
+        <translation>अस्वीकृत: %1</translation>
+    </message>
+    <message>
+        <source>Refused while live: %1</source>
+        <translation>लाइव के दौरान अस्वीकृत: %1</translation>
+    </message>
+    <message>
+        <source>Suggested: %1</source>
+        <translation>सुझाया: %1</translation>
     </message>
 </context>
 <context>

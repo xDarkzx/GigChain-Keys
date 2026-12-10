@@ -45,6 +45,153 @@
     </message>
 </context>
 <context>
+    <name>AiAskDialog</name>
+    <message>
+        <source>An AI app wants to connect</source>
+        <translation>有 AI 应用想要连接</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1&lt;/b&gt;, an AI app on this computer, asks to connect to %2. If you didn&apos;t just ask your AI to connect, press Deny.</source>
+        <translation>本机上的 AI 应用 &lt;b&gt;%1&lt;/b&gt; 请求连接到 %2。如果你刚才没有让 AI 连接，请按“拒绝”。</translation>
+    </message>
+    <message>
+        <source>What may it do?</source>
+        <translation>允许它做什么？</translation>
+    </message>
+    <message>
+        <source>Watch: see the setlist, the sounds and the meters</source>
+        <translation>查看：查看歌单、音色和电平表</translation>
+    </message>
+    <message>
+        <source>Suggest: watch, and suggest changes you apply with a click</source>
+        <translation>建议：查看，并提出你一键即可应用的更改</translation>
+    </message>
+    <message>
+        <source>Change: watch, and make changes (while a song plays, only small level and knob moves)</source>
+        <translation>更改：查看并做出更改（歌曲播放时，只能小幅调整电平和旋钮）</translation>
+    </message>
+    <message>
+        <source>You can change this, or remove it, any time in AI control. Every change it makes can be undone.</source>
+        <translation>你可以随时在 AI 控制中更改或移除它。它做的每个更改都可以撤销。</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>拒绝</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>允许</translation>
+    </message>
+</context>
+<context>
+    <name>AiControlDialog</name>
+    <message>
+        <source>AI control</source>
+        <translation>AI 控制</translation>
+    </message>
+    <message>
+        <source>The MCP server is on: AI apps on this computer can ask to connect. Nothing reaches the internet, and nothing gets in without your Allow.</source>
+        <translation>MCP 服务器已开启：本机上的 AI 应用可以请求连接。不会连到互联网，没有你的“允许”什么也进不来。</translation>
+    </message>
+    <message>
+        <source>The MCP server is off. Tick Enable MCP server in Settings &gt; General to let AI apps ask to connect.</source>
+        <translation>MCP 服务器已关闭。在 设置 &gt; 常规 中勾选“启用 MCP 服务器”，AI 应用才能请求连接。</translation>
+    </message>
+    <message>
+        <source>Stop all AI</source>
+        <translation>停止所有 AI</translation>
+    </message>
+    <message>
+        <source>Cuts every AI app off at once and switches the MCP server off</source>
+        <translation>立即断开所有 AI 应用并关闭 MCP 服务器</translation>
+    </message>
+    <message>
+        <source>Settings…</source>
+        <translation>设置…</translation>
+    </message>
+    <message>
+        <source>AI apps let in</source>
+        <translation>已允许的 AI 应用</translation>
+    </message>
+    <message>
+        <source>None yet.</source>
+        <translation>还没有。</translation>
+    </message>
+    <message>
+        <source>%1 (connected)</source>
+        <translation>%1（已连接）</translation>
+    </message>
+    <message>
+        <source>%1 (last seen %2)</source>
+        <translation>%1（上次出现 %2）</translation>
+    </message>
+    <message>
+        <source>Watch</source>
+        <translation>查看</translation>
+    </message>
+    <message>
+        <source>Suggest</source>
+        <translation>建议</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>更改</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Its key stops working: to come back, it has to ask again</source>
+        <translation>它的密钥将失效：要回来，它必须重新请求</translation>
+    </message>
+    <message>
+        <source>Suggestions</source>
+        <translation>建议</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>应用</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>忽略</translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation>活动</translation>
+    </message>
+    <message>
+        <source>Nothing yet. Every change an AI makes shows here, and can be undone like your own (%1).</source>
+        <translation>还没有。AI 做的每个更改都会显示在这里，并可像你自己的更改一样撤销（%1）。</translation>
+    </message>
+    <message>
+        <source>Connecting an AI app</source>
+        <translation>连接 AI 应用</translation>
+    </message>
+    <message>
+        <source>Add this to your AI app&apos;s MCP settings (Claude Desktop: Settings &gt; Developer &gt; Edit Config). The AI app starts %1&apos;s bridge itself; when the AI first uses it, you are asked to allow it here.</source>
+        <translation>把这段添加到你的 AI 应用的 MCP 设置中（Claude Desktop：Settings &gt; Developer &gt; Edit Config）。AI 应用会自行启动 %1 的桥接程序；AI 第一次使用时，会在这里请你允许。</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>复制</translation>
+    </message>
+    <message>
+        <source>How it works</source>
+        <translation>工作原理</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+</context>
+<context>
     <name>Audio</name>
     <message>
         <source>This session&apos;s realtime priority limit is 0, so the audio (and Wine plugins above all) can drop out more often. Fix: sudo usermod -aG pipewire $USER (-aG audio if no pipewire group), then log in again</source>
@@ -3431,6 +3578,18 @@ Type or paste them in the Chart tab.</source>
         <translation>调音：和不是 440 Hz 的钢琴或录音一起弹时保持音准。它调整 %1 自带的乐器（Piano Pro、Saw Stack Pro、Pads Pro、SoundFont Player）；VST 插件有各自的调音。移调：所有键盘一起移动，叠加在每个通道自己的移调之上，立即生效，歌曲中途也可以。开启时工具栏会显示。</translation>
     </message>
     <message>
+        <source>AI control</source>
+        <translation>AI 控制</translation>
+    </message>
+    <message>
+        <source>Enable MCP server</source>
+        <translation>启用 MCP 服务器</translation>
+    </message>
+    <message>
+        <source>Lets AI apps on this computer (Claude Desktop, Cursor and others that speak MCP) ask to watch your rig, suggest changes or make them. Each one needs your Allow first, and nothing is opened to the network. Off unless you tick it. The robot button in the top bar shows what they do, and stops them all.</source>
+        <translation>让本机上的 AI 应用（Claude Desktop、Cursor 以及其他支持 MCP 的应用）请求查看你的设备、建议更改或直接更改。每个应用都需要你先“允许”，且不会向网络开放任何东西。除非你勾选，否则关闭。顶部栏的机器人按钮显示它们在做什么，并可全部停止。</translation>
+    </message>
+    <message>
         <source>Audio output</source>
         <translation>音频输出</translation>
     </message>
@@ -4708,6 +4867,14 @@ Type or paste them in the Chart tab.</source>
         <translation>MIDI</translation>
     </message>
     <message>
+        <source>AI control: an AI app is connected. Click to see what it does, or to stop it</source>
+        <translation>AI 控制：有 AI 应用已连接。点击查看它在做什么，或停止它</translation>
+    </message>
+    <message>
+        <source>AI control: AI apps may ask to be let in. Click to see them</source>
+        <translation>AI 控制：AI 应用可以请求接入。点击查看</translation>
+    </message>
+    <message>
         <source>Show or hide the keyboard: the keys light up as you play</source>
         <translation>显示或隐藏键盘：弹奏时琴键会亮起</translation>
     </message>
@@ -5099,6 +5266,57 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>%1 (%2 songs)</source>
         <translation>%1（%2 首歌）</translation>
+    </message>
+</context>
+<context>
+    <name>gigchain::ui::AiControl</name>
+    <message>
+        <source>Another copy of %1 is already letting AI apps in</source>
+        <translation>另一个 %1 已在接受 AI 应用</translation>
+    </message>
+    <message>
+        <source>The MCP server could not start: %1</source>
+        <translation>MCP 服务器无法启动：%1</translation>
+    </message>
+    <message>
+        <source>Left before it was let in</source>
+        <translation>在被允许前离开</translation>
+    </message>
+    <message>
+        <source>Let in</source>
+        <translation>已允许</translation>
+    </message>
+    <message>
+        <source>Not let in</source>
+        <translation>未允许</translation>
+    </message>
+    <message>
+        <source>Removed</source>
+        <translation>已移除</translation>
+    </message>
+    <message>
+        <source>You</source>
+        <translation>你</translation>
+    </message>
+    <message>
+        <source>Stopped all AI</source>
+        <translation>已停止所有 AI</translation>
+    </message>
+    <message>
+        <source>You (from %1)</source>
+        <translation>你（来自 %1）</translation>
+    </message>
+    <message>
+        <source>Refused: %1</source>
+        <translation>已拒绝：%1</translation>
+    </message>
+    <message>
+        <source>Refused while live: %1</source>
+        <translation>演奏中已拒绝：%1</translation>
+    </message>
+    <message>
+        <source>Suggested: %1</source>
+        <translation>已建议：%1</translation>
     </message>
 </context>
 <context>

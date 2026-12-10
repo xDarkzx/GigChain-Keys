@@ -1,0 +1,155 @@
+[
+  {
+    "name": "get_status", "title": "What the rig is doing", "level": "watch", "live": "reads",
+    "description": "The app's state now: the setlist, the song and sound up, whether a song or backing track is playing (live), the tempo, the master volume and level, the safety limiter, the CPU load, unsaved changes, and what this AI may do (its level, and the live rules). Call this first.",
+    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}
+  },
+  {
+    "name": "get_setlist", "title": "The setlist", "level": "watch", "live": "reads",
+    "description": "Every song in the setlist, in order, with its key, tempo, time signature and sounds (patches). Songs and sounds are numbered from 1, as the player sees them.",
+    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}
+  },
+  {
+    "name": "get_sound", "title": "The sound up now", "level": "watch", "live": "reads",
+    "description": "The sound (patch) up now: its channels from 1, each with its instrument or audio input, effects (numbered from 1, with bypass), volume (dB), pan (-1 left .. 1 right), aux send (dB), mute, solo, key range, transpose, its level now (peak dB) and why it would be silent if played now.",
+    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}
+  },
+  {
+    "name": "get_levels", "title": "Meters", "level": "watch", "live": "reads",
+    "description": "The meters now: each channel of the sound up (peak and RMS in dBFS), the master, whether the safety limiter is working, and the CPU load. Call it a few times while the player plays to judge a balance.",
+    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}
+  },
+  {
+    "name": "get_chart", "title": "A song's chart", "level": "watch", "live": "reads",
+    "description": "A song's chord and lyric chart as ChordPro text, with its key and tempo. Without a song number: the song up now.",
+    "inputSchema": {"type": "object", "properties": {"song": {"type": "integer", "minimum": 1, "description": "The song, from 1"}}, "additionalProperties": false}
+  },
+  {
+    "name": "list_plugins", "title": "Installed plugins", "level": "watch", "live": "reads",
+    "description": "The instruments and effects installed: each one's id (for add_channel and add_effect), name, maker and whether it is an instrument.",
+    "inputSchema": {"type": "object", "properties": {"kind": {"type": "string", "enum": ["instruments", "effects", "all"], "description": "Which ones (default all)"}}, "additionalProperties": false}
+  },
+  {
+    "name": "get_plugin_parameters", "title": "A plugin's knobs", "level": "watch", "live": "reads",
+    "description": "The knobs (parameters) of a channel's instrument (no effect number) or one of its effects, in the sound up now: id, name, value 0-1 where the app can read it, and the settings of a stepped knob. Only the app's own instruments and effects can be set by an AI; others are set in their own window.",
+    "inputSchema": {"type": "object", "properties": {"channel": {"type": "integer", "minimum": 1}, "effect": {"type": "integer", "minimum": 1, "description": "Leave out for the instrument"}}, "required": ["channel"], "additionalProperties": false}
+  },
+  {
+    "name": "suggest", "title": "Suggest changes", "level": "suggest", "live": "reads",
+    "description": "Proposes changes for the player to apply with one click in the app's AI control window. Each change is another tool's name and its arguments (for example set_channel_volume with channel 2 and volume_db -6). Nothing changes until the player presses Apply. Say why in `reason`, in a sentence the player will read.",
+    "inputSchema": {"type": "object", "properties": {
+      "reason": {"type": "string", "maxLength": 500},
+      "changes": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"type": "object", "properties": {"tool": {"type": "string"}, "arguments": {"type": "object"}}, "required": ["tool"], "additionalProperties": false}}
+    }, "required": ["reason", "changes"], "additionalProperties": false}
+  },
+  {
+    "name": "set_channel_volume", "title": "Channel volume", "level": "change", "live": "limited",
+    "description": "Sets a channel's fader in the sound up now, in dB (-96 to 12). While a song is playing it may move at most 6 dB per call. One undo step.",
+    "inputSchema": {"type": "object", "properties": {"channel": {"type": "integer", "minimum": 1}, "volume_db": {"type": "number", "minimum": -96, "maximum": 12}}, "required": ["channel", "volume_db"], "additionalProperties": false}
+  },
+  {
+    "name": "set_channel_pan", "title": "Channel pan", "level": "change", "live": "limited",
+    "description": "Sets a channel's pan in the sound up now: -1 hard left, 0 centre, 1 hard right. While a song is playing it may move at most 0.5 per call. One undo step.",
+    "inputSchema": {"type": "object", "properties": {"channel": {"type": "integer", "minimum": 1}, "pan": {"type": "number", "minimum": -1, "maximum": 1}}, "required": ["channel", "pan"], "additionalProperties": false}
+  },
+  {
+    "name": "set_channel_send", "title": "Channel aux send", "level": "change", "live": "limited",
+    "description": "Sets how much of a channel goes to the aux bus (the shared reverb or delay), in dB (-96 = none, up to 12). While a song is playing it may move at most 6 dB per call. One undo step.",
+    "inputSchema": {"type": "object", "properties": {"channel": {"type": "integer", "minimum": 1}, "send_db": {"type": "number", "minimum": -96, "maximum": 12}}, "required": ["channel", "send_db"], "additionalProperties": false}
+  },
+  {
+    "name": "set_master_volume", "title": "Master volume", "level": "change", "live": "limited",
+    "description": "Sets the master volume in dB (-96 to 12). While a song is playing it may move at most 3 dB per call.",
+    "inputSchema": {"type": "object", "properties": {"volume_db": {"type": "number", "minimum": -96, "maximum": 12}}, "required": ["volume_db"], "additionalProperties": false}
+  },
+  {
+    "name": "set_plugin_parameter", "title": "Turn a knob", "level": "change", "live": "limited",
+    "description": "Sets one knob (0-1) of a channel's instrument (no effect number) or effect in the sound up now. Only the app's own instruments and effects take it. While a song is playing it may move at most 0.25 per call.",
+    "inputSchema": {"type": "object", "properties": {"channel": {"type": "integer", "minimum": 1}, "effect": {"type": "integer", "minimum": 1}, "parameter": {"type": "integer", "minimum": 0}, "value": {"type": "number", "minimum": 0, "maximum": 1}}, "required": ["channel", "parameter", "value"], "additionalProperties": false}
+  },
+  {
+    "name": "set_channel_mute", "title": "Mute a channel", "level": "change", "live": "never",
+    "description": "Mutes or unmutes a channel in the sound up now. Not while a song is playing. One undo step.",
+    "inputSchema": {"type": "object", "properties": {"channel": {"type": "integer", "minimum": 1}, "mute": {"type": "boolean"}}, "required": ["channel", "mute"], "additionalProperties": false}
+  },
+  {
+    "name": "set_channel_solo", "title": "Solo a channel", "level": "change", "live": "never",
+    "description": "Solos or unsolos a channel in the sound up now. Not while a song is playing. One undo step.",
+    "inputSchema": {"type": "object", "properties": {"channel": {"type": "integer", "minimum": 1}, "solo": {"type": "boolean"}}, "required": ["channel", "solo"], "additionalProperties": false}
+  },
+  {
+    "name": "set_effect_bypass", "title": "Switch an effect off or on", "level": "change", "live": "never",
+    "description": "Bypasses (switches off) or switches on one effect of a channel in the sound up now. Not while a song is playing. One undo step.",
+    "inputSchema": {"type": "object", "properties": {"channel": {"type": "integer", "minimum": 1}, "effect": {"type": "integer", "minimum": 1}, "bypass": {"type": "boolean"}}, "required": ["channel", "effect", "bypass"], "additionalProperties": false}
+  },
+  {
+    "name": "select_sound", "title": "Go to a song and sound", "level": "change", "live": "never",
+    "description": "Brings up a song's sound (both from 1; sound 1 when left out), as the player's buttons do. The other tools work on the sound up. Not while a song is playing.",
+    "inputSchema": {"type": "object", "properties": {"song": {"type": "integer", "minimum": 1}, "sound": {"type": "integer", "minimum": 1}}, "required": ["song"], "additionalProperties": false}
+  },
+  {
+    "name": "add_channel", "title": "Add an instrument", "level": "change", "live": "never",
+    "description": "Adds a channel playing an installed instrument (its id from list_plugins) to the sound up now. Not while a song is playing. One undo step.",
+    "inputSchema": {"type": "object", "properties": {"plugin_id": {"type": "string", "maxLength": 512}, "name": {"type": "string", "maxLength": 200}}, "required": ["plugin_id"], "additionalProperties": false}
+  },
+  {
+    "name": "remove_channel", "title": "Remove a channel", "level": "change", "live": "never",
+    "description": "Removes a channel from the sound up now. Not while a song is playing. One undo step.",
+    "inputSchema": {"type": "object", "properties": {"channel": {"type": "integer", "minimum": 1}}, "required": ["channel"], "additionalProperties": false}
+  },
+  {
+    "name": "add_effect", "title": "Add an effect", "level": "change", "live": "never",
+    "description": "Adds an installed effect (its id from list_plugins) at the end of a channel's effects in the sound up now. Not while a song is playing. One undo step.",
+    "inputSchema": {"type": "object", "properties": {"channel": {"type": "integer", "minimum": 1}, "plugin_id": {"type": "string", "maxLength": 512}}, "required": ["channel", "plugin_id"], "additionalProperties": false}
+  },
+  {
+    "name": "remove_effect", "title": "Remove an effect", "level": "change", "live": "never",
+    "description": "Removes one effect of a channel in the sound up now. Not while a song is playing. One undo step.",
+    "inputSchema": {"type": "object", "properties": {"channel": {"type": "integer", "minimum": 1}, "effect": {"type": "integer", "minimum": 1}}, "required": ["channel", "effect"], "additionalProperties": false}
+  },
+  {
+    "name": "add_song", "title": "Add a song", "level": "change", "live": "never",
+    "description": "Adds a song (with one empty sound) at the end of the setlist, and names it. Not while a song is playing. One undo step.",
+    "inputSchema": {"type": "object", "properties": {"name": {"type": "string", "minLength": 1, "maxLength": 200}}, "required": ["name"], "additionalProperties": false}
+  },
+  {
+    "name": "add_sound", "title": "Add a sound", "level": "change", "live": "never",
+    "description": "Adds a sound (patch) to a song, and names it. Not while a song is playing. One undo step.",
+    "inputSchema": {"type": "object", "properties": {"song": {"type": "integer", "minimum": 1}, "name": {"type": "string", "minLength": 1, "maxLength": 200}}, "required": ["song", "name"], "additionalProperties": false}
+  },
+  {
+    "name": "rename_song", "title": "Rename a song", "level": "change", "live": "never",
+    "description": "Renames a song. Not while a song is playing. One undo step.",
+    "inputSchema": {"type": "object", "properties": {"song": {"type": "integer", "minimum": 1}, "name": {"type": "string", "minLength": 1, "maxLength": 200}}, "required": ["song", "name"], "additionalProperties": false}
+  },
+  {
+    "name": "rename_sound", "title": "Rename a sound", "level": "change", "live": "never",
+    "description": "Renames one of a song's sounds. Not while a song is playing. One undo step.",
+    "inputSchema": {"type": "object", "properties": {"song": {"type": "integer", "minimum": 1}, "sound": {"type": "integer", "minimum": 1}, "name": {"type": "string", "minLength": 1, "maxLength": 200}}, "required": ["song", "sound", "name"], "additionalProperties": false}
+  },
+  {
+    "name": "set_song_tempo", "title": "A song's tempo", "level": "change", "live": "never",
+    "description": "Sets a song's tempo in BPM (20 to 400). Not while a song is playing. One undo step.",
+    "inputSchema": {"type": "object", "properties": {"song": {"type": "integer", "minimum": 1}, "bpm": {"type": "number", "minimum": 20, "maximum": 400}}, "required": ["song", "bpm"], "additionalProperties": false}
+  },
+  {
+    "name": "set_song_chart", "title": "Write a song's chart", "level": "change", "live": "never",
+    "description": "Replaces a song's chart with ChordPro text: chords in brackets before the syllable they fall on ([G]Hello [C]world), sections as {comment: Verse}, the key as {key: G}. Not while a song is playing. One undo step.",
+    "inputSchema": {"type": "object", "properties": {"song": {"type": "integer", "minimum": 1}, "chordpro": {"type": "string", "maxLength": 100000}}, "required": ["song", "chordpro"], "additionalProperties": false}
+  },
+  {
+    "name": "undo", "title": "Undo", "level": "change", "live": "never",
+    "description": "Undoes the last change to the setlist (anyone's, the player's too). Not while a song is playing.",
+    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}
+  },
+  {
+    "name": "redo", "title": "Redo", "level": "change", "live": "never",
+    "description": "Does again what undo took back. Not while a song is playing.",
+    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}
+  },
+  {
+    "name": "save_setlist", "title": "Save the setlist", "level": "change", "live": "never",
+    "description": "Saves the setlist to its file (one it was opened from or saved to before; a new setlist has to be saved by the player first). Not while a song is playing.",
+    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}
+  }
+]

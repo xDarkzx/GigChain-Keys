@@ -45,6 +45,153 @@
     </message>
 </context>
 <context>
+    <name>AiAskDialog</name>
+    <message>
+        <source>An AI app wants to connect</source>
+        <translation>AI 앱이 연결하려고 합니다</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1&lt;/b&gt;, an AI app on this computer, asks to connect to %2. If you didn&apos;t just ask your AI to connect, press Deny.</source>
+        <translation>이 컴퓨터의 AI 앱 &lt;b&gt;%1&lt;/b&gt;이(가) %2에 연결을 요청합니다. 방금 AI에게 연결을 요청하지 않았다면 거부를 누르세요.</translation>
+    </message>
+    <message>
+        <source>What may it do?</source>
+        <translation>무엇을 허용할까요?</translation>
+    </message>
+    <message>
+        <source>Watch: see the setlist, the sounds and the meters</source>
+        <translation>보기: 셋리스트, 사운드, 미터 보기</translation>
+    </message>
+    <message>
+        <source>Suggest: watch, and suggest changes you apply with a click</source>
+        <translation>제안: 보고, 클릭 한 번으로 적용하는 변경 제안</translation>
+    </message>
+    <message>
+        <source>Change: watch, and make changes (while a song plays, only small level and knob moves)</source>
+        <translation>변경: 보고 변경하기 (곡이 재생 중일 때는 레벨과 노브를 조금씩만)</translation>
+    </message>
+    <message>
+        <source>You can change this, or remove it, any time in AI control. Every change it makes can be undone.</source>
+        <translation>AI 제어에서 언제든 바꾸거나 제거할 수 있습니다. AI가 한 모든 변경은 실행 취소할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>거부</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>허용</translation>
+    </message>
+</context>
+<context>
+    <name>AiControlDialog</name>
+    <message>
+        <source>AI control</source>
+        <translation>AI 제어</translation>
+    </message>
+    <message>
+        <source>The MCP server is on: AI apps on this computer can ask to connect. Nothing reaches the internet, and nothing gets in without your Allow.</source>
+        <translation>MCP 서버가 켜져 있습니다: 이 컴퓨터의 AI 앱이 연결을 요청할 수 있습니다. 인터넷으로는 아무것도 나가지 않으며, 허용 없이는 아무것도 들어오지 않습니다.</translation>
+    </message>
+    <message>
+        <source>The MCP server is off. Tick Enable MCP server in Settings &gt; General to let AI apps ask to connect.</source>
+        <translation>MCP 서버가 꺼져 있습니다. AI 앱이 연결을 요청하게 하려면 설정 &gt; 일반에서 MCP 서버 사용을 체크하세요.</translation>
+    </message>
+    <message>
+        <source>Stop all AI</source>
+        <translation>모든 AI 중지</translation>
+    </message>
+    <message>
+        <source>Cuts every AI app off at once and switches the MCP server off</source>
+        <translation>모든 AI 앱의 연결을 한 번에 끊고 MCP 서버를 끕니다</translation>
+    </message>
+    <message>
+        <source>Settings…</source>
+        <translation>설정…</translation>
+    </message>
+    <message>
+        <source>AI apps let in</source>
+        <translation>허용된 AI 앱</translation>
+    </message>
+    <message>
+        <source>None yet.</source>
+        <translation>아직 없습니다.</translation>
+    </message>
+    <message>
+        <source>%1 (connected)</source>
+        <translation>%1 (연결됨)</translation>
+    </message>
+    <message>
+        <source>%1 (last seen %2)</source>
+        <translation>%1 (마지막 확인 %2)</translation>
+    </message>
+    <message>
+        <source>Watch</source>
+        <translation>보기</translation>
+    </message>
+    <message>
+        <source>Suggest</source>
+        <translation>제안</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>변경</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>제거</translation>
+    </message>
+    <message>
+        <source>Its key stops working: to come back, it has to ask again</source>
+        <translation>키가 더 이상 작동하지 않습니다: 다시 오려면 다시 요청해야 합니다</translation>
+    </message>
+    <message>
+        <source>Suggestions</source>
+        <translation>제안</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>적용</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>무시</translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation>활동</translation>
+    </message>
+    <message>
+        <source>Nothing yet. Every change an AI makes shows here, and can be undone like your own (%1).</source>
+        <translation>아직 없습니다. AI가 한 모든 변경은 여기 표시되며, 직접 한 변경처럼 실행 취소할 수 있습니다 (%1).</translation>
+    </message>
+    <message>
+        <source>Connecting an AI app</source>
+        <translation>AI 앱 연결하기</translation>
+    </message>
+    <message>
+        <source>Add this to your AI app&apos;s MCP settings (Claude Desktop: Settings &gt; Developer &gt; Edit Config). The AI app starts %1&apos;s bridge itself; when the AI first uses it, you are asked to allow it here.</source>
+        <translation>이것을 AI 앱의 MCP 설정에 추가하세요 (Claude Desktop: Settings &gt; Developer &gt; Edit Config). AI 앱이 %1의 브리지를 직접 실행합니다. AI가 처음 사용할 때 여기서 허용 여부를 묻습니다.</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>복사</translation>
+    </message>
+    <message>
+        <source>How it works</source>
+        <translation>작동 방식</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>닫기</translation>
+    </message>
+</context>
+<context>
     <name>Audio</name>
     <message>
         <source>This session&apos;s realtime priority limit is 0, so the audio (and Wine plugins above all) can drop out more often. Fix: sudo usermod -aG pipewire $USER (-aG audio if no pipewire group), then log in again</source>
@@ -3431,6 +3578,18 @@ Type or paste them in the Chart tab.</source>
         <translation>튜닝: 440 Hz가 아닌 피아노나 음원에 맞춰 연주합니다. %1의 자체 악기(Piano Pro, Saw Stack Pro, Pads Pro, SoundFont Player)를 튜닝하며, VST 플러그인은 각자 튜닝이 있습니다. 트랜스포즈: 각 채널의 트랜스포즈에 더해 모든 키보드가 함께 이동하고, 곡 중간에도 즉시 적용됩니다. 켜져 있는 동안 툴바에 표시됩니다.</translation>
     </message>
     <message>
+        <source>AI control</source>
+        <translation>AI 제어</translation>
+    </message>
+    <message>
+        <source>Enable MCP server</source>
+        <translation>MCP 서버 사용</translation>
+    </message>
+    <message>
+        <source>Lets AI apps on this computer (Claude Desktop, Cursor and others that speak MCP) ask to watch your rig, suggest changes or make them. Each one needs your Allow first, and nothing is opened to the network. Off unless you tick it. The robot button in the top bar shows what they do, and stops them all.</source>
+        <translation>이 컴퓨터의 AI 앱(Claude Desktop, Cursor 등 MCP를 지원하는 앱)이 리그를 보고, 변경을 제안하거나, 변경하도록 요청할 수 있게 합니다. 각 앱은 먼저 허용이 필요하며, 네트워크에는 아무것도 열리지 않습니다. 체크하지 않으면 꺼져 있습니다. 상단 바의 로봇 버튼에서 무엇을 하는지 보고 모두 중지할 수 있습니다.</translation>
+    </message>
+    <message>
         <source>Audio output</source>
         <translation>오디오 출력</translation>
     </message>
@@ -4708,6 +4867,14 @@ Type or paste them in the Chart tab.</source>
         <translation>MIDI</translation>
     </message>
     <message>
+        <source>AI control: an AI app is connected. Click to see what it does, or to stop it</source>
+        <translation>AI 제어: AI 앱이 연결되어 있습니다. 클릭하여 무엇을 하는지 보거나 중지하세요</translation>
+    </message>
+    <message>
+        <source>AI control: AI apps may ask to be let in. Click to see them</source>
+        <translation>AI 제어: AI 앱이 연결을 요청할 수 있습니다. 클릭하여 확인하세요</translation>
+    </message>
+    <message>
         <source>Show or hide the keyboard: the keys light up as you play</source>
         <translation>키보드 보이기/숨기기: 연주하면 건반에 불이 들어옵니다</translation>
     </message>
@@ -5099,6 +5266,57 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>%1 (%2 songs)</source>
         <translation>%1 (%2곡)</translation>
+    </message>
+</context>
+<context>
+    <name>gigchain::ui::AiControl</name>
+    <message>
+        <source>Another copy of %1 is already letting AI apps in</source>
+        <translation>다른 %1이(가) 이미 AI 앱을 받아들이고 있습니다</translation>
+    </message>
+    <message>
+        <source>The MCP server could not start: %1</source>
+        <translation>MCP 서버를 시작할 수 없습니다: %1</translation>
+    </message>
+    <message>
+        <source>Left before it was let in</source>
+        <translation>허용되기 전에 떠남</translation>
+    </message>
+    <message>
+        <source>Let in</source>
+        <translation>허용됨</translation>
+    </message>
+    <message>
+        <source>Not let in</source>
+        <translation>허용 안 됨</translation>
+    </message>
+    <message>
+        <source>Removed</source>
+        <translation>제거됨</translation>
+    </message>
+    <message>
+        <source>You</source>
+        <translation>나</translation>
+    </message>
+    <message>
+        <source>Stopped all AI</source>
+        <translation>모든 AI 중지됨</translation>
+    </message>
+    <message>
+        <source>You (from %1)</source>
+        <translation>나 (%1에서)</translation>
+    </message>
+    <message>
+        <source>Refused: %1</source>
+        <translation>거부됨: %1</translation>
+    </message>
+    <message>
+        <source>Refused while live: %1</source>
+        <translation>연주 중이라 거부됨: %1</translation>
+    </message>
+    <message>
+        <source>Suggested: %1</source>
+        <translation>제안함: %1</translation>
     </message>
 </context>
 <context>

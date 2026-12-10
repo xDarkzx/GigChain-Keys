@@ -1,5 +1,6 @@
 #pragma once
 
+#include "AiControl.h"
 #include "ChannelModel.h"
 #include "CommunityController.h"
 #include "OfficialArtwork.h"
@@ -77,6 +78,7 @@ private:
     PracticeController m_practice; // the Practice tab (after the document it reads)
     WarmupController m_warmup;     // its warm-ups (after the player they load)
     StayAwake m_stayAwake;         // the screen kept on while the sound runs (#92)
+    AiControl m_aiControl;         // AI apps let in through the MCP bridge (off unless ticked)
 };
 
 } // namespace gigchain::ui

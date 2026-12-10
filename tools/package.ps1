@@ -60,7 +60,7 @@ Invoke-Step 'windeployqt' {
 # ------------------------------------------------------------ checks
 Write-Output '== checks'
 $problems = @()
-foreach ($required in "$exeName.exe", "$($exeName)Scan.exe", 'Qt6Core.dll', 'Qt6Quick.dll', 'Qt6Network.dll', 'Qt6Multimedia.dll',
+foreach ($required in "$exeName.exe", "$($exeName)Scan.exe", "$($exeName)Mcp.exe", 'Qt6Core.dll', 'Qt6Quick.dll', 'Qt6Network.dll', 'Qt6Multimedia.dll',
     'vcruntime140.dll', 'msvcp140.dll', 'LICENSE.txt', 'THIRD-PARTY-NOTICES.txt', 'platforms\qwindows.dll', 'qml\QtQuick\Controls',
     'samples\piano\Concert Grand.sfz', 'samples\piano\Upright.sfz', 'samples\piano\Rhodes.sfz', 'samples\piano\CREDITS.txt',
     'samples\pads\strings.txt', 'samples\pads\piano.txt', 'samples\pads\CREDITS.txt') {
@@ -81,7 +81,7 @@ if (Get-ChildItem $stage -Recurse -Filter '*d.dll' | Where-Object { $_.Name -mat
     $problems += 'debug libraries were staged'
 }
 # Our own binaries carry the exploit mitigations the build asks for.
-foreach ($binary in "$exeName.exe", "$($exeName)Scan.exe") {
+foreach ($binary in "$exeName.exe", "$($exeName)Scan.exe", "$($exeName)Mcp.exe") {
     $headers = (dumpbin /headers (Join-Path $stage $binary) | Out-String)
     foreach ($flag in 'Dynamic base', 'NX compatible', 'High Entropy Virtual Addresses', 'Guard') {
         if ($headers -notmatch $flag) { $problems += "$binary lacks '$flag'" }
@@ -96,11 +96,18 @@ try {
     $scanner = Start-Process -FilePath (Join-Path $stage "$($exeName)Scan.exe") -NoNewWindow -Wait -PassThru `
         -RedirectStandardError (Join-Path $build 'scanner-check.txt')
     if ($scanner.ExitCode -ne 2) { $problems += "the staged scanner did not start (exit $($scanner.ExitCode))" }
+    # The MCP bridge too: with nothing on its input it ends at once (exit 0).
+    $noInput = Join-Path $build 'mcp-check-input.txt'
+    Set-Content -Path $noInput -Value '' -Encoding ascii
+    $bridge = Start-Process -FilePath (Join-Path $stage "$($exeName)Mcp.exe") -NoNewWindow -Wait -PassThru `
+        -RedirectStandardInput $noInput -RedirectStandardOutput (Join-Path $build 'mcp-check.txt') `
+        -RedirectStandardError (Join-Path $build 'mcp-check-errors.txt')
+    if ($bridge.ExitCode -ne 0) { $problems += "the staged MCP bridge did not start (exit $($bridge.ExitCode))" }
 } finally {
     $env:PATH = $savedPath
 }
 if ($problems) { throw ("The staged app is not ready:`n  " + ($problems -join "`n  ")) }
-Write-Output 'staged files complete; mitigations on; the scanner starts on its own'
+Write-Output 'staged files complete; mitigations on; the scanner and the MCP bridge start on their own'
 
 # ------------------------------------------------------------ pack
 $dist = Join-Path $root 'dist'

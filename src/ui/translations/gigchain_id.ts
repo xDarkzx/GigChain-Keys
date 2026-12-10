@@ -45,6 +45,153 @@
     </message>
 </context>
 <context>
+    <name>AiAskDialog</name>
+    <message>
+        <source>An AI app wants to connect</source>
+        <translation>Sebuah aplikasi AI ingin terhubung</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1&lt;/b&gt;, an AI app on this computer, asks to connect to %2. If you didn&apos;t just ask your AI to connect, press Deny.</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt;, aplikasi AI di komputer ini, meminta terhubung ke %2. Jika kamu tidak baru saja meminta AI-mu terhubung, tekan Tolak.</translation>
+    </message>
+    <message>
+        <source>What may it do?</source>
+        <translation>Apa yang boleh dilakukannya?</translation>
+    </message>
+    <message>
+        <source>Watch: see the setlist, the sounds and the meters</source>
+        <translation>Lihat: melihat setlist, suara, dan meter</translation>
+    </message>
+    <message>
+        <source>Suggest: watch, and suggest changes you apply with a click</source>
+        <translation>Sarankan: melihat, dan menyarankan perubahan yang kamu terapkan dengan sekali klik</translation>
+    </message>
+    <message>
+        <source>Change: watch, and make changes (while a song plays, only small level and knob moves)</source>
+        <translation>Ubah: melihat dan membuat perubahan (saat lagu diputar, hanya geseran kecil level dan kenop)</translation>
+    </message>
+    <message>
+        <source>You can change this, or remove it, any time in AI control. Every change it makes can be undone.</source>
+        <translation>Kamu bisa mengubah ini, atau menghapusnya, kapan saja di Kontrol AI. Setiap perubahan yang dibuatnya bisa dibatalkan.</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>Tolak</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>Izinkan</translation>
+    </message>
+</context>
+<context>
+    <name>AiControlDialog</name>
+    <message>
+        <source>AI control</source>
+        <translation>Kontrol AI</translation>
+    </message>
+    <message>
+        <source>The MCP server is on: AI apps on this computer can ask to connect. Nothing reaches the internet, and nothing gets in without your Allow.</source>
+        <translation>Server MCP menyala: aplikasi AI di komputer ini bisa meminta terhubung. Tidak ada yang sampai ke internet, dan tidak ada yang masuk tanpa Izinkan darimu.</translation>
+    </message>
+    <message>
+        <source>The MCP server is off. Tick Enable MCP server in Settings &gt; General to let AI apps ask to connect.</source>
+        <translation>Server MCP mati. Centang Aktifkan server MCP di Pengaturan &gt; Umum agar aplikasi AI bisa meminta terhubung.</translation>
+    </message>
+    <message>
+        <source>Stop all AI</source>
+        <translation>Hentikan semua AI</translation>
+    </message>
+    <message>
+        <source>Cuts every AI app off at once and switches the MCP server off</source>
+        <translation>Memutus semua aplikasi AI sekaligus dan mematikan server MCP</translation>
+    </message>
+    <message>
+        <source>Settings…</source>
+        <translation>Pengaturan…</translation>
+    </message>
+    <message>
+        <source>AI apps let in</source>
+        <translation>Aplikasi AI yang diizinkan</translation>
+    </message>
+    <message>
+        <source>None yet.</source>
+        <translation>Belum ada.</translation>
+    </message>
+    <message>
+        <source>%1 (connected)</source>
+        <translation>%1 (terhubung)</translation>
+    </message>
+    <message>
+        <source>%1 (last seen %2)</source>
+        <translation>%1 (terakhir terlihat %2)</translation>
+    </message>
+    <message>
+        <source>Watch</source>
+        <translation>Lihat</translation>
+    </message>
+    <message>
+        <source>Suggest</source>
+        <translation>Sarankan</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Ubah</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Hapus</translation>
+    </message>
+    <message>
+        <source>Its key stops working: to come back, it has to ask again</source>
+        <translation>Kuncinya berhenti berfungsi: untuk kembali, ia harus meminta lagi</translation>
+    </message>
+    <message>
+        <source>Suggestions</source>
+        <translation>Saran</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Terapkan</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>Abaikan</translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation>Aktivitas</translation>
+    </message>
+    <message>
+        <source>Nothing yet. Every change an AI makes shows here, and can be undone like your own (%1).</source>
+        <translation>Belum ada apa-apa. Setiap perubahan oleh AI tampil di sini, dan bisa dibatalkan seperti perubahanmu sendiri (%1).</translation>
+    </message>
+    <message>
+        <source>Connecting an AI app</source>
+        <translation>Menghubungkan aplikasi AI</translation>
+    </message>
+    <message>
+        <source>Add this to your AI app&apos;s MCP settings (Claude Desktop: Settings &gt; Developer &gt; Edit Config). The AI app starts %1&apos;s bridge itself; when the AI first uses it, you are asked to allow it here.</source>
+        <translation>Tambahkan ini ke pengaturan MCP aplikasi AI-mu (Claude Desktop: Settings &gt; Developer &gt; Edit Config). Aplikasi AI menjalankan jembatan %1 sendiri; saat AI pertama kali memakainya, kamu akan diminta mengizinkannya di sini.</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Salin</translation>
+    </message>
+    <message>
+        <source>How it works</source>
+        <translation>Cara kerjanya</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Tutup</translation>
+    </message>
+</context>
+<context>
     <name>Audio</name>
     <message>
         <source>This session&apos;s realtime priority limit is 0, so the audio (and Wine plugins above all) can drop out more often. Fix: sudo usermod -aG pipewire $USER (-aG audio if no pipewire group), then log in again</source>
@@ -3503,6 +3650,18 @@ Ketik atau tempel di tab Chart.</translation>
         <translation>Penyeteman: bermain selaras dengan piano atau rekaman yang tidak di 440 Hz. Ini menyetem instrumen milik %1 sendiri (Piano Pro, Saw Stack Pro, Pads Pro, pemutar SoundFont); plugin VST punya penyetemannya sendiri. Transpose: semua keyboard bergeser bersama, di atas transpose masing-masing kanal, dan langsung bekerja, bahkan di tengah lagu. Toolbar menampilkannya selama aktif.</translation>
     </message>
     <message>
+        <source>AI control</source>
+        <translation>Kontrol AI</translation>
+    </message>
+    <message>
+        <source>Enable MCP server</source>
+        <translation>Aktifkan server MCP</translation>
+    </message>
+    <message>
+        <source>Lets AI apps on this computer (Claude Desktop, Cursor and others that speak MCP) ask to watch your rig, suggest changes or make them. Each one needs your Allow first, and nothing is opened to the network. Off unless you tick it. The robot button in the top bar shows what they do, and stops them all.</source>
+        <translation>Mengizinkan aplikasi AI di komputer ini (Claude Desktop, Cursor, dan lainnya yang memakai MCP) meminta untuk memantau rig-mu, menyarankan perubahan, atau membuatnya. Masing-masing perlu Izinkan darimu dulu, dan tidak ada yang dibuka ke jaringan. Mati kecuali kamu mencentangnya. Tombol robot di bilah atas menunjukkan apa yang mereka lakukan, dan menghentikan semuanya.</translation>
+    </message>
+    <message>
         <source>Audio output</source>
         <translation>Output audio</translation>
     </message>
@@ -4819,6 +4978,14 @@ Ketik atau tempel di tab Chart.</translation>
         <translation>MIDI</translation>
     </message>
     <message>
+        <source>AI control: an AI app is connected. Click to see what it does, or to stop it</source>
+        <translation>Kontrol AI: sebuah aplikasi AI terhubung. Klik untuk melihat apa yang dilakukannya, atau untuk menghentikannya</translation>
+    </message>
+    <message>
+        <source>AI control: AI apps may ask to be let in. Click to see them</source>
+        <translation>Kontrol AI: aplikasi AI boleh meminta masuk. Klik untuk melihatnya</translation>
+    </message>
+    <message>
         <source>Show or hide the keyboard: the keys light up as you play</source>
         <translation>Tampilkan atau sembunyikan keyboard: tuts menyala saat Anda bermain</translation>
     </message>
@@ -5215,6 +5382,57 @@ Ketik atau tempel di tab Chart.</translation>
     <message>
         <source>%1 (%2 songs)</source>
         <translation>%1 (%2 lagu)</translation>
+    </message>
+</context>
+<context>
+    <name>gigchain::ui::AiControl</name>
+    <message>
+        <source>Another copy of %1 is already letting AI apps in</source>
+        <translation>Salinan lain %1 sudah mengizinkan aplikasi AI masuk</translation>
+    </message>
+    <message>
+        <source>The MCP server could not start: %1</source>
+        <translation>Server MCP tidak bisa dimulai: %1</translation>
+    </message>
+    <message>
+        <source>Left before it was let in</source>
+        <translation>Pergi sebelum diizinkan</translation>
+    </message>
+    <message>
+        <source>Let in</source>
+        <translation>Diizinkan</translation>
+    </message>
+    <message>
+        <source>Not let in</source>
+        <translation>Tidak diizinkan</translation>
+    </message>
+    <message>
+        <source>Removed</source>
+        <translation>Dihapus</translation>
+    </message>
+    <message>
+        <source>You</source>
+        <translation>Kamu</translation>
+    </message>
+    <message>
+        <source>Stopped all AI</source>
+        <translation>Semua AI dihentikan</translation>
+    </message>
+    <message>
+        <source>You (from %1)</source>
+        <translation>Kamu (dari %1)</translation>
+    </message>
+    <message>
+        <source>Refused: %1</source>
+        <translation>Ditolak: %1</translation>
+    </message>
+    <message>
+        <source>Refused while live: %1</source>
+        <translation>Ditolak saat live: %1</translation>
+    </message>
+    <message>
+        <source>Suggested: %1</source>
+        <translation>Disarankan: %1</translation>
     </message>
 </context>
 <context>
