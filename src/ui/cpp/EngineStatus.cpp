@@ -4,6 +4,7 @@
 #include "FreezeWatchdog.h"
 
 #include "gigchain/core/Branding.h"
+#include "gigchain/core/Chords.h"
 #include "gigchain/engine/IEngine.h"
 #include "gigchain/platform/MemoryUse.h"
 
@@ -17,7 +18,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <utility>
+#include <vector>
 
 Q_DECLARE_LOGGING_CATEGORY(lcUi)
 
@@ -161,6 +164,24 @@ QVariantList EngineStatus::keyVelocities() const
     list.reserve(static_cast<qsizetype>(m_keyboard.velocity.size()));
     for (const uint8_t v : m_keyboard.velocity) list << int{v};
     return list;
+}
+
+// Named when a key goes down: keys let go one at a time leave the chord as
+// played (C E G B let go from the C is no E minor); all up, none.
+void EngineStatus::nameChordHeld(const engine::MidiActivity& keyboard)
+{
+    std::vector<int> held;
+    bool pressed = false;
+    for (std::size_t note = 0; note < keyboard.velocity.size(); ++note) {
+        if (keyboard.velocity.at(note) == 0) continue;
+        held.push_back(static_cast<int>(note));
+        if (m_keyboard.velocity.at(note) == 0) pressed = true;
+    }
+    if (held.empty()) {
+        m_chordHeld.clear();
+    } else if (pressed) {
+        m_chordHeld = core::nameChord(held);
+    }
 }
 
 void EngineStatus::setTempo(double bpm)
@@ -552,6 +573,7 @@ void EngineStatus::poll()
     pollMappingLearn();
     pollMixerKnobs();
     if (const engine::MidiActivity keyboard = m_engine.keyboardActivity(); keyboard != m_keyboard) {
+        nameChordHeld(keyboard);
         m_keyboard = keyboard;
         emit keyboardChanged();
     }

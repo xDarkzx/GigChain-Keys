@@ -4689,6 +4689,10 @@ Ketik atau tempel di tab Chart.</translation>
         <translation>%1 · %2/%3</translation>
     </message>
     <message>
+        <source>The chord the keys you hold make</source>
+        <translation>Akor dari tuts yang Anda tahan</translation>
+    </message>
+    <message>
         <source>Back to the start of the backing track</source>
         <translation>Kembali ke awal backing track</translation>
     </message>

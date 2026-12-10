@@ -4589,6 +4589,10 @@ Type or paste them in the Chart tab.</source>
         <translation>%1 · %2/%3</translation>
     </message>
     <message>
+        <source>The chord the keys you hold make</source>
+        <translation>Аккорд удерживаемых клавиш</translation>
+    </message>
+    <message>
         <source>Back to the start of the backing track</source>
         <translation>В начало минусовки</translation>
     </message>

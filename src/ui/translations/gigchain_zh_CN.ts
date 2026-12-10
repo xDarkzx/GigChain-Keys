@@ -4583,6 +4583,10 @@ Type or paste them in the Chart tab.</source>
         <translation>%1 · %2/%3</translation>
     </message>
     <message>
+        <source>The chord the keys you hold make</source>
+        <translation>按住的琴键组成的和弦</translation>
+    </message>
+    <message>
         <source>Back to the start of the backing track</source>
         <translation>回到伴奏音轨开头</translation>
     </message>

@@ -63,11 +63,11 @@ ToolBar {
     // until the row fits (measured, not guessed), so the buttons that matter
     // stay: 1 the CPU/RAM/MIDI display, 2 Undo/Redo, 3 Tap, 4 where the song
     // is, 5 the backing track's clock and markers, 6 Rec, 7 the Loops label
-    // (its icon stays). Panic, the modes, the tempo, the toggles, Settings,
-    // Help and the window's buttons never go.
+    // (its icon stays), 8 the chord held. Panic, the modes, the tempo, the
+    // toggles, Settings, Help and the window's buttons never go.
     property int squeeze: 0
     property real loopsFullWidth: 0 // the Loops button with its label
-    readonly property int squeezeStages: 7
+    readonly property int squeezeStages: 8
 
     // What one stage gives back when it steps aside (0: it is not there anyway).
     function stageRoom(stage) {
@@ -80,6 +80,7 @@ ToolBar {
         case 5: return transport.visible ? trackClock.width + markerButton.implicitWidth - 2 : 0
         case 6: return bar.engineStatus.recording ? 0 : recordButton.implicitWidth + gap
         case 7: return Math.max(0, bar.loopsFullWidth - loopsMenuButton.implicitHeight)
+        case 8: return chordLcd.width + gap
         }
         return 0
     }
@@ -394,6 +395,36 @@ ToolBar {
                     font.family: "Consolas"
                 }
             }
+        }
+
+        // The chord the keys held make ("Cmaj7", "D/F#"); let go, the last
+        // one stays, dimmed, until the next is played.
+        LcdPanel {
+            id: chordLcd
+            visible: bar.squeeze < 8
+            implicitWidth: 84
+            implicitHeight: Theme.controlHeight
+            Text {
+                objectName: "chordHeld"
+                readonly property string now: bar.engineStatus.chordHeld
+                readonly property bool held: now !== ""
+                property string last: ""
+                onNowChanged: if (now !== "") last = now
+                anchors.fill: parent
+                anchors.margins: 4
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+                text: last
+                color: held ? Theme.chord : Theme.lcdTextDim
+                font.pixelSize: Theme.fontSize + 2
+                font.bold: true
+                font.family: "Consolas"
+            }
+            HoverHandler { id: chordHover }
+            ToolTip.visible: chordHover.hovered
+            ToolTip.delay: 500
+            ToolTip.text: qsTr("The chord the keys you hold make")
         }
 
         // Backing track of the song: rewind, play/pause, where it is (a song

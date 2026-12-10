@@ -4583,6 +4583,10 @@ Type or paste them in the Chart tab.</source>
         <translation>%1 · %2/%3</translation>
     </message>
     <message>
+        <source>The chord the keys you hold make</source>
+        <translation>누르고 있는 건반의 코드</translation>
+    </message>
+    <message>
         <source>Back to the start of the backing track</source>
         <translation>반주 트랙 처음으로</translation>
     </message>

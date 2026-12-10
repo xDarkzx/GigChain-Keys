@@ -4624,6 +4624,10 @@ Escríbelos o pégalos en la pestaña Chart.</translation>
         <translation>%1 · %2/%3</translation>
     </message>
     <message>
+        <source>The chord the keys you hold make</source>
+        <translation>El acorde de las teclas que mantienes</translation>
+    </message>
+    <message>
         <source>Back to the start of the backing track</source>
         <translation>Volver al inicio de la pista de acompañamiento</translation>
     </message>

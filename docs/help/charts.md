@@ -139,6 +139,16 @@ and 3rd for a four-note chord). **Use this one for … in this song** keeps the
 one you like (marked ✓): the diagram opens on it next time, and Practice plays
 it when its right hand is set to **My inversions**.
 
+## The chord you play
+
+The display in the top bar (gold, next to the song's Play) names the chord
+the keys you hold make, as a chart writes it: *C*, *Am7*, *Csus4*, *Bb9*,
+and *D/F#* when another of its notes is in the bass. Let go and the last
+chord stays, dimmed, until you play the next. One note, or two that are not
+a 5th, is no chord: the last one stays. The same notes can be two chords
+(*C E G A* is *C6* or *Am7*): the one whose root is in the bass is shown.
+It reads your keyboard and the on-screen keys, whatever sound is playing.
+
 ## Edit as text (ChordPro)
 
 **⋯ > Edit as text (ChordPro)** shows the chart as plain text, for those who

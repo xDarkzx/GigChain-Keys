@@ -4650,6 +4650,10 @@ Tapez-les ou collez-les dans l’onglet Grille.</translation>
         <translation>%1 · %2/%3</translation>
     </message>
     <message>
+        <source>The chord the keys you hold make</source>
+        <translation>L’accord des touches tenues</translation>
+    </message>
+    <message>
         <source>Back to the start of the backing track</source>
         <translation>Retour au début de la piste d’accompagnement</translation>
     </message>

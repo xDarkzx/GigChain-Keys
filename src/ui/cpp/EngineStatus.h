@@ -100,6 +100,9 @@ class EngineStatus : public QObject
     Q_PROPERTY(double pitchBend READ pitchBend NOTIFY keyboardChanged)
     Q_PROPERTY(double modWheel READ modWheel NOTIFY keyboardChanged)
     Q_PROPERTY(bool sustain READ sustain NOTIFY keyboardChanged)
+    // The chord the keys held make, as a chart writes it ("Cmaj7", "D/F#");
+    // "" when they make none.
+    Q_PROPERTY(QString chordHeld READ chordHeld NOTIFY keyboardChanged)
 
 public:
     static constexpr int kPollIntervalMs = 33;
@@ -187,6 +190,7 @@ public:
     [[nodiscard]] double pitchBend() const { return (m_keyboard.pitchBend - 8192) / 8192.0; }
     [[nodiscard]] double modWheel() const { return m_keyboard.modWheel / 127.0; }
     [[nodiscard]] bool sustain() const { return m_keyboard.sustain; }
+    [[nodiscard]] QString chordHeld() const { return m_chordHeld; }
     [[nodiscard]] bool learningMapping() const { return m_learnChannel >= 0; }
     [[nodiscard]] QString learnedKnob() const;
     [[nodiscard]] QString learnedParameter() const { return m_learnedParameter ? m_learnedParameter->name : QString(); }
@@ -221,6 +225,8 @@ private:
     void pollMappingLearn();
     // The mixer's keyboard knobs: learning one, and moving what they drive.
     void pollMixerKnobs();
+    // The chord held, named as `keyboard` (just polled) comes after m_keyboard.
+    void nameChordHeld(const engine::MidiActivity& keyboard);
     [[nodiscard]] std::optional<core::ChannelId> channelId(int channel) const;
 
     engine::IEngine& m_engine;
@@ -239,6 +245,7 @@ private:
     bool m_recording = false; // as last seen (the engine stops by itself when the disk fails)
     QString m_recordingPath;
     engine::MidiActivity m_keyboard;
+    QString m_chordHeld;
     double m_tempo = 120.0;
     bool m_clickOn = false;
     double m_clickVolumeDb = -6.0;

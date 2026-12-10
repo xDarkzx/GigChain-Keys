@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <span>
 
 namespace gigchain::core {
 
@@ -26,5 +27,13 @@ struct ChordShape
 // and /bass, in any order; anything else after a clear root is skipped.
 // nullopt when there is no clear root (a typo, "N.C.", a word).
 [[nodiscard]] std::optional<ChordShape> parseChordName(const QString& name);
+
+// The chord the keys held make (MIDI notes, any order, doubled or not),
+// named as a chart writes it: "C", "Am7", "Csus4", "E5", "Bb9", and "C/E"
+// when another of its notes is in the bass. Of the ways to read the notes,
+// the one with its root in the bass wins (C E G A over C: C6; over A: Am7).
+// A 7th or 9th played without its 5th is named as with it. "" when the keys
+// make no chord: one note (in any octaves), two that are not a 5th, a cluster.
+[[nodiscard]] QString nameChord(std::span<const int> keys);
 
 } // namespace gigchain::core

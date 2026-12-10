@@ -8,6 +8,12 @@ Downloads for every version are on the
 
 ## [Unreleased]
 
+### Added
+
+- The top bar names the chord you play: hold keys and it shows *Cmaj7*,
+  *Am7* or *D/F#*, as a chart writes it; let go and it stays, dimmed, until
+  the next chord. See Help > Chord charts > The chord you play.
+
 ## [0.14.0] - 2026-12-07 (alpha)
 
 One setlist that works on two computers; the app opening where you left it;

@@ -4630,6 +4630,10 @@ Digite ou cole na aba Cifra.</translation>
         <translation>%1 · %2/%3</translation>
     </message>
     <message>
+        <source>The chord the keys you hold make</source>
+        <translation>O acorde das teclas que você segura</translation>
+    </message>
+    <message>
         <source>Back to the start of the backing track</source>
         <translation>Voltar ao início do playback</translation>
     </message>

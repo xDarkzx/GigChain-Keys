@@ -4670,6 +4670,10 @@ Tipp sie im Tab Chart ein oder füge sie ein.</translation>
         <translation>%1 · %2/%3</translation>
     </message>
     <message>
+        <source>The chord the keys you hold make</source>
+        <translation>Der Akkord der gehaltenen Tasten</translation>
+    </message>
+    <message>
         <source>Back to the start of the backing track</source>
         <translation>Zurück zum Anfang des Backing-Tracks</translation>
     </message>
