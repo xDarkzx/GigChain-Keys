@@ -16,6 +16,7 @@
 #endif
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <iterator>
 #include <numbers>
@@ -43,7 +44,7 @@ const TimeInfo kTime{.tempo = 120.0, .sampleRate = kRate, .samplePosition = 0, .
 float blockPeak(const std::vector<float>& left, const std::vector<float>& right)
 {
     float peak = 0.0F;
-    for (std::size_t i = 0; i < left.size(); ++i) peak = std::max({peak, std::abs(left[i]), std::abs(right[i])});
+    for (std::size_t i = 0; i < left.size(); ++i) peak = std::max({peak, std::abs(left.at(i)), std::abs(right.at(i))});
     return peak;
 }
 
@@ -154,7 +155,7 @@ private slots:
 
         std::vector<float> left(kBlock);
         std::vector<float> right(kBlock);
-        const MidiEvent on[] = {MidiEvent{0x90, 60, 110, 0}};
+        const std::array on{MidiEvent{.status = 0x90, .data1 = 60, .data2 = 110, .sampleOffset = 0}};
         float loudest = 0.0F;
         for (int block = 0; block < 40; ++block) {
             (*node)->process(block == 0 ? std::span<const MidiEvent>(on) : std::span<const MidiEvent>(),
@@ -397,7 +398,7 @@ private slots:
 
     void differentControllerStateSurvivesEncoding()
     {
-        const Vst3Node::State state{QByteArray("component bytes"), QByteArray("controller bytes")};
+        const Vst3Node::State state{.component = QByteArray("component bytes"), .controller = QByteArray("controller bytes")};
         const auto decoded = Vst3Node::State::decode(state.encode());
         QVERIFY(decoded.has_value());
         QCOMPARE(decoded->component, state.component);
@@ -467,7 +468,7 @@ private slots:
             first->reset(); // one goes: the other still plays
             std::vector<float> left(kBlock), right(kBlock);
             float peak = 0.0F;
-            const MidiEvent on[] = {MidiEvent{0x90, 60, 110, 0}};
+            const std::array on{MidiEvent{.status = 0x90, .data1 = 60, .data2 = 110, .sampleOffset = 0}};
             for (int block = 0; block < 40; ++block) {
                 (*second)->process(block == 0 ? std::span<const MidiEvent>(on) : std::span<const MidiEvent>(),
                                    AudioBlock{.left = left.data(), .right = right.data(), .frames = kBlock}, kTime);
@@ -505,7 +506,7 @@ private slots:
         for (int block = 0; block < 20; ++block) {
             for (int i = 0; i < kBlock; ++i) {
                 const double t = static_cast<double>(block * kBlock + i) / kRate;
-                left[static_cast<std::size_t>(i)] = right[static_cast<std::size_t>(i)] =
+                left.at(static_cast<std::size_t>(i)) = right.at(static_cast<std::size_t>(i)) =
                     static_cast<float>(0.5 * std::sin(2.0 * std::numbers::pi * 440.0 * t));
             }
             (*node)->process({}, AudioBlock{.left = left.data(), .right = right.data(), .frames = kBlock}, kTime);
