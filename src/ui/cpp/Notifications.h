@@ -47,6 +47,8 @@ public:
 
 signals:
     void countChanged();
+    // Every message posted (shown again too), for the gig log.
+    void posted(const QString& message, gigchain::ui::Notifications::Level severity);
 
 private:
     struct Entry

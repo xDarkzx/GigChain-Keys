@@ -12,6 +12,7 @@ gigchain_add_test(tst_keyboard_teaching SOURCES tst_keyboard_teaching.cpp LIBS g
 gigchain_add_test(tst_panel_controller SOURCES tst_panel_controller.cpp LIBS gigchain_ui)
 gigchain_add_test(tst_practice_controller SOURCES tst_practice_controller.cpp LIBS gigchain_ui)
 gigchain_add_test(tst_warmup_controller SOURCES tst_warmup_controller.cpp LIBS gigchain_ui)
+gigchain_add_test(tst_key_history SOURCES tst_key_history.cpp LIBS gigchain_ui)
 gigchain_add_test(tst_help_library SOURCES tst_help_library.cpp LIBS gigchain_ui)
 gigchain_add_test(tst_crash_reports SOURCES tst_crash_reports.cpp LIBS gigchain_ui)
 gigchain_add_test(tst_notifications SOURCES tst_notifications.cpp LIBS gigchain_ui)

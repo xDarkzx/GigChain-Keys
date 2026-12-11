@@ -1,0 +1,275 @@
+// History: what was played kept as phrases (with the song, the sound and the
+// chords), drawn, played back without being kept again, exported as a MIDI
+// file; the gig log; how long it is kept, and clearing it.
+#include "DocumentController.h"
+#include "KeyHistory.h"
+#include "SpyEngine.h"
+
+#include <QDateTime>
+#include <QFile>
+#include <QRegularExpression>
+#include <QSettings>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include <memory>
+
+using namespace gigchain;
+using namespace gigchain::ui;
+using namespace Qt::StringLiterals;
+using Kind = engine::PlayedKey::Kind;
+
+class TestKeyHistory : public QObject
+{
+    Q_OBJECT
+
+    std::unique_ptr<QTemporaryDir> m_dir;
+    std::unique_ptr<QSettings> m_settings;
+    std::unique_ptr<test::SpyEngine> m_engine;
+    std::unique_ptr<DocumentController> m_doc;
+    std::unique_ptr<KeyHistory> m_history;
+    int64_t m_steadyNs = 5'000'000'000;
+    qint64 m_wallMs = QDateTime(QDate(2026, 12, 11), QTime(21, 4, 0)).toMSecsSinceEpoch();
+
+    [[nodiscard]] QString folder() const { return m_dir->filePath(u"history"_s); }
+    [[nodiscard]] QString today() const { return QDateTime::fromMSecsSinceEpoch(m_wallMs).date().toString(Qt::ISODate); }
+
+    void makeHistory()
+    {
+        m_history = std::make_unique<KeyHistory>(*m_engine, *m_doc, *m_settings, folder(),
+                                                 KeyHistory::Clocks{.steadyNs = [this] { return m_steadyNs; },
+                                                                    .wallMs = [this] { return m_wallMs; }});
+    }
+    // Time passes (both clocks), then the history looks.
+    void wait(int64_t ms)
+    {
+        m_steadyNs += ms * 1'000'000;
+        m_wallMs += ms;
+        m_history->poll();
+    }
+    // A key or the pedal, now.
+    void play(Kind kind, int note, int velocity = 0)
+    {
+        m_engine->playedKeys.push_back({.kind = kind, .note = note, .velocity = velocity, .timeNs = m_steadyNs});
+    }
+    // C major (C4 E4 G4) held `ms`, then let go.
+    void playCMajor(int64_t ms = 500)
+    {
+        for (const int note : {60, 64, 67}) play(Kind::Down, note, 100);
+        wait(ms);
+        for (const int note : {60, 64, 67}) play(Kind::Up, note);
+        wait(10);
+    }
+
+private slots:
+    void init()
+    {
+        m_dir = std::make_unique<QTemporaryDir>();
+        m_settings = std::make_unique<QSettings>(m_dir->filePath(u"s.ini"_s), QSettings::IniFormat);
+        m_engine = std::make_unique<test::SpyEngine>();
+        m_doc = std::make_unique<DocumentController>(*m_engine, *m_settings);
+        m_doc->newSetlist();
+        QVERIFY(m_doc->addSong());
+        makeHistory();
+    }
+
+    void cleanup()
+    {
+        m_history.reset();
+        m_doc.reset();
+        m_engine.reset();
+        m_settings.reset();
+        m_dir.reset();
+    }
+
+    // Played, then quiet for the gap: kept as one phrase with its song,
+    // sound and chords; not before the gap.
+    void aPhraseIsKeptOnceItGoesQuiet()
+    {
+        playCMajor();
+        play(Kind::Down, 62, 80); // then D F A: D minor
+        play(Kind::Down, 65, 80);
+        play(Kind::Down, 69, 80);
+        wait(300);
+        for (const int note : {62, 65, 69}) play(Kind::Up, note);
+        wait(KeyHistory::kPhraseGapMs - 100);
+        QVERIFY(m_history->phrases(today()).isEmpty()); // (not quiet long enough)
+        wait(200);
+        const QVariantList phrases = m_history->phrases(today());
+        QCOMPARE(phrases.size(), 1);
+        const QVariantMap phrase = phrases.at(0).toMap();
+        QCOMPARE(phrase.value(u"start"_s).toLongLong(), QDateTime(QDate(2026, 12, 11), QTime(21, 4, 0)).toMSecsSinceEpoch());
+        QCOMPARE(phrase.value(u"song"_s).toString(), m_doc->currentSongName());
+        QCOMPARE(phrase.value(u"sound"_s).toString(), m_doc->currentPatchName());
+        QCOMPARE(phrase.value(u"chords"_s).toString(), u"C Dm"_s);
+        QCOMPARE(phrase.value(u"notes"_s).toInt(), 6);
+        QCOMPARE(m_history->days(), QStringList{today()});
+        // Found by its chord, not by another.
+        QCOMPARE(m_history->phrases(today(), u"dm"_s).size(), 1);
+        QCOMPARE(m_history->phrases(today(), u"F#"_s).size(), 0);
+    }
+
+    // Drawn: each key with its velocity and length, the pedal's spans.
+    void aPhraseIsDrawnWithLengthsAndThePedal()
+    {
+        play(Kind::PedalDown, 64);
+        play(Kind::Down, 60, 90);
+        wait(250);
+        play(Kind::Up, 60);
+        wait(100);
+        play(Kind::PedalUp, 64);
+        wait(KeyHistory::kPhraseGapMs + 10);
+        const QVariantList phrases = m_history->phrases(today());
+        QCOMPARE(phrases.size(), 1);
+        const QVariantMap drawn = m_history->phrase(today(), phrases.at(0).toMap().value(u"index"_s).toInt());
+        const QVariantList notes = drawn.value(u"notes"_s).toList();
+        QCOMPARE(notes.size(), 1);
+        QCOMPARE(notes.at(0).toMap().value(u"note"_s).toInt(), 60);
+        QCOMPARE(notes.at(0).toMap().value(u"velocity"_s).toInt(), 90);
+        QCOMPARE(notes.at(0).toMap().value(u"length"_s).toDouble(), 250.0);
+        const QVariantList pedals = drawn.value(u"pedals"_s).toList();
+        QCOMPARE(pedals.size(), 1);
+        QCOMPARE(pedals.at(0).toMap().value(u"length"_s).toDouble(), 350.0);
+    }
+
+    // A short breath stays in the phrase; the gap starts a new one; the pedal
+    // held keeps it going; a key let go of from before is not a phrase.
+    void theGapSplitsPhrases()
+    {
+        play(Kind::Up, 50); // (pressed before anything was kept)
+        wait(KeyHistory::kPhraseGapMs + 10);
+        QVERIFY(m_history->days().isEmpty());
+        playCMajor();
+        wait(KeyHistory::kPhraseGapMs / 2);
+        playCMajor();
+        play(Kind::PedalDown, 64);
+        wait(KeyHistory::kPhraseGapMs * 2); // the pedal held: still the same phrase
+        play(Kind::PedalUp, 64);
+        wait(KeyHistory::kPhraseGapMs + 10);
+        playCMajor();
+        wait(KeyHistory::kPhraseGapMs + 10);
+        const QVariantList phrases = m_history->phrases(today());
+        QCOMPARE(phrases.size(), 2);
+        QCOMPARE(phrases.at(1).toMap().value(u"notes"_s).toInt(), 6); // (newest first)
+        QCOMPARE(phrases.at(0).toMap().value(u"notes"_s).toInt(), 3);
+    }
+
+    // A key whose let-go was lost ends the phrase after a minute, let go there.
+    void aStuckKeyEndsThePhrase()
+    {
+        play(Kind::Down, 60, 100);
+        wait(10);
+        wait(KeyHistory::kStuckKeyMs);
+        const QVariantList phrases = m_history->phrases(today());
+        QCOMPARE(phrases.size(), 1);
+        const QVariantMap drawn = m_history->phrase(today(), phrases.at(0).toMap().value(u"index"_s).toInt());
+        QCOMPARE(drawn.value(u"notes"_s).toList().size(), 1);
+    }
+
+    // The MIDI file: type 0, 480 ticks a quarter, the tempo, the keys in order, the end.
+    void aPhraseExportsAsAMidiFile()
+    {
+        playCMajor(500); // at 120 BPM: 500 ms = one quarter = 480 ticks
+        wait(KeyHistory::kPhraseGapMs + 10);
+        const int index = m_history->phrases(today()).at(0).toMap().value(u"index"_s).toInt();
+        const QString path = m_dir->filePath(u"out.mid"_s);
+        QCOMPARE(m_history->exportMidi(today(), index, QUrl::fromLocalFile(path)), QString());
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QByteArray bytes = file.readAll();
+        QCOMPARE(bytes.left(4), QByteArray("MThd"));
+        QCOMPARE(bytes.mid(8, 2), QByteArray::fromHex("0000"));   // type 0
+        QCOMPARE(bytes.mid(10, 2), QByteArray::fromHex("0001"));  // one track
+        QCOMPARE(bytes.mid(12, 2), QByteArray::fromHex("01e0"));  // 480 a quarter
+        QCOMPARE(bytes.mid(14, 4), QByteArray("MTrk"));
+        const auto length = static_cast<qsizetype>(qFromBigEndian<quint32>(bytes.mid(18, 4).constData()));
+        QCOMPARE(bytes.size(), 22 + length);
+        QVERIFY(bytes.contains(QByteArray::fromHex("ff5103") + QByteArray::fromHex("07a120"))); // 500000 µs: 120 BPM
+        QVERIFY(bytes.contains(QByteArray::fromHex("00903c64"))); // C4 at 0, velocity 100
+        QVERIFY(bytes.contains(QByteArray::fromHex("8360803c40"))); // let go 480 ticks later
+        QVERIFY(bytes.endsWith(QByteArray::fromHex("00ff2f00")));
+        // A file that cannot be written says why.
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"^History: The MIDI file could not be written to .*x\\.mid: "_s));
+        QVERIFY(!m_history->exportMidi(today(), index, QUrl::fromLocalFile(m_dir->filePath(u"no/such/folder/x.mid"_s))).isEmpty());
+        QVERIFY(m_history->suggestedMidiFile(today(), index).toLocalFile().endsWith(u".mid"_s));
+    }
+
+    // Played back: its keys, in order, through the engine; what is played
+    // meanwhile (the keys played back coming round again) is never kept.
+    void playingBackKeepsNothing()
+    {
+        playCMajor(50);
+        wait(KeyHistory::kPhraseGapMs + 10);
+        const int index = m_history->phrases(today()).at(0).toMap().value(u"index"_s).toInt();
+        QSignalSpy playing(m_history.get(), &KeyHistory::playingChanged);
+        m_history->playBack(today(), index);
+        QVERIFY(m_history->playing());
+        play(Kind::Down, 72, 100); // (the played-back keys, as the engine hands them over)
+        play(Kind::Up, 72);
+        m_history->poll();
+        QTRY_VERIFY(!m_history->playing());
+        QCOMPARE(playing.count(), 2);
+        std::vector<int> downs;
+        for (const auto& [channel, note, velocity] : m_engine->notes) { // (channel, note, velocity)
+            QCOMPARE(channel, 1);
+            if (velocity > 0) downs.push_back(note);
+        }
+        QCOMPARE(downs, (std::vector<int>{60, 64, 67}));
+        wait(KeyHistory::kPhraseGapMs + 10);
+        QCOMPARE(m_history->phrases(today()).size(), 1);
+    }
+
+    // Switched off: nothing played or logged is kept; the setting stays.
+    void switchedOffKeepsNothing()
+    {
+        m_history->setRecording(false);
+        playCMajor();
+        wait(KeyHistory::kPhraseGapMs + 10);
+        m_history->logEvent(u"A warning"_s, Notifications::Warning);
+        QVERIFY(m_history->days().isEmpty());
+        makeHistory();
+        QVERIFY(!m_history->recording());
+    }
+
+    // The gig log: the songs and sounds switched to, and the warnings and
+    // errors shown (not every notice), newest first.
+    void theGigLogKeepsSwitchesAndWarnings()
+    {
+        QVERIFY(m_doc->addSong());
+        m_doc->notifications()->post(u"Saved"_s, Notifications::Info);
+        wait(1000);
+        QTest::ignoreMessage(QtWarningMsg, "Shown (warning): Audio dropped out");
+        m_doc->notifications()->post(u"Audio dropped out"_s, Notifications::Warning);
+        const QVariantList log = m_history->gigLog(today());
+        QVERIFY(log.size() >= 2);
+        QCOMPARE(log.at(0).toMap().value(u"text"_s).toString(), u"Audio dropped out"_s);
+        QCOMPARE(log.at(0).toMap().value(u"level"_s).toInt(), static_cast<int>(Notifications::Warning));
+        QVERIFY(log.at(1).toMap().value(u"text"_s).toString().contains(m_doc->currentSongName()));
+        QVERIFY(std::ranges::none_of(log, [](const QVariant& l) { return l.toMap().value(u"text"_s) == u"Saved"_s; }));
+    }
+
+    // Days older than kept go when it starts; a phrase can be removed;
+    // Clear all removes every day.
+    void oldDaysGoAndClearAllEmptiesIt()
+    {
+        m_history->setKeepDays(7);
+        for (const QString& day : {u"2026-12-01"_s, u"2026-12-05"_s}) {
+            QFile old(QDir(folder()).filePath(day + u".keys.jsonl"_s));
+            QVERIFY(old.open(QIODevice::WriteOnly));
+            old.write(R"({"start":0,"song":"Old","sound":"","tempo":120,"chords":[],"keys":[[0,0,60,100],[10,1,60,0]]})" "\n");
+        }
+        makeHistory(); // (started again: 1 Dec is more than 7 days ago, 5 Dec is not)
+        QCOMPARE(m_history->days(), QStringList{u"2026-12-05"_s});
+        playCMajor();
+        wait(KeyHistory::kPhraseGapMs + 10);
+        QVERIFY(m_history->removePhrase(today(), 0));
+        QVERIFY(m_history->phrases(today()).isEmpty());
+        m_history->clearAll();
+        QVERIFY(m_history->days().isEmpty());
+        QCOMPARE(m_history->problem(), QString());
+    }
+};
+
+QTEST_GUILESS_MAIN(TestKeyHistory)
+#include "tst_key_history.moc"

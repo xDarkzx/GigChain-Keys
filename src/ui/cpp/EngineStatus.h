@@ -103,6 +103,9 @@ class EngineStatus : public QObject
     // The chord the keys held make, as a chart writes it ("Cmaj7", "D/F#");
     // "" when they make none.
     Q_PROPERTY(QString chordHeld READ chordHeld NOTIFY keyboardChanged)
+    // The keys held when one was last pressed (MIDI notes, low to high): what
+    // the chord shown was played with. Kept once let go, until the next press.
+    Q_PROPERTY(QVariantList lastKeys READ lastKeys NOTIFY keyboardChanged)
 
 public:
     static constexpr int kPollIntervalMs = 33;
@@ -191,6 +194,7 @@ public:
     [[nodiscard]] double modWheel() const { return m_keyboard.modWheel / 127.0; }
     [[nodiscard]] bool sustain() const { return m_keyboard.sustain; }
     [[nodiscard]] QString chordHeld() const { return m_chordHeld; }
+    [[nodiscard]] QVariantList lastKeys() const { return m_lastKeys; }
     [[nodiscard]] bool learningMapping() const { return m_learnChannel >= 0; }
     [[nodiscard]] QString learnedKnob() const;
     [[nodiscard]] QString learnedParameter() const { return m_learnedParameter ? m_learnedParameter->name : QString(); }
@@ -246,6 +250,7 @@ private:
     QString m_recordingPath;
     engine::MidiActivity m_keyboard;
     QString m_chordHeld;
+    QVariantList m_lastKeys;
     double m_tempo = 120.0;
     bool m_clickOn = false;
     double m_clickVolumeDb = -6.0;

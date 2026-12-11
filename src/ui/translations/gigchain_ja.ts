@@ -1841,6 +1841,141 @@ Put a chord in [brackets] right before the word it changes on.</source>
     </message>
 </context>
 <context>
+    <name>KeyHistoryWindow</name>
+    <message>
+        <source>Today</source>
+        <translation>今日</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>履歴</translation>
+    </message>
+    <message>
+        <source>What you played</source>
+        <translation>演奏したもの</translation>
+    </message>
+    <message>
+        <source>Gig log</source>
+        <translation>ライブのログ</translation>
+    </message>
+    <message>
+        <source>Find a song, sound or chord</source>
+        <translation>曲、サウンド、コードを検索</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n note(s)</source>
+        <translation>
+            <numerusform>%n 音</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 秒</translation>
+    </message>
+    <message>
+        <source>Nothing is kept: tick Keep what I play below.</source>
+        <translation>何も保存されていません: 下の「演奏を保存する」にチェックを入れてください。</translation>
+    </message>
+    <message>
+        <source>Nothing played matches.</source>
+        <translation>一致する演奏はありません。</translation>
+    </message>
+    <message>
+        <source>Nothing played yet. Play something: it shows here a few seconds after you stop.</source>
+        <translation>まだ何も演奏していません。演奏すると、止めてから数秒後にここに表示されます。</translation>
+    </message>
+    <message>
+        <source>Song: %1  ·  Sound: %2  ·  %3 BPM</source>
+        <translation>曲: %1  ·  サウンド: %2  ·  %3 BPM</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>Play it back</source>
+        <translation>再生</translation>
+    </message>
+    <message>
+        <source>Plays it through the sound chosen now</source>
+        <translation>今選んでいるサウンドで再生します</translation>
+    </message>
+    <message>
+        <source>Save as MIDI…</source>
+        <translation>MIDI として保存…</translation>
+    </message>
+    <message>
+        <source>A MIDI file to open in a DAW or notation app</source>
+        <translation>DAW や楽譜アプリで開ける MIDI ファイル</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>Nothing logged this day. The songs and sounds you switch to, and any warnings, show here with their times.</source>
+        <translation>この日の記録はありません。切り替えた曲とサウンド、警告が時刻つきでここに表示されます。</translation>
+    </message>
+    <message>
+        <source>Keep what I play</source>
+        <translation>演奏を保存する</translation>
+    </message>
+    <message>
+        <source>for</source>
+        <translation>期間</translation>
+    </message>
+    <message>
+        <source>Always</source>
+        <translation>ずっと</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s)</source>
+        <translation>
+            <numerusform>%n 日</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Only ever on this computer.</source>
+        <translation>このコンピューターにのみ保存。</translation>
+    </message>
+    <message>
+        <source>Clear all…</source>
+        <translation>すべて消去…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>Save as MIDI</source>
+        <translation>MIDI として保存</translation>
+    </message>
+    <message>
+        <source>MIDI files (*.mid)</source>
+        <translation>MIDI ファイル (*.mid)</translation>
+    </message>
+    <message>
+        <source>Saved: %1</source>
+        <translation>保存しました: %1</translation>
+    </message>
+    <message>
+        <source>Clear all history?</source>
+        <translation>履歴をすべて消去しますか？</translation>
+    </message>
+    <message>
+        <source>Everything you played and the whole gig log, every day, is removed. This cannot be undone.</source>
+        <translation>演奏したものとライブのログが、すべての日について削除されます。元に戻せません。</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
+        <translation>すべて消去</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardTeaching</name>
     <message>
         <source>Looper: Record</source>
@@ -4593,8 +4728,16 @@ Type or paste them in the Chart tab.</source>
         <translation>%1 · %2/%3</translation>
     </message>
     <message>
+        <source>The keys you played last</source>
+        <translation>最後に弾いた鍵盤</translation>
+    </message>
+    <message>
         <source>The chord the keys you hold make</source>
         <translation>押さえている鍵盤のコード</translation>
+    </message>
+    <message>
+        <source>Click to see everything you played (History)</source>
+        <translation>クリックすると演奏したものをすべて表示 (履歴)</translation>
     </message>
     <message>
         <source>Back to the start of the backing track</source>
@@ -5573,6 +5716,55 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>Chords in the song&apos;s key: off (single keys)</source>
         <translation>曲のキーのコード：オフ（単音）</translation>
+    </message>
+</context>
+<context>
+    <name>gigchain::ui::KeyHistory</name>
+    <message>
+        <source>The history folder could not be made: %1</source>
+        <translation>履歴フォルダーを作成できませんでした: %1</translation>
+    </message>
+    <message>
+        <source>Sound: %1</source>
+        <translation>サウンド: %1</translation>
+    </message>
+    <message>
+        <source>Song: %1, sound: %2</source>
+        <translation>曲: %1、サウンド: %2</translation>
+    </message>
+    <message>
+        <source>The history could not be written to %1: %2</source>
+        <translation>履歴を %1 に書き込めませんでした: %2</translation>
+    </message>
+    <message>
+        <source>The history of %1 could not be read: %2</source>
+        <translation>%1 の履歴を読み込めませんでした: %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n phrase(s) of %1 could not be read (the file was changed or cut short)</source>
+        <translation>
+            <numerusform>%1 のフレーズ %n 件を読み込めませんでした (ファイルが変更されたか途中で切れています)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The gig log of %1 could not be read: %2</source>
+        <translation>%1 のライブのログを読み込めませんでした: %2</translation>
+    </message>
+    <message>
+        <source>Keys</source>
+        <translation>鍵盤</translation>
+    </message>
+    <message>
+        <source>That phrase is no longer kept</source>
+        <translation>そのフレーズはもう保存されていません</translation>
+    </message>
+    <message>
+        <source>The MIDI file could not be written to %1: %2</source>
+        <translation>MIDI ファイルを %1 に書き込めませんでした: %2</translation>
+    </message>
+    <message>
+        <source>%1 could not be removed</source>
+        <translation>%1 を削除できませんでした</translation>
     </message>
 </context>
 <context>

@@ -51,6 +51,7 @@ void Notifications::post(const QString& message, Level severity)
     case Warning: qCWarning(lcUi).noquote() << "Shown (warning):" << message; break;
     default: qCInfo(lcUi).noquote() << "Shown:" << message; break;
     }
+    emit posted(message, severity);
     const auto same =
         std::ranges::find_if(m_entries, [&](const Entry& e) { return e.text == message && e.level == severity; });
     if (same != m_entries.end()) {

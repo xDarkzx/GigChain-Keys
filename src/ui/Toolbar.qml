@@ -40,6 +40,7 @@ ToolBar {
     signal aboutRequested()
     signal supportRequested()
     signal freeInstrumentsRequested()
+    signal historyRequested() // the chord display clicked: what was played
 
     implicitHeight: 48
     // This bar is the window's title bar: drag it to move the window,
@@ -421,10 +422,35 @@ ToolBar {
                 font.bold: true
                 font.family: "Consolas"
             }
-            HoverHandler { id: chordHover }
-            ToolTip.visible: chordHover.hovered
-            ToolTip.delay: 500
-            ToolTip.text: qsTr("The chord the keys you hold make")
+            // Hovered: the keys it was played with; clicked: everything played (History).
+            HoverHandler {
+                id: chordHover
+                cursorShape: Qt.PointingHandCursor
+            }
+            TapHandler { onTapped: bar.historyRequested() }
+            ToolTip {
+                objectName: "chordKeysTip"
+                visible: chordHover.hovered
+                delay: 300
+                contentItem: Column {
+                    spacing: 6
+                    Label {
+                        text: bar.engineStatus.lastKeys.length > 0
+                              ? qsTr("The keys you played last")
+                              : qsTr("The chord the keys you hold make")
+                        color: Theme.text
+                        font.bold: true
+                    }
+                    KeysPicture {
+                        visible: bar.engineStatus.lastKeys.length > 0
+                        notes: bar.engineStatus.lastKeys
+                    }
+                    Label {
+                        text: qsTr("Click to see everything you played (History)")
+                        color: Theme.textDim
+                    }
+                }
+            }
         }
 
         // Backing track of the song: rewind, play/pause, where it is (a song

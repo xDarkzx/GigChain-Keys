@@ -2390,6 +2390,49 @@ Window {
         settle();
     }
 
+    // The chord display hovered: a picture of the keys just played; clicked:
+    // History, where what was played shows once it goes quiet, drawn.
+    void theChordDisplayShowsTheKeysAndOpensHistory()
+    {
+        window()->requestActivate();
+        QVERIFY(QTest::qWaitForWindowExposed(window()));
+        auto* chord = window()->findChild<QQuickItem*>(u"chordHeld"_s);
+        QVERIFY(chord != nullptr);
+        auto* kept = m_qml->rootObjects().value(0)->property("keyHistory").value<ui::KeyHistory*>();
+        QVERIFY(kept != nullptr);
+        QTest::qWait(ui::KeyHistory::kPhraseGapMs + 200); // (what earlier tests played: kept, then cleared)
+        kept->clearAll();
+        for (const int key : {57, 60, 64}) m_engine->injectNote(1, key, 100); // A C E: Am
+        QTRY_COMPARE(chord->property("text").toString(), u"Am"_s);
+        for (const int key : {57, 60, 64}) m_engine->injectNote(1, key, 0);
+        QTRY_VERIFY(!chord->property("held").toBool());
+        auto* lcd = chord->parentItem();
+        const QPoint middle = lcd->mapToScene(QPointF(lcd->width() / 2, lcd->height() / 2)).toPoint();
+        QTest::mouseMove(window(), middle);
+        auto* tip = window()->findChild<QObject*>(u"chordKeysTip"_s);
+        QVERIFY(tip != nullptr);
+        QTRY_VERIFY(tip->property("visible").toBool());
+        QTRY_COMPARE(findAll(window()->contentItem(), u"keysPictureLit"_s).size(), 3); // A C E
+        QTest::mouseClick(window(), Qt::LeftButton, {}, middle);
+        auto* history = window()->findChild<QObject*>(u"keyHistoryWindow"_s);
+        QVERIFY(history != nullptr);
+        QTRY_VERIFY(history->property("opened").toBool());
+        auto* phrases = findItem(window()->contentItem(), u"historyPhrases"_s);
+        QVERIFY(phrases != nullptr);
+        // (Kept once quiet for the gap: a few seconds.)
+        QTRY_VERIFY_WITH_TIMEOUT(phrases->property("count").toInt() >= 1, 8000);
+        QTRY_VERIFY(history->property("chosen").toInt() >= 0);
+        // The phrase shown: its chords, and its keys drawn.
+        auto* chords = findItem(window()->contentItem(), u"historyChords"_s);
+        QVERIFY(chords != nullptr);
+        QTRY_VERIFY(chords->isVisible());
+        QVERIFY2(chords->property("text").toString().contains(u"Am"_s), qPrintable(chords->property("text").toString()));
+        QVERIFY(findItem(window()->contentItem(), u"historyRoll"_s)->isVisible());
+        QMetaObject::invokeMethod(history, "close");
+        QTRY_VERIFY(!history->property("visible").toBool());
+        settle();
+    }
+
     // Tempo typed and the click switched on in the toolbar; an edit undone.
     void toolbarTempoClickAndUndo()
     {

@@ -83,6 +83,7 @@ public:
     void clearScheduledNotes() override {}
     [[nodiscard]] BeatClock beatClock() const override { return BeatClock{.tempo = m_tempo}; }
     std::vector<KeyPress> takeKeyPresses() override { return std::exchange(m_presses, {}); } // (played on screen)
+    std::vector<PlayedKey> takePlayedKeys() override { return std::exchange(m_played, {}); } // (played on screen)
     std::vector<Notice> poll() override;
     [[nodiscard]] QString statusText() const override;
     [[nodiscard]] std::vector<AudioOutput> audioOutputs() const override;
@@ -372,6 +373,7 @@ private:
     SongSections m_sections;
     SongPosition m_position;
     std::vector<KeyPress> m_presses; // keys played on screen, not yet taken
+    std::vector<PlayedKey> m_played; // the same, pressed and let go, for the history
     double m_tempo = 120.0;
     bool m_click = false;
     bool m_clickOnlyWhilePlaying = false;

@@ -181,6 +181,8 @@ void EngineStatus::nameChordHeld(const engine::MidiActivity& keyboard)
         m_chordHeld.clear();
     } else if (pressed) {
         m_chordHeld = core::nameChord(held);
+        m_lastKeys.clear();
+        for (const int note : held) m_lastKeys << note; // (low to high)
     }
 }
 

@@ -227,7 +227,8 @@ public:
     [[nodiscard]] engine::BeatClock beatClock() const override { return clock; }
     std::vector<engine::KeyPress> keyPresses; // what takeKeyPresses() hands over next
     std::vector<engine::KeyPress> takeKeyPresses() override { return std::exchange(keyPresses, {}); }
-    engine::AppKnobs appKnobs{};
+    std::vector<engine::PlayedKey> playedKeys; // what takePlayedKeys() hands over next
+    std::vector<engine::PlayedKey> takePlayedKeys() override { return std::exchange(playedKeys, {}); }    engine::AppKnobs appKnobs{};
     engine::AppKnobValues appKnobValues = [] {
         engine::AppKnobValues none{};
         none.fill(-1);

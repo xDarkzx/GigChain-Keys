@@ -331,7 +331,37 @@ void MidiInput::callback(double, std::vector<unsigned char>* message, void* user
         port->owner->m_activity.store(true, std::memory_order_relaxed);
         owner.recordPress(event->data1, event->data2); // (RtMidi's thread, not the audio thread)
     }
+    owner.recordPlayed(*event);
     if (!port->queue.push(*event)) port->owner->m_dropped.fetch_add(1, std::memory_order_relaxed);
+}
+
+void MidiInput::recordPlayed(const MidiEvent& event)
+{
+    constexpr std::size_t kKept = 8192;
+    constexpr uint8_t kSustain = 64;
+    const int type = event.status & 0xF0;
+    PlayedKey played{.kind = PlayedKey::Down, .note = event.data1, .velocity = 0, .timeNs = nowNs()};
+    const std::scoped_lock lock(m_playedLock);
+    if (type == 0x90 && event.data2 > 0) {
+        played.velocity = event.data2;
+    } else if (type == 0x80 || type == 0x90) {
+        played.kind = PlayedKey::Up;
+    } else if (type == 0xB0 && event.data1 == kSustain) {
+        const bool down = event.data2 >= 64;
+        if (down == m_pedalDown) return; // (a half pedal's next value: no new press)
+        m_pedalDown = down;
+        played.kind = down ? PlayedKey::PedalDown : PlayedKey::PedalUp;
+    } else {
+        return; // (not a key or the pedal)
+    }
+    if (m_played.size() >= kKept) m_played.erase(m_played.begin());
+    m_played.push_back(played);
+}
+
+std::vector<PlayedKey> MidiInput::takePlayed()
+{
+    const std::scoped_lock lock(m_playedLock);
+    return std::exchange(m_played, {});
 }
 
 void MidiInput::recordPress(int note, int velocity)

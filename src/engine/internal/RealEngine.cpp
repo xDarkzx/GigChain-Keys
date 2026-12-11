@@ -1003,12 +1003,9 @@ void RealEngine::injectNote(int midiChannel, int note, int velocity)
     }
     const auto status = static_cast<uint8_t>((velocity > 0 ? 0x90 : 0x80) | (midiChannel - 1));
     if (velocity > 0) m_midi.recordPress(note, velocity); // (played from the screen: timed like the keyboard)
-    if (!m_injected.push(MidiEvent{.status = status,
-                                   .data1 = static_cast<uint8_t>(note),
-                                   .data2 = static_cast<uint8_t>(velocity),
-                                   .sampleOffset = 0})) {
-        m_droppedInjected.fetch_add(1, std::memory_order_relaxed);
-    }
+    const MidiEvent event{.status = status, .data1 = static_cast<uint8_t>(note), .data2 = static_cast<uint8_t>(velocity), .sampleOffset = 0};
+    m_midi.recordPlayed(event);
+    if (!m_injected.push(event)) m_droppedInjected.fetch_add(1, std::memory_order_relaxed);
 }
 
 void RealEngine::injectController(int midiChannel, int controller, int value)
@@ -1045,6 +1042,7 @@ core::Result<void> RealEngine::injectMidi(const QString& keyboard, const QByteAr
     if (const MidiEvent& queued = **shaped; !queued.controlsOnly && (queued.status & 0xF0) == 0x90 && queued.data2 > 0) {
         m_midi.recordPress(queued.data1, queued.data2); // (queued: timed as a keyboard's key)
     }
+    if (!(**shaped).controlsOnly) m_midi.recordPlayed(**shaped);
     return {};
 }
 

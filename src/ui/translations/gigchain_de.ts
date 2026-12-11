@@ -1855,6 +1855,144 @@ Setz einen Akkord in [eckige Klammern] direkt vor das Wort, auf dem er wechselt.
     </message>
 </context>
 <context>
+    <name>KeyHistoryWindow</name>
+    <message>
+        <source>Today</source>
+        <translation>Heute</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>Verlauf</translation>
+    </message>
+    <message>
+        <source>What you played</source>
+        <translation>Was du gespielt hast</translation>
+    </message>
+    <message>
+        <source>Gig log</source>
+        <translation>Gig-Protokoll</translation>
+    </message>
+    <message>
+        <source>Find a song, sound or chord</source>
+        <translation>Song, Sound oder Akkord suchen</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n note(s)</source>
+        <translation>
+            <numerusform>%n Note</numerusform>
+            <numerusform>%n Noten</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>Nothing is kept: tick Keep what I play below.</source>
+        <translation>Nichts wird behalten: setze unten den Haken bei Behalten, was ich spiele.</translation>
+    </message>
+    <message>
+        <source>Nothing played matches.</source>
+        <translation>Nichts Gespieltes passt dazu.</translation>
+    </message>
+    <message>
+        <source>Nothing played yet. Play something: it shows here a few seconds after you stop.</source>
+        <translation>Noch nichts gespielt. Spiel etwas: Es erscheint hier ein paar Sekunden, nachdem du aufhörst.</translation>
+    </message>
+    <message>
+        <source>Song: %1  ·  Sound: %2  ·  %3 BPM</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>Song: %1  ·  Sound: %2  ·  %3 BPM</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Stopp</translation>
+    </message>
+    <message>
+        <source>Play it back</source>
+        <translation>Abspielen</translation>
+    </message>
+    <message>
+        <source>Plays it through the sound chosen now</source>
+        <translation>Spielt es mit dem jetzt gewählten Sound</translation>
+    </message>
+    <message>
+        <source>Save as MIDI…</source>
+        <translation>Als MIDI speichern…</translation>
+    </message>
+    <message>
+        <source>A MIDI file to open in a DAW or notation app</source>
+        <translation>Eine MIDI-Datei zum Öffnen in einer DAW oder einem Notenprogramm</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <source>Nothing logged this day. The songs and sounds you switch to, and any warnings, show here with their times.</source>
+        <translation>An diesem Tag nichts protokolliert. Die Songs und Sounds, zu denen du wechselst, und alle Warnungen erscheinen hier mit ihrer Uhrzeit.</translation>
+    </message>
+    <message>
+        <source>Keep what I play</source>
+        <translation>Behalten, was ich spiele</translation>
+    </message>
+    <message>
+        <source>for</source>
+        <translation>für</translation>
+    </message>
+    <message>
+        <source>Always</source>
+        <translation>Immer</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s)</source>
+        <translation>
+            <numerusform>%n Tag</numerusform>
+            <numerusform>%n Tage</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Only ever on this computer.</source>
+        <translation>Nur auf diesem Computer.</translation>
+    </message>
+    <message>
+        <source>Clear all…</source>
+        <translation>Alles löschen…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>Save as MIDI</source>
+        <translation>Als MIDI speichern</translation>
+    </message>
+    <message>
+        <source>MIDI files (*.mid)</source>
+        <translation>MIDI-Dateien (*.mid)</translation>
+    </message>
+    <message>
+        <source>Saved: %1</source>
+        <translation>Gespeichert: %1</translation>
+    </message>
+    <message>
+        <source>Clear all history?</source>
+        <translation>Den ganzen Verlauf löschen?</translation>
+    </message>
+    <message>
+        <source>Everything you played and the whole gig log, every day, is removed. This cannot be undone.</source>
+        <translation>Alles, was du gespielt hast, und das ganze Gig-Protokoll, an jedem Tag, wird entfernt. Das lässt sich nicht rückgängig machen.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
+        <translation>Alles löschen</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardTeaching</name>
     <message>
         <source>Looper: Record</source>
@@ -4670,8 +4808,16 @@ Tipp sie im Tab Chart ein oder füge sie ein.</translation>
         <translation>%1 · %2/%3</translation>
     </message>
     <message>
+        <source>The keys you played last</source>
+        <translation>Die Tasten, die du zuletzt gespielt hast</translation>
+    </message>
+    <message>
         <source>The chord the keys you hold make</source>
         <translation>Der Akkord der gehaltenen Tasten</translation>
+    </message>
+    <message>
+        <source>Click to see everything you played (History)</source>
+        <translation>Klicke, um alles zu sehen, was du gespielt hast (Verlauf)</translation>
     </message>
     <message>
         <source>Back to the start of the backing track</source>
@@ -5661,6 +5807,57 @@ Tipp sie im Tab Chart ein oder füge sie ein.</translation>
     <message>
         <source>Chords in the song&apos;s key: off (single keys)</source>
         <translation>Akkorde in der Tonart des Songs: aus (einzelne Töne)</translation>
+    </message>
+</context>
+<context>
+    <name>gigchain::ui::KeyHistory</name>
+    <message>
+        <source>The history folder could not be made: %1</source>
+        <translation>Der Ordner für den Verlauf konnte nicht angelegt werden: %1</translation>
+    </message>
+    <message>
+        <source>Sound: %1</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>Sound: %1</translation>
+    </message>
+    <message>
+        <source>Song: %1, sound: %2</source>
+        <translation>Song: %1, Sound: %2</translation>
+    </message>
+    <message>
+        <source>The history could not be written to %1: %2</source>
+        <translation>Der Verlauf konnte nicht nach %1 geschrieben werden: %2</translation>
+    </message>
+    <message>
+        <source>The history of %1 could not be read: %2</source>
+        <translation>Der Verlauf vom %1 konnte nicht gelesen werden: %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n phrase(s) of %1 could not be read (the file was changed or cut short)</source>
+        <translation>
+            <numerusform>%n Phrase vom %1 konnte nicht gelesen werden (die Datei wurde geändert oder ist unvollständig)</numerusform>
+            <numerusform>%n Phrasen vom %1 konnten nicht gelesen werden (die Datei wurde geändert oder ist unvollständig)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The gig log of %1 could not be read: %2</source>
+        <translation>Das Gig-Protokoll vom %1 konnte nicht gelesen werden: %2</translation>
+    </message>
+    <message>
+        <source>Keys</source>
+        <translation>Tasten</translation>
+    </message>
+    <message>
+        <source>That phrase is no longer kept</source>
+        <translation>Diese Phrase ist nicht mehr gespeichert</translation>
+    </message>
+    <message>
+        <source>The MIDI file could not be written to %1: %2</source>
+        <translation>Die MIDI-Datei konnte nicht nach %1 geschrieben werden: %2</translation>
+    </message>
+    <message>
+        <source>%1 could not be removed</source>
+        <translation>%1 konnte nicht entfernt werden</translation>
     </message>
 </context>
 <context>

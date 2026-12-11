@@ -2,6 +2,8 @@
 
 #include "gigchain/core/Branding.h"
 
+#include <QStandardPaths>
+
 using namespace Qt::StringLiterals;
 
 namespace gigchain::ui {
@@ -28,8 +30,10 @@ Session::Session(engine::IEngine& engine, QSettings& settings)
       m_community(settings, branding::version()),
       m_practice(engine, m_document),
       m_warmup(engine, m_practice, settings),
-      m_stayAwake(engine, {}, SettingsController::keepScreenOn(settings))
+      m_stayAwake(engine, {}, SettingsController::keepScreenOn(settings)),
+      m_keyHistory(engine, m_document, settings, QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + u"/history"_s)
 {
+    QObject::connect(&m_engineStatus, &EngineStatus::polled, &m_keyHistory, &KeyHistory::poll);
     QObject::connect(&m_engineStatus, &EngineStatus::polled, &m_channelModel, &ChannelModel::refreshLevels);
     QObject::connect(&m_engineStatus, &EngineStatus::polled, &m_settingsController, &SettingsController::pollLearning);
     QObject::connect(&m_engineStatus, &EngineStatus::polled, &m_loops, &LoopController::poll);
@@ -85,6 +89,7 @@ QVariantMap Session::initialProperties()
         {u"loading"_s, QVariant::fromValue(&m_loading)},
         {u"practice"_s, QVariant::fromValue(&m_practice)},
         {u"warmup"_s, QVariant::fromValue(&m_warmup)},
+        {u"keyHistory"_s, QVariant::fromValue(&m_keyHistory)},
     };
 }
 
