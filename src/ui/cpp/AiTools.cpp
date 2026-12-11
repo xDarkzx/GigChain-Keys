@@ -370,18 +370,22 @@ QJsonObject AiControl::run(const QString& tool, const QJsonObject& arguments, bo
     }
     if (tool == u"set_effect_bypass"_s || tool == u"remove_effect"_s) {
         if (!needPatch()) return {};
-        const auto channel = args.index(u"channel"_s, channelCount);
-        const int effects = channel ? static_cast<int>(channelAt(*channel).effects.size()) : 0;
-        const auto effect = channel ? args.index(u"effect"_s, effects) : std::nullopt;
+        // (Each read as plain numbers once checked: one problem said at a time.)
+        const auto channelAsked = args.index(u"channel"_s, channelCount);
+        if (!channelAsked) return badArgs();
+        const int channel = *channelAsked;
+        const auto effectAsked = args.index(u"effect"_s, static_cast<int>(channelAt(channel).effects.size()));
+        if (!effectAsked) return badArgs();
+        const int effect = *effectAsked;
         if (tool == u"set_effect_bypass"_s) {
-            const auto bypass = args.flag(u"bypass"_s);
-            if (!channel || !effect || !bypass) return badArgs();
-            if (!doc.setEffectBypass(*channel, *effect, *bypass)) return docFailed();
-            return changed({{u"channel"_s, *channel + 1}, {u"effect"_s, *effect + 1}, {u"bypass"_s, *bypass}});
+            const auto bypassAsked = args.flag(u"bypass"_s);
+            if (!bypassAsked) return badArgs();
+            const bool bypass = *bypassAsked;
+            if (!doc.setEffectBypass(channel, effect, bypass)) return docFailed();
+            return changed({{u"channel"_s, channel + 1}, {u"effect"_s, effect + 1}, {u"bypass"_s, bypass}});
         }
-        if (!channel || !effect) return badArgs();
-        if (!doc.removeEffect(*channel, *effect)) return docFailed();
-        return changed({{u"channel"_s, *channel + 1}, {u"removed_effect"_s, *effect + 1}});
+        if (!doc.removeEffect(channel, effect)) return docFailed();
+        return changed({{u"channel"_s, channel + 1}, {u"removed_effect"_s, effect + 1}});
     }
     if (tool == u"select_sound"_s) {
         const auto song = args.index(u"song"_s, songCount);
@@ -460,13 +464,16 @@ QJsonObject AiControl::run(const QString& tool, const QJsonObject& arguments, bo
         return changed({{u"song"_s, *song + 1}});
     }
     if (tool == u"rename_sound"_s) {
-        const auto song = args.index(u"song"_s, songCount);
-        const int sounds = song ? static_cast<int>(setlist.songs.at(static_cast<std::size_t>(*song)).patches.size()) : 0;
-        const auto sound = song ? args.index(u"sound"_s, sounds) : std::nullopt;
+        const auto songAsked = args.index(u"song"_s, songCount);
+        if (!songAsked) return badArgs();
+        const int song = *songAsked;
+        const auto soundAsked = args.index(u"sound"_s, static_cast<int>(setlist.songs.at(static_cast<std::size_t>(song)).patches.size()));
+        if (!soundAsked) return badArgs();
+        const int sound = *soundAsked;
         const auto name = args.text(u"name"_s, core::limits::kMaxNameLength);
-        if (!song || !sound || !name) return badArgs();
-        if (!doc.renamePatch(*song, *sound, name->trimmed())) return docFailed();
-        return changed({{u"song"_s, *song + 1}, {u"sound"_s, *sound + 1}});
+        if (!name) return badArgs();
+        if (!doc.renamePatch(song, sound, name->trimmed())) return docFailed();
+        return changed({{u"song"_s, song + 1}, {u"sound"_s, sound + 1}});
     }
     if (tool == u"undo"_s || tool == u"redo"_s) {
         const bool undo = tool == u"undo"_s;
