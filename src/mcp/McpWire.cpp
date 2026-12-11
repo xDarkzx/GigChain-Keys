@@ -1,8 +1,11 @@
 #include "McpWire.h"
 
+#include "PeerCheck.h"
+
 #include "gigchain/core/Branding.h"
 
 #include <QCryptographicHash>
+#include <QDir>
 #include <QJsonDocument>
 #include <QJsonParseError>
 #include <QRandomGenerator>
@@ -34,7 +37,10 @@ std::optional<Level> levelFromName(const QString& name)
 
 QString socketName()
 {
-    return branding::organization() + u'-' + branding::executable() + u"-ai"_s;
+    const QString name = branding::organization() + u'-' + branding::executable() + u"-ai"_s;
+    // (Linux and macOS: in this user's private folder, so no other user can take the name first.)
+    const QString folder = privateSocketFolder();
+    return folder.isEmpty() ? name : QDir(folder).filePath(name);
 }
 
 bool looksLikeHttp(QByteArrayView line)

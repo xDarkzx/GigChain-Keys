@@ -13,6 +13,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLocalSocket>
+#include <QRegularExpression>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -90,6 +91,17 @@ class TestAiControl : public QObject
         error.clear();
         return m_ai->call(tool, arguments, level, u"Test AI"_s, error);
     }
+    AiControl::Context contextFor(const QString& socketName)
+    {
+        return AiControl::Context{.engine = m_engine.get(),
+                                  .document = m_doc.get(),
+                                  .status = nullptr,
+                                  .channels = nullptr,
+                                  .settings = m_settings.get(),
+                                  .socketName = socketName,
+                                  .bridgePath = u"C:/Apps/Keys/KeysMcp.exe"_s,
+                                  .live = [this] { return m_live; }};
+    }
     // Let in at `level` through the socket: the token.
     QString letIn(Peer& peer, int level)
     {
@@ -117,14 +129,7 @@ private slots:
         QVERIFY(m_doc->addChannel(u"spy/Pad.vst3"_s, u"Pad"_s));
         m_live = false;
         m_socketName = u"gck-ai-test-%1-%2"_s.arg(QCoreApplication::applicationPid()).arg(++m_run);
-        m_ai = std::make_unique<AiControl>(AiControl::Context{.engine = m_engine.get(),
-                                                              .document = m_doc.get(),
-                                                              .status = nullptr,
-                                                              .channels = nullptr,
-                                                              .settings = m_settings.get(),
-                                                              .socketName = m_socketName,
-                                                              .bridgePath = u"C:/Apps/Keys/KeysMcp.exe"_s,
-                                                              .live = [this] { return m_live; }});
+        m_ai = std::make_unique<AiControl>(contextFor(m_socketName));
     }
 
     void cleanup()
@@ -328,6 +333,122 @@ private slots:
         Peer again(m_socketName);
         again.send({{u"id"_s, 1}, {u"op"_s, u"hello"_s}, {u"token"_s, token}});
         QCOMPARE(again.next().value(u"code"_s).toString(), u"unknown_token"_s);
+    }
+
+    // A program of another user is refused at once, said why, and closed.
+    void aProgramOfAnotherUserIsNotAnswered()
+    {
+        AiControl::Context context = contextFor(m_socketName);
+        context.peerCheck = [](const QLocalSocket&, mcp::PeerEnd other, QString& why) {
+            if (other != mcp::PeerEnd::Client) return true;
+            why = u"The program at the other end runs as another user"_s;
+            return false;
+        };
+        m_ai = std::make_unique<AiControl>(std::move(context));
+        m_ai->setEnabled(true);
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"AI control: a connection refused: .*another user"_s));
+        Peer peer(m_socketName);
+        peer.send({{u"id"_s, 1}, {u"op"_s, u"pair"_s}, {u"name"_s, u"Claude Desktop"_s}});
+        QCOMPARE(peer.next().value(u"code"_s).toString(), u"not_this_user"_s);
+        QVERIFY(peer.waitClosed());
+        QVERIFY(m_ai->askingName().isEmpty());
+    }
+
+    // The calls an AI may make are counted per AI, however many connections
+    // it opens; hellos and asks on one connection are counted too.
+    void theRateCountsPerAiNotPerConnection()
+    {
+        m_ai->setEnabled(true);
+        Peer first(m_socketName);
+        const QString token = letIn(first, 0);
+        QVERIFY(!token.isEmpty());
+        Peer second(m_socketName);
+        second.send({{u"id"_s, 1}, {u"op"_s, u"hello"_s}, {u"token"_s, token}});
+        QVERIFY(second.next().value(u"ok"_s).toBool());
+        for (int i = 0; i < AiControl::kMaxCalls; ++i) {
+            first.send({{u"id"_s, 10 + i}, {u"op"_s, u"call"_s}, {u"tool"_s, u"get_status"_s}, {u"args"_s, QJsonObject{}}});
+            QVERIFY(first.next().value(u"ok"_s).toBool());
+        }
+        second.send({{u"id"_s, 2}, {u"op"_s, u"call"_s}, {u"tool"_s, u"get_status"_s}, {u"args"_s, QJsonObject{}}});
+        QCOMPARE(second.next().value(u"code"_s).toString(), u"rate"_s);
+
+        Peer guesser(m_socketName);
+        for (int i = 0; i < AiControl::kMaxHellos; ++i) {
+            guesser.send({{u"id"_s, i}, {u"op"_s, u"hello"_s}, {u"token"_s, mcp::makeToken()}});
+            QCOMPARE(guesser.next().value(u"code"_s).toString(), u"unknown_token"_s);
+        }
+        guesser.send({{u"id"_s, 99}, {u"op"_s, u"hello"_s}, {u"token"_s, mcp::makeToken()}});
+        QCOMPARE(guesser.next().value(u"code"_s).toString(), u"rate"_s);
+    }
+
+    // A connection that never says who it is does not hold a place for ever;
+    // one let in, or asking, stays.
+    void aSilentConnectionIsClosed()
+    {
+        AiControl::Context context = contextFor(m_socketName);
+        context.helloTimeoutMs = 300;
+        m_ai = std::make_unique<AiControl>(std::move(context));
+        m_ai->setEnabled(true);
+        Peer in(m_socketName);
+        QVERIFY(!letIn(in, 0).isEmpty());
+        Peer asking(m_socketName);
+        QSignalSpy asked(m_ai.get(), &AiControl::askingChanged);
+        asking.send({{u"id"_s, 1}, {u"op"_s, u"pair"_s}, {u"name"_s, u"Cursor"_s}});
+        QVERIFY(asked.wait(2000));
+        Peer silent(m_socketName);
+        QVERIFY(silent.waitClosed());
+        QTest::qWait(400);
+        QVERIFY(in.connected());
+        QVERIFY(asking.connected());
+        QCOMPARE(m_ai->askingName(), u"Cursor"_s);
+    }
+
+    // After a Deny, no AI app asks again for a while, whatever name it gives
+    // (no flood of prompts on stage).
+    void aDenyQuietsEveryAsker()
+    {
+        m_ai->setEnabled(true);
+        Peer first(m_socketName);
+        QSignalSpy asking(m_ai.get(), &AiControl::askingChanged);
+        first.send({{u"id"_s, 1}, {u"op"_s, u"pair"_s}, {u"name"_s, u"One"_s}});
+        QVERIFY(asking.wait(2000));
+        m_ai->deny();
+        QCOMPARE(first.next().value(u"code"_s).toString(), u"denied"_s);
+        Peer renamed(m_socketName);
+        renamed.send({{u"id"_s, 1}, {u"op"_s, u"pair"_s}, {u"name"_s, u"Two"_s}});
+        QCOMPARE(renamed.next().value(u"code"_s).toString(), u"denied"_s);
+        QVERIFY(m_ai->askingName().isEmpty());
+    }
+
+    // An AI connected now cannot be asked for again under its name (taking
+    // its place and its token).
+    void aConnectedAisNameCannotBeTaken()
+    {
+        m_ai->setEnabled(true);
+        Peer real(m_socketName);
+        QVERIFY(!letIn(real, 2).isEmpty());
+        Peer copy(m_socketName);
+        copy.send({{u"id"_s, 1}, {u"op"_s, u"pair"_s}, {u"name"_s, u"Claude Desktop"_s}, {u"key"_s, u"claude-ai"_s}});
+        QCOMPARE(copy.next().value(u"code"_s).toString(), u"in_use"_s);
+        QVERIFY(m_ai->askingName().isEmpty());
+    }
+
+    // A suggestion applied stops at the first change that cannot be made,
+    // and says so; the changes after it are not made.
+    void aSuggestionStopsAtTheFirstFailure()
+    {
+        QString error;
+        call(u"suggest"_s,
+             {{u"reason"_s, u"Balance"_s},
+              {u"changes"_s, QJsonArray{QJsonObject{{u"tool"_s, u"set_channel_volume"_s}, {u"arguments"_s, QJsonObject{{u"channel"_s, 9}, {u"volume_db"_s, -3}}}},
+                                         QJsonObject{{u"tool"_s, u"set_channel_volume"_s}, {u"arguments"_s, QJsonObject{{u"channel"_s, 1}, {u"volume_db"_s, -3}}}}}}},
+             error, mcp::Level::Suggest);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        m_ai->applySuggestion(m_ai->suggestions().at(0).toMap().value(u"id"_s).toInt());
+        QCOMPARE(m_doc->currentPatch()->channels.at(0).volumeDb, 0.0);
+        const QVariantMap latest = m_ai->activity().at(0).toMap();
+        QVERIFY2(latest.value(u"text"_s).toString().contains(u"stopped"_s), qPrintable(latest.value(u"text"_s).toString()));
+        QVERIFY(!latest.value(u"ok"_s).toBool());
     }
 
     void theSetupNamesTheBridge()

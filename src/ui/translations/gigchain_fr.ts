@@ -5379,6 +5379,10 @@ Tapez-les ou collez-les dans l’onglet Grille.</translation>
         <translation>Vous (de %1)</translation>
     </message>
     <message>
+        <source>The suggestion stopped at change %1 of %2: %3</source>
+        <translation>La suggestion s’est arrêtée au changement %1 sur %2 : %3</translation>
+    </message>
+    <message>
         <source>Refused: %1</source>
         <translation>Refusé : %1</translation>
     </message>

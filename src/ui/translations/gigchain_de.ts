@@ -5399,6 +5399,10 @@ Tipp sie im Tab Chart ein oder füge sie ein.</translation>
         <translation>Du (von %1)</translation>
     </message>
     <message>
+        <source>The suggestion stopped at change %1 of %2: %3</source>
+        <translation>Der Vorschlag wurde bei Änderung %1 von %2 angehalten: %3</translation>
+    </message>
+    <message>
         <source>Refused: %1</source>
         <translation>Abgelehnt: %1</translation>
     </message>

@@ -138,6 +138,7 @@ QJsonObject AiControl::run(const QString& tool, const QJsonObject& arguments, bo
         while (!m_liveChanges.empty() && now - m_liveChanges.front() > 1000) m_liveChanges.pop_front();
         if (static_cast<int>(m_liveChanges.size()) >= kMaxLiveChangesPerSecond) {
             error = u"While a song is playing, at most %1 changes a second"_s.arg(kMaxLiveChangesPerSecond);
+            note(who, tr("Refused while live: %1").arg(describe(tool, arguments)), false);
             return false;
         }
         m_liveChanges.push_back(now);

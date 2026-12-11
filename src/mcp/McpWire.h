@@ -24,7 +24,8 @@ enum class Level : int {
 [[nodiscard]] QString levelName(Level level); // "watch", "suggest", "change"
 [[nodiscard]] std::optional<Level> levelFromName(const QString& name);
 
-// The local socket the app listens on: this user's, named after the app.
+// The local socket the app listens on: this user's, named after the app
+// (Linux and macOS: a path in this user's private folder; Windows: a pipe's name).
 [[nodiscard]] QString socketName();
 
 // The longest line taken (a song's chart fits many times over); a longer

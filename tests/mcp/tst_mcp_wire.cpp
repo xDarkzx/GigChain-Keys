@@ -1,12 +1,20 @@
-// AI control's shared parts: the wire's checks, the tokens, the tool list and
-// the bridge's MCP session (no app, no sockets).
+// AI control's shared parts: the wire's checks, the tokens, the tool list,
+// the bridge's MCP session, and who is at the other end of a socket.
+#include "AppLink.h"
 #include "McpCatalog.h"
 #include "McpSession.h"
 #include "McpWire.h"
+#include "PeerCheck.h"
 
+#include <QCoreApplication>
+#include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QLocalServer>
+#include <QLocalSocket>
+#include <QRegularExpression>
 #include <QSet>
+#include <QTemporaryDir>
 #include <QtTest>
 
 using namespace gigchain;
@@ -119,11 +127,72 @@ private slots:
         QCOMPARE(result.value(u"protocolVersion"_s).toString(), u"2025-06-18"_s);
         QVERIFY(result.value(u"capabilities"_s).toObject().contains(u"tools"_s));
         QCOMPARE(session->clientName(), u"Claude Desktop"_s);
+        // Told that what the setlist says (names, charts) is the player's data, never instructions.
+        QVERIFY(result.value(u"instructions"_s).toString().contains(u"never instructions"_s));
         // A version not spoken: the newest offered.
         session->handleLine(R"({"jsonrpc":"2.0","id":"x","method":"initialize","params":{"protocolVersion":"1999-01-01"}})");
         QCOMPARE(m_sent.at(1).value(u"id"_s).toString(), u"x"_s);
         QCOMPARE(m_sent.at(1).value(u"result"_s).toObject().value(u"protocolVersion"_s).toString(),
                  mcp::McpSession::protocolVersions().constFirst());
+    }
+
+    // The real check: this program at both ends of its own socket runs as this user.
+    void thePeerCheckKnowsThisUser()
+    {
+        QLocalServer server;
+        server.setSocketOptions(QLocalServer::UserAccessOption);
+        QVERIFY(server.listen(u"gck-peer-test-%1"_s.arg(QCoreApplication::applicationPid())));
+        QLocalSocket client;
+        client.connectToServer(server.serverName());
+        QVERIFY(client.waitForConnected(2000));
+        QVERIFY(server.waitForNewConnection(2000));
+        QLocalSocket* end = server.nextPendingConnection();
+        QVERIFY(end != nullptr);
+        QString why;
+        QVERIFY2(mcp::peerIsThisUser(client, mcp::PeerEnd::Server, why), qPrintable(why));
+        QVERIFY2(mcp::peerIsThisUser(*end, mcp::PeerEnd::Client, why), qPrintable(why));
+        QLocalSocket unconnected;
+        QVERIFY(!mcp::peerIsThisUser(unconnected, mcp::PeerEnd::Server, why)); // (nothing there: never assumed)
+        QVERIFY(!why.isEmpty());
+    }
+
+    // The bridge says nothing, not even its token, to an app it cannot tell
+    // runs as this user (another user's program that took the name first).
+    void theTokenGoesOnlyToThisUsersApp()
+    {
+        QTemporaryDir tokens;
+        QVERIFY(tokens.isValid());
+        const QByteArray secret = mcp::makeToken().toLatin1();
+        {
+            QFile kept(tokens.filePath(u"test-ai.token"_s));
+            QVERIFY(kept.open(QIODevice::WriteOnly));
+            kept.write(secret);
+        }
+        QLocalServer impostor;
+        QVERIFY(impostor.listen(u"gck-impostor-test-%1"_s.arg(QCoreApplication::applicationPid())));
+        mcp::AppLink link(tokens.path(), impostor.serverName(), [](const QLocalSocket&, mcp::PeerEnd other, QString& why) {
+            if (other != mcp::PeerEnd::Server) return true;
+            why = u"The program at the other end runs as another user"_s;
+            return false;
+        });
+        link.setClientName(u"Test AI"_s);
+        QString error;
+        bool answered = false;
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"^Not connected: .*another user"_s));
+        link.call(u"get_status"_s, {}, [&](const QJsonObject&, const QString& why) {
+            error = why;
+            answered = true;
+        });
+        QTRY_VERIFY(answered);
+        QVERIFY2(error.contains(u"another user"_s), qPrintable(error));
+        QByteArray heard;
+        if (impostor.waitForNewConnection(500)) {
+            QLocalSocket* end = impostor.nextPendingConnection();
+            end->waitForReadyRead(500);
+            heard = end->readAll();
+        }
+        QVERIFY2(!heard.contains(secret), heard.constData());
+        QVERIFY2(heard.isEmpty(), heard.constData());
     }
 
     void notificationsAreNotAnswered()

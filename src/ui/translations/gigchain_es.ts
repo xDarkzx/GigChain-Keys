@@ -5351,6 +5351,10 @@ Escríbelos o pégalos en la pestaña Chart.</translation>
         <translation>Tú (de %1)</translation>
     </message>
     <message>
+        <source>The suggestion stopped at change %1 of %2: %3</source>
+        <translation>La sugerencia se detuvo en el cambio %1 de %2: %3</translation>
+    </message>
+    <message>
         <source>Refused: %1</source>
         <translation>Rechazado: %1</translation>
     </message>

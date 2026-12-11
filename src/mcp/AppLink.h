@@ -1,6 +1,7 @@
 #pragma once
 
 #include "McpSession.h"
+#include "PeerCheck.h"
 
 #include <QJsonObject>
 #include <QLocalSocket>
@@ -22,8 +23,9 @@ class AppLink : public QObject
 
 public:
     // `tokenFolder`: where this AI's token is kept (one file per AI app);
-    // `socket`: the app's socket name (tests use their own).
-    AppLink(QString tokenFolder, QString socket, QObject* parent = nullptr);
+    // `socket`: the app's socket name (tests use their own); `peerCheck`:
+    // whether the app at the other end runs as this user (tests give their own).
+    AppLink(QString tokenFolder, QString socket, PeerCheck peerCheck = peerIsThisUser, QObject* parent = nullptr);
 
     // Who is asking (MCP's clientInfo; "AI" until the AI app says).
     void setClientName(const QString& name);
@@ -55,6 +57,7 @@ private:
 
     QString m_tokenFolder;
     QString m_socketName;
+    PeerCheck m_peerCheck;
     QString m_clientName = QStringLiteral("AI");
     QLocalSocket m_socket;
     State m_state = State::Closed;

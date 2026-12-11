@@ -5307,6 +5307,10 @@ Type or paste them in the Chart tab.</source>
         <translation>나 (%1에서)</translation>
     </message>
     <message>
+        <source>The suggestion stopped at change %1 of %2: %3</source>
+        <translation>제안이 %2개 중 %1번째 변경에서 멈췄습니다: %3</translation>
+    </message>
+    <message>
         <source>Refused: %1</source>
         <translation>거부됨: %1</translation>
     </message>

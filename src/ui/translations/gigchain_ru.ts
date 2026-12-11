@@ -5311,6 +5311,10 @@ Type or paste them in the Chart tab.</source>
         <translation>Вы (от %1)</translation>
     </message>
     <message>
+        <source>The suggestion stopped at change %1 of %2: %3</source>
+        <translation>Предложение остановлено на изменении %1 из %2: %3</translation>
+    </message>
+    <message>
         <source>Refused: %1</source>
         <translation>Отказано: %1</translation>
     </message>

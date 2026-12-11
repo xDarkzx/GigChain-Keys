@@ -5,7 +5,14 @@ add_library(gigchain_mcp STATIC
     McpCatalog.h McpCatalog.cpp
     McpSession.h McpSession.cpp
     AppLink.h AppLink.cpp
+    PeerCheck.h
 )
+# Who is at the other end of the socket (PeerCheck_win/_linux/_mac.cpp).
+gigchain_platform_sources(gigchain_mcp PeerCheck)
+if(WIN32)
+    target_compile_definitions(gigchain_mcp PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    target_link_libraries(gigchain_mcp PRIVATE advapi32) # (OpenProcessToken, GetTokenInformation)
+endif()
 qt_add_resources(gigchain_mcp gigchain_mcp_tools PREFIX /gigchain/mcp FILES tools.json)
 set_target_properties(gigchain_mcp PROPERTIES AUTOMOC ON)
 target_include_directories(gigchain_mcp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

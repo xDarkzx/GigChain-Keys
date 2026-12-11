@@ -8,6 +8,7 @@
 #include <QFile>
 #include <QLoggingCategory>
 #include <QSaveFile>
+#include <QSignalBlocker>
 
 #include <utility>
 
@@ -28,8 +29,8 @@ QString notRunning()
 
 } // namespace
 
-AppLink::AppLink(QString tokenFolder, QString socket, QObject* parent)
-    : QObject(parent), m_tokenFolder(std::move(tokenFolder)), m_socketName(std::move(socket))
+AppLink::AppLink(QString tokenFolder, QString socket, PeerCheck peerCheck, QObject* parent)
+    : QObject(parent), m_tokenFolder(std::move(tokenFolder)), m_socketName(std::move(socket)), m_peerCheck(std::move(peerCheck))
 {
     connect(&m_socket, &QLocalSocket::readyRead, this, &AppLink::onReadable);
     connect(&m_socket, &QLocalSocket::disconnected, this, [this] {
@@ -83,6 +84,19 @@ bool AppLink::connectToApp(QString& why)
     if (!m_socket.waitForConnected(kConnectMs)) {
         qCInfo(lcBridge).noquote() << "The app did not answer on" << m_socketName << ":" << m_socket.errorString();
         why = notRunning();
+        return false;
+    }
+    // Nothing is said (not the token) until the program answering is known to run as this user.
+    QString problem;
+    if (!m_peerCheck || !m_peerCheck(m_socket, PeerEnd::Server, problem)) {
+        if (problem.isEmpty()) problem = u"no way to tell who it is"_s;
+        qCWarning(lcBridge).noquote() << "Not connected:" << problem;
+        {
+            const QSignalBlocker quiet(m_socket); // (its "disconnected" would answer the AI wrongly: the player quit)
+            m_socket.abort();
+        }
+        why = u"The program answering as %1 is not trusted: %2. Nothing was sent to it. Ask the player to restart %1."_s.arg(
+            branding::name(), problem);
         return false;
     }
     return true;

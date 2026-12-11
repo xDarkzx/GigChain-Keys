@@ -5317,6 +5317,10 @@ Type or paste them in the Chart tab.</source>
         <translation>あなた (%1 から)</translation>
     </message>
     <message>
+        <source>The suggestion stopped at change %1 of %2: %3</source>
+        <translation>提案は %2 件中 %1 件目の変更で止まりました: %3</translation>
+    </message>
+    <message>
         <source>Refused: %1</source>
         <translation>拒否: %1</translation>
     </message>

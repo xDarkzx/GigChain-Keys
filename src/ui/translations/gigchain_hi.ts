@@ -5527,6 +5527,10 @@ Type or paste them in the Chart tab.</source>
         <translation>आप (%1 से)</translation>
     </message>
     <message>
+        <source>The suggestion stopped at change %1 of %2: %3</source>
+        <translation>सुझाव %2 में से बदलाव %1 पर रुक गया: %3</translation>
+    </message>
+    <message>
         <source>Refused: %1</source>
         <translation>अस्वीकृत: %1</translation>
     </message>

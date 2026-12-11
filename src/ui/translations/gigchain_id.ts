@@ -5423,6 +5423,10 @@ Ketik atau tempel di tab Chart.</translation>
         <translation>Kamu (dari %1)</translation>
     </message>
     <message>
+        <source>The suggestion stopped at change %1 of %2: %3</source>
+        <translation>Saran berhenti pada perubahan %1 dari %2: %3</translation>
+    </message>
+    <message>
         <source>Refused: %1</source>
         <translation>Ditolak: %1</translation>
     </message>

@@ -5358,6 +5358,10 @@ Digite ou cole na aba Cifra.</translation>
         <translation>Você (de %1)</translation>
     </message>
     <message>
+        <source>The suggestion stopped at change %1 of %2: %3</source>
+        <translation>A sugestão parou na mudança %1 de %2: %3</translation>
+    </message>
+    <message>
         <source>Refused: %1</source>
         <translation>Recusado: %1</translation>
     </message>

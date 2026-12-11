@@ -2,6 +2,7 @@
 
 #include "McpCatalog.h"
 #include "McpWire.h"
+#include "PeerCheck.h"
 
 #include <QDateTime>
 #include <QElapsedTimer>
@@ -62,6 +63,10 @@ class AiControl : public QObject
     Q_PROPERTY(QString setupJson READ setupJson CONSTANT)
 
 public:
+    // A connection that has not said who it is (hello) or asked (pair) by
+    // then is closed: it does not hold one of the kMaxConnections places.
+    static constexpr int kHelloTimeoutMs = 10'000;
+
     struct Context
     {
         engine::IEngine* engine = nullptr;
@@ -72,6 +77,8 @@ public:
         QString socketName;           // empty: mcp::socketName()
         QString bridgePath;           // the bridge, for the setup the player copies
         std::function<bool()> live;   // empty: a song or backing track playing
+        mcp::PeerCheck peerCheck;     // empty: mcp::peerIsThisUser
+        int helloTimeoutMs = kHelloTimeoutMs;
     };
 
     // The most each tool may move in one call while live.
@@ -79,14 +86,19 @@ public:
     static constexpr double kLivePanStep = 0.5;
     static constexpr double kLiveMasterStepDb = 3.0;
     static constexpr double kLiveKnobStep = 0.25;
-    // Calls an AI may make in kRateWindowMs; changes while live, per second.
+    // Calls an AI may make in kRateWindowMs (however many connections it
+    // opens); hellos and asks one connection may make in that time; changes
+    // while live, per second.
     static constexpr int kMaxCalls = 60;
+    static constexpr int kMaxHellos = 10;
     static constexpr int kRateWindowMs = 10'000;
     static constexpr int kMaxLiveChangesPerSecond = 2;
     // An unanswered Allow / Deny closes after this; a Deny keeps that AI
     // from asking again for kQuietAfterDenyMs.
     static constexpr int kAskTimeoutMs = 120'000;
     static constexpr int kQuietAfterDenyMs = 30'000;
+    // After any Deny (or no answer), no AI app may ask for this long, whatever name it gives.
+    static constexpr int kQuietForAllMs = 10'000;
     static constexpr int kMaxActivity = 200;
     static constexpr int kMaxSuggestions = 20;
     static constexpr int kMaxConnections = 8;
@@ -153,7 +165,7 @@ private:
     {
         QPointer<QLocalSocket> socket;
         QString key; // empty until let in
-        std::deque<qint64> calls; // when each call came (ms), for the rate limit
+        std::deque<qint64> hellos; // when each hello or ask came on it (ms), for the rate limit
     };
     struct Asking
     {
@@ -172,6 +184,10 @@ private:
 
     void onConnection();
     void onReadable(QLocalSocket* socket);
+    // A connection that has said nothing yet (nor is asking): closed.
+    void closeIfSilent(QLocalSocket* socket);
+    // Whether `stamps` (ms) has room for one more in kRateWindowMs under `most`; it is counted when so.
+    bool withinRate(std::deque<qint64>& stamps, int most);
     void handle(QLocalSocket* socket, const QJsonObject& request);
     void answer(QLocalSocket* socket, const QJsonValue& id, const QJsonObject& result) const;
     void refuse(QLocalSocket* socket, const QJsonValue& id, const QString& code, const QString& why) const;
@@ -196,6 +212,8 @@ private:
     std::optional<Asking> m_asking;
     QTimer m_askTimeout;
     std::map<QString, QElapsedTimer> m_denied; // key -> when the player pressed Deny
+    QElapsedTimer m_quietForAll;               // since the last Deny or unanswered ask (any AI)
+    std::map<QString, std::deque<qint64>> m_calls; // key -> when each of its calls came (ms), for the rate limit
     std::deque<QVariantMap> m_activity;
     std::vector<Suggestion> m_suggestions;
     int m_nextSuggestion = 1;

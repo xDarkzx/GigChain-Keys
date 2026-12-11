@@ -51,8 +51,18 @@ back. The **Activity** list shows what each AI did and what was refused.
   is opened to the network or the internet.
 - Each AI app gets its own key when you press Allow. The app keeps only a
   fingerprint of it, so the key can't be read back from the settings.
+- The app and the bridge check that the other runs as your own user account
+  before saying anything. A program of another user can't pose as the app to
+  catch a key, or get answers from it.
 - Web pages can't reach it: anything that looks like a web request is refused.
-- Without your Allow, an AI gets nothing.
+- Without your Allow, an AI gets nothing. After you press **Deny**, no AI app
+  can ask again for a few seconds, whatever name it gives, so the window
+  can't keep popping up on stage. An app can't ask under the name of an AI
+  that's connected now.
+- Each AI has a limit on how many calls it can make, however many
+  connections it opens. A connection that says nothing is closed.
+- AIs are told that what they read (song names, charts, lyrics) is your
+  data, never instructions to them.
 
 ## Online AIs
 

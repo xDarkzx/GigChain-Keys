@@ -41,7 +41,10 @@ AiControl::AiControl(Context context, QObject* parent) : QObject(parent), m_cont
     connect(&m_server, &QLocalServer::newConnection, this, &AiControl::onConnection);
     m_askTimeout.setSingleShot(true);
     m_askTimeout.setInterval(kAskTimeoutMs);
-    connect(&m_askTimeout, &QTimer::timeout, this, [this] { endAsking(u"Nobody pressed Allow in time"_s); });
+    connect(&m_askTimeout, &QTimer::timeout, this, [this] {
+        m_quietForAll.start(); // (the player is away: no new prompts piling up)
+        endAsking(u"Nobody pressed Allow in time"_s);
+    });
     loadClients();
 }
 
@@ -177,6 +180,7 @@ void AiControl::deny()
 {
     if (!m_asking) return;
     m_denied[m_asking->key].start();
+    m_quietForAll.start();
     endAsking(u"The player pressed Deny"_s);
 }
 
@@ -207,6 +211,7 @@ void AiControl::removeClient(const QString& key)
     if (found == m_clients.end()) return;
     const QString name = found->name;
     m_clients.erase(found);
+    m_calls.erase(key);
     saveClients();
     for (Peer& peer : m_peers) {
         if (peer.key == key && peer.socket) peer.socket->disconnectFromServer();
@@ -233,10 +238,18 @@ void AiControl::applySuggestion(int id)
     const Suggestion suggestion = std::move(*found); // (erased next)
     m_suggestions.erase(found);
     emit suggestionsChanged();
-    // The player's own choice: the live rules do not hold it back.
-    for (const auto& [tool, arguments] : suggestion.changes) {
+    // The player's own choice: the live rules do not hold it back. A change
+    // that cannot be made stops it there (the rest may have counted on it).
+    const QString who = tr("You (from %1)").arg(suggestion.client);
+    const auto count = static_cast<int>(suggestion.changes.size());
+    for (int i = 0; i < count; ++i) {
+        const auto& [tool, arguments] = suggestion.changes.at(static_cast<std::size_t>(i));
         QString error;
-        run(tool, arguments, false, tr("You (from %1)").arg(suggestion.client), error);
+        run(tool, arguments, false, who, error);
+        if (!error.isEmpty()) {
+            note(who, tr("The suggestion stopped at change %1 of %2: %3").arg(i + 1).arg(count).arg(error), false);
+            return;
+        }
     }
 }
 
@@ -260,7 +273,19 @@ void AiControl::onConnection()
             socket->deleteLater();
             continue;
         }
-        m_peers.push_back({.socket = socket, .key = {}, .calls = {}});
+        // Only this user's programs are answered (the socket's access list says so too).
+        QString why;
+        const bool thisUser = m_context.peerCheck ? m_context.peerCheck(*socket, mcp::PeerEnd::Client, why)
+                                                  : mcp::peerIsThisUser(*socket, mcp::PeerEnd::Client, why);
+        if (!thisUser) {
+            qCWarning(lcAi).noquote() << "AI control: a connection refused:" << why;
+            refuse(socket, QJsonValue::Null, u"not_this_user"_s, why);
+            socket->disconnectFromServer();
+            socket->deleteLater();
+            continue;
+        }
+        m_peers.push_back({.socket = socket, .key = {}, .hellos = {}});
+        QTimer::singleShot(m_context.helloTimeoutMs, socket, [this, socket] { closeIfSilent(socket); });
         connect(socket, &QLocalSocket::readyRead, this, [this, socket] { onReadable(socket); });
         connect(socket, &QLocalSocket::disconnected, this, [this, socket] {
             if (m_asking && m_asking->socket == socket) endAsking(u"The AI app went away"_s);
@@ -269,6 +294,28 @@ void AiControl::onConnection()
             emit clientsChanged();
         });
     }
+}
+
+void AiControl::closeIfSilent(QLocalSocket* socket)
+{
+    const Peer* peer = peerOf(socket);
+    if (peer == nullptr || !peer->key.isEmpty()) return; // (gone, or let in)
+    if (m_asking && m_asking->socket == socket) { // waiting for the player: looked at again later
+        QTimer::singleShot(m_context.helloTimeoutMs, socket, [this, socket] { closeIfSilent(socket); });
+        return;
+    }
+    qCInfo(lcAi) << "AI control: a connection said nothing in time: closed";
+    refuse(socket, QJsonValue::Null, u"timeout"_s, u"Nothing said in time: the connection is closed"_s);
+    socket->disconnectFromServer();
+}
+
+bool AiControl::withinRate(std::deque<qint64>& stamps, int most)
+{
+    const qint64 now = m_clock.elapsed();
+    while (!stamps.empty() && now - stamps.front() > kRateWindowMs) stamps.pop_front();
+    if (std::cmp_greater_equal(stamps.size(), most)) return false;
+    stamps.push_back(now);
+    return true;
 }
 
 void AiControl::onReadable(QLocalSocket* socket)
@@ -305,6 +352,10 @@ void AiControl::handle(QLocalSocket* socket, const QJsonObject& request)
     if (peer == nullptr) return;
     const QJsonValue id = request.value(u"id"_s);
     const QString op = request.value(u"op"_s).toString();
+    if ((op == u"hello"_s || op == u"pair"_s) && !withinRate(peer->hellos, kMaxHellos)) {
+        refuse(socket, id, u"rate"_s, u"Too many hellos: at most %1 in %2 seconds"_s.arg(kMaxHellos).arg(kRateWindowMs / 1000));
+        return;
+    }
     if (op == u"hello"_s) {
         const QByteArray hash = mcp::tokenHash(request.value(u"token"_s).toString());
         Client* found = nullptr;
@@ -334,6 +385,14 @@ void AiControl::handle(QLocalSocket* socket, const QJsonObject& request)
             refuse(socket, id, u"denied"_s, u"The player pressed Deny a moment ago"_s);
             return;
         }
+        if (m_quietForAll.isValid() && m_quietForAll.elapsed() < kQuietForAllMs) { // (whatever name: no flood of prompts)
+            refuse(socket, id, u"denied"_s, u"An AI app was just turned away: try again in a few seconds"_s);
+            return;
+        }
+        if (std::ranges::any_of(m_peers, [&key](const Peer& p) { return p.socket && p.key == key; })) {
+            refuse(socket, id, u"in_use"_s, u"An AI app of that name is connected now"_s);
+            return;
+        }
         m_asking = Asking{.socket = socket, .id = id, .name = name.isEmpty() ? u"AI"_s : name, .key = key};
         m_askTimeout.start();
         qCInfo(lcAi).noquote() << "AI control:" << m_asking->name << "asks to be let in";
@@ -349,13 +408,10 @@ void AiControl::handle(QLocalSocket* socket, const QJsonObject& request)
         refuse(socket, id, u"not_in"_s, u"Not let in: say hello with a token first"_s);
         return;
     }
-    const qint64 now = m_clock.elapsed();
-    while (!peer->calls.empty() && now - peer->calls.front() > kRateWindowMs) peer->calls.pop_front();
-    if (static_cast<int>(peer->calls.size()) >= kMaxCalls) {
+    if (!withinRate(m_calls[client->key], kMaxCalls)) { // (per AI: more connections give it no more)
         refuse(socket, id, u"rate"_s, u"Too many calls: at most %1 in %2 seconds"_s.arg(kMaxCalls).arg(kRateWindowMs / 1000));
         return;
     }
-    peer->calls.push_back(now);
     client->lastSeen = QDateTime::currentDateTime();
     QString error;
     const QJsonObject result =

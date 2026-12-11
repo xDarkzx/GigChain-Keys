@@ -5307,6 +5307,10 @@ Type or paste them in the Chart tab.</source>
         <translation>你（来自 %1）</translation>
     </message>
     <message>
+        <source>The suggestion stopped at change %1 of %2: %3</source>
+        <translation>建议在第 %1 项更改（共 %2 项）处停止：%3</translation>
+    </message>
+    <message>
         <source>Refused: %1</source>
         <translation>已拒绝：%1</translation>
     </message>
