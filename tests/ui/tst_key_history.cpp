@@ -5,6 +5,8 @@
 #include "KeyHistory.h"
 #include "SpyEngine.h"
 
+#include "gigchain/core/Limits.h"
+
 #include <QDateTime>
 #include <QFile>
 #include <QRegularExpression>
@@ -263,11 +265,112 @@ private slots:
         QCOMPARE(m_history->days(), QStringList{u"2026-12-05"_s});
         playCMajor();
         wait(KeyHistory::kPhraseGapMs + 10);
-        QVERIFY(m_history->removePhrase(today(), 0));
+        QVERIFY(m_history->removePhrase(today(), 0, m_history->phrases(today()).at(0).toMap().value(u"start"_s).toLongLong()));
         QVERIFY(m_history->phrases(today()).isEmpty());
         m_history->clearAll();
         QVERIFY(m_history->days().isEmpty());
         QCOMPARE(m_history->problem(), QString());
+    }
+
+    // A day is a date: anything else (a path out of the history folder) reads,
+    // removes and writes nothing.
+    void aDayOutsideTheFolderIsRefused()
+    {
+        const QString outside = m_dir->filePath(u"evil.keys.jsonl"_s);
+        const QByteArray line = R"({"start":0,"song":"Out","sound":"","tempo":120,"chords":[],"keys":[[0,0,60,100],[10,1,60,0]]})" "\n";
+        {
+            QFile planted(outside);
+            QVERIFY(planted.open(QIODevice::WriteOnly));
+            planted.write(line);
+        }
+        QFile logged(m_dir->filePath(u"evil.log.jsonl"_s));
+        QVERIFY(logged.open(QIODevice::WriteOnly));
+        logged.write(R"({"time":0,"text":"Out","level":1})" "\n");
+        logged.close();
+        for (const QString& day : {u"../evil"_s, u"..\\evil"_s, u"2026-12-11/../../evil"_s}) {
+            QVERIFY2(m_history->phrases(day).isEmpty(), qPrintable(day));
+            QVERIFY2(m_history->phrase(day, 0).isEmpty(), qPrintable(day));
+            QVERIFY2(m_history->gigLog(day).isEmpty(), qPrintable(day));
+            QVERIFY2(!m_history->removePhrase(day, 0, 0), qPrintable(day));
+            QVERIFY2(!m_history->exportMidi(day, 0, QUrl::fromLocalFile(m_dir->filePath(u"out.mid"_s))).isEmpty(), qPrintable(day));
+        }
+        QFile kept(outside);
+        QVERIFY(kept.open(QIODevice::ReadOnly));
+        QCOMPARE(kept.readAll(), line);
+    }
+
+    // A day's file changed by hand or cut short: times before the start, a
+    // tempo of nothing or of millions, a phrase without a key: read as sane values.
+    void aDamagedFileReadsAsSaneValues()
+    {
+        QVERIFY(QDir().mkpath(folder()));
+        QFile damaged(QDir(folder()).filePath(today() + u".keys.jsonl"_s));
+        QVERIFY(damaged.open(QIODevice::WriteOnly));
+        damaged.write(R"({"start":0,"tempo":1e300,"keys":[[-5000,0,60,100],[99999999999999,1,60,0]]})" "\n");
+        damaged.write(R"({"start":0,"tempo":-3,"keys":[[0,2,64,0]]})" "\n");
+        damaged.close();
+        const QVariantList phrases = m_history->phrases(today());
+        QCOMPARE(phrases.size(), 2);
+        for (const QVariant& listed : phrases) {
+            const QVariantMap entry = listed.toMap();
+            const double tempo = entry.value(u"tempo"_s).toDouble();
+            QVERIFY2(tempo >= 20.0 && tempo <= core::limits::kMaxTempo, qPrintable(QString::number(tempo)));
+            QVERIFY(entry.value(u"seconds"_s).toDouble() >= 0.0 && entry.value(u"seconds"_s).toDouble() <= 24 * 3600.0);
+            const QVariantMap drawn = m_history->phrase(today(), entry.value(u"index"_s).toInt());
+            QVERIFY(drawn.value(u"lowest"_s).toInt() <= drawn.value(u"highest"_s).toInt());
+            for (const QVariant& note : drawn.value(u"notes"_s).toList()) {
+                QVERIFY(note.toMap().value(u"start"_s).toDouble() >= 0.0);
+                QVERIFY(note.toMap().value(u"length"_s).toDouble() >= 0.0);
+            }
+        }
+    }
+
+    // The pedal held down all night: a pause with no key held still ends the
+    // phrase (after kPedalGapMs), and the next phrase starts with the pedal down.
+    void aHeldPedalDoesNotJoinAWholeGig()
+    {
+        play(Kind::PedalDown, 64);
+        playCMajor();
+        wait(KeyHistory::kPedalGapMs + 10);
+        QCOMPARE(m_history->phrases(today()).size(), 1);
+        playCMajor();
+        wait(KeyHistory::kPedalGapMs + 10);
+        const QVariantList phrases = m_history->phrases(today());
+        QCOMPARE(phrases.size(), 2);
+        const QVariantMap second = m_history->phrase(today(), phrases.at(0).toMap().value(u"index"_s).toInt());
+        QCOMPARE(second.value(u"pedals"_s).toList().size(), 1); // (down from its start)
+        QCOMPARE(second.value(u"pedals"_s).toList().at(0).toMap().value(u"start"_s).toDouble(), 0.0);
+    }
+
+    // Played without a pause for ever (a key held under a trill): a phrase is
+    // kept once it reaches kMostKeys, the next one goes on from there.
+    void aPhraseHasACeiling()
+    {
+        play(Kind::Down, 30, 80); // held throughout
+        for (int i = 0; i < KeyHistory::kMostKeys / 2 + 10; ++i) {
+            play(Kind::Down, 72, 80);
+            play(Kind::Up, 72);
+        }
+        m_history->poll();
+        QCOMPARE(m_history->phrases(today()).size(), 1);
+    }
+
+    // Remove takes the phrase shown, by its start: an index that now names
+    // another phrase (removed twice, quickly) removes nothing.
+    void removeTakesOnlyThePhraseShown()
+    {
+        playCMajor();
+        wait(KeyHistory::kPhraseGapMs + 10);
+        playCMajor();
+        wait(KeyHistory::kPhraseGapMs + 10);
+        const QVariantList phrases = m_history->phrases(today());
+        QCOMPARE(phrases.size(), 2);
+        const QVariantMap older = phrases.at(1).toMap();
+        const int index = older.value(u"index"_s).toInt();
+        const qint64 start = older.value(u"start"_s).toLongLong();
+        QVERIFY(m_history->removePhrase(today(), index, start));
+        QVERIFY(!m_history->removePhrase(today(), index, start)); // (the second click)
+        QCOMPARE(m_history->phrases(today()).size(), 1);
     }
 };
 

@@ -3,6 +3,7 @@
 #include "DocumentController.h"
 
 #include "gigchain/core/Chords.h"
+#include "gigchain/core/Limits.h"
 #include "gigchain/engine/IEngine.h"
 
 #include <QDateTime>
@@ -40,10 +41,18 @@ const QString kLog = u"log"_s;
 constexpr int kPlayChannel = 1;
 constexpr int kSustain = 64;
 constexpr int64_t kNsPerMs = 1'000'000;
+constexpr double kLowestTempo = 20.0;
+constexpr int64_t kLongestDayMs = int64_t{24} * 3600 * 1000; // (no phrase is longer)
 
 QString dayOf(qint64 ms)
 {
     return QDateTime::fromMSecsSinceEpoch(ms).date().toString(Qt::ISODate); // (the player's own day)
+}
+
+// A day as kept ("2026-12-11"), and nothing else: never a path.
+bool isDay(const QString& day)
+{
+    return day.size() == 10 && QDate::fromString(day, Qt::ISODate).isValid();
 }
 
 bool isPress(engine::PlayedKey::Kind kind)
@@ -148,8 +157,13 @@ void KeyHistory::poll()
     }
     if (!m_now) return;
     const int64_t quietNs = m_clocks.steadyNs() - m_now->lastNs;
-    const bool nothingHeld = m_now->held.empty() && !m_now->pedal;
-    if ((nothingHeld && quietNs >= kPhraseGapMs * kNsPerMs) || quietNs >= kStuckKeyMs * kNsPerMs) endPhrase();
+    const bool noKeyHeld = m_now->held.empty();
+    // A pause ends it: no key held, the pedal up (or down, a longer pause: a
+    // player who keeps it down all night still gets phrases); or a key whose let-go was lost.
+    if ((noKeyHeld && !m_now->pedal && quietNs >= kPhraseGapMs * kNsPerMs) || (noKeyHeld && quietNs >= kPedalGapMs * kNsPerMs) ||
+        quietNs >= kStuckKeyMs * kNsPerMs) {
+        endPhrase();
+    }
 }
 
 qint64 KeyHistory::wallAt(int64_t steadyNs) const
@@ -160,8 +174,9 @@ qint64 KeyHistory::wallAt(int64_t steadyNs) const
 void KeyHistory::take(const engine::PlayedKey& played)
 {
     using Kind = engine::PlayedKey::Kind;
-    if (m_now && m_now->held.empty() && !m_now->pedal && isPress(played.kind) &&
-        (played.timeNs - m_now->startNs) >= kLongestPhraseMs * kNsPerMs) {
+    const bool pedalWasDown = m_pedalDown; // (the pedal as it is, whichever phrase)
+    if (played.kind == Kind::PedalDown || played.kind == Kind::PedalUp) m_pedalDown = played.kind == Kind::PedalDown;
+    if (m_now && m_now->held.empty() && isPress(played.kind) && (played.timeNs - m_now->startNs) >= kLongestPhraseMs * kNsPerMs) {
         endPhrase(); // long enough: the next phrase starts here
     }
     if (!m_now) {
@@ -172,6 +187,10 @@ void KeyHistory::take(const engine::PlayedKey& played)
         started.phrase.sound = m_document.currentPatchName();
         started.phrase.tempo = m_document.songTempo();
         started.startNs = played.timeNs;
+        if (played.kind == Kind::Down && pedalWasDown) { // (the pedal still down from the last phrase: down from the start)
+            started.pedal = true;
+            started.phrase.keys.push_back({.timeMs = 0, .kind = Kind::PedalDown, .note = kSustain, .velocity = 0});
+        }
         m_now = std::move(started);
     }
     Recording& now = *m_now;
@@ -199,6 +218,7 @@ void KeyHistory::take(const engine::PlayedKey& played)
         now.phrase.keys.push_back({.timeMs = at, .kind = played.kind, .note = kSustain, .velocity = 0});
         break;
     }
+    if (std::cmp_greater_equal(now.phrase.keys.size(), kMostKeys)) endPhrase(); // (played on and on: kept, the next goes on)
 }
 
 void KeyHistory::endPhrase()
@@ -244,6 +264,7 @@ void KeyHistory::logSwitch()
 
 QString KeyHistory::fileOf(const QString& day, const QString& kind) const
 {
+    if (!isDay(day)) return {}; // (asked for something not a day: no file at all)
     return QDir(m_folder).filePath(u"%1.%2.jsonl"_s.arg(day, kind));
 }
 
@@ -273,6 +294,7 @@ void KeyHistory::fail(const QString& why)
 std::vector<KeyHistory::Kept> KeyHistory::read(const QString& day)
 {
     std::vector<Kept> kept;
+    if (!isDay(day)) return kept;
     QFile in(fileOf(day, kKeys));
     if (!in.exists()) return kept;
     if (!in.open(QIODevice::ReadOnly)) {
@@ -294,13 +316,16 @@ std::vector<KeyHistory::Kept> KeyHistory::read(const QString& day)
         played.startMs = object.value(u"start"_s).toInteger();
         played.song = object.value(u"song"_s).toString();
         played.sound = object.value(u"sound"_s).toString();
-        played.tempo = object.value(u"tempo"_s).toDouble(120.0);
+        // (A file changed by hand: a tempo and times within sense, or the MIDI file and the drawing would not be.)
+        const double tempo = object.value(u"tempo"_s).toDouble(120.0);
+        played.tempo = std::isfinite(tempo) && tempo > 0 ? std::clamp(tempo, kLowestTempo, core::limits::kMaxTempo) : 120.0;
         for (const auto& chord : object.value(u"chords"_s).toArray()) played.chords << chord.toString();
         for (const auto& value : object.value(u"keys"_s).toArray()) {
             const QJsonArray key = value.toArray();
             const int kind = key.at(1).toInt(-1);
             if (key.size() != 4 || kind < engine::PlayedKey::Down || kind > engine::PlayedKey::PedalUp) continue;
-            played.keys.push_back({.timeMs = key.at(0).toInteger(), .kind = static_cast<engine::PlayedKey::Kind>(kind),
+            played.keys.push_back({.timeMs = std::clamp<int64_t>(key.at(0).toInteger(), 0, kLongestDayMs),
+                                   .kind = static_cast<engine::PlayedKey::Kind>(kind),
                                    .note = std::clamp(key.at(2).toInt(), 0, 127), .velocity = std::clamp(key.at(3).toInt(), 0, 127)});
         }
         kept.push_back({.line = line, .phrase = std::move(played)});
@@ -373,6 +398,7 @@ QVariantMap KeyHistory::phrase(const QString& day, int index)
             break;
         }
     }
+    if (lowest > highest) lowest = highest = 60; // (no key in it: a range to draw nothing in)
     return {{u"notes"_s, notes}, {u"pedals"_s, pedals}, {u"length"_s, static_cast<double>(length)},
             {u"lowest"_s, lowest}, {u"highest"_s, highest}, {u"chords"_s, found->chords}};
 }
@@ -380,6 +406,7 @@ QVariantMap KeyHistory::phrase(const QString& day, int index)
 QVariantList KeyHistory::gigLog(const QString& day)
 {
     QVariantList list;
+    if (!isDay(day)) return list;
     QFile in(fileOf(day, kLog));
     if (!in.exists()) return list;
     if (!in.open(QIODevice::ReadOnly)) {
@@ -535,8 +562,9 @@ void KeyHistory::stopPlayBack()
     emit playingChanged();
 }
 
-bool KeyHistory::removePhrase(const QString& day, int index)
+bool KeyHistory::removePhrase(const QString& day, int index, qint64 start)
 {
+    if (!isDay(day)) return false;
     const QString path = fileOf(day, kKeys);
     QFile in(path);
     if (!in.open(QIODevice::ReadOnly)) {
@@ -547,6 +575,10 @@ bool KeyHistory::removePhrase(const QString& day, int index)
     in.close();
     if (!lines.isEmpty() && lines.constLast().isEmpty()) lines.removeLast();
     if (index < 0 || index >= lines.size()) return false;
+    if (QJsonDocument::fromJson(lines.at(index).trimmed()).object().value(u"start"_s).toInteger(-1) != start) {
+        qCInfo(lcUi).noquote() << "History: not removed: line" << index << "of" << day << "is no longer the phrase shown";
+        return false;
+    }
     lines.removeAt(index);
     QSaveFile out(path);
     const QByteArray bytes = lines.isEmpty() ? QByteArray() : lines.join('\n') + '\n';

@@ -57,6 +57,8 @@ public:
     static constexpr int64_t kPhraseGapMs = 3000;           // nothing held this long: the phrase ends
     static constexpr int64_t kLongestPhraseMs = 600'000;    // 10 minutes: the next silence ends it however short
     static constexpr int64_t kStuckKeyMs = 60'000;          // a key "held" this long with nothing else: its let-go was lost
+    static constexpr int64_t kPedalGapMs = 10'000;          // no key held this long, the pedal down: the phrase ends too
+    static constexpr int kMostKeys = 20'000;                // a phrase this long (keys, let-goes, pedal) is kept, the next goes on
     static constexpr int kDefaultKeepDays = 90;
 
     // The clocks (tests set their own): the steady clock the engine times
@@ -101,7 +103,9 @@ public:
     // Played again through the current sound (what is played meanwhile is not kept).
     Q_INVOKABLE void playBack(const QString& day, int index);
     Q_INVOKABLE void stopPlayBack();
-    Q_INVOKABLE bool removePhrase(const QString& day, int index);
+    // Removes the phrase at `index` if it is still the one that started at
+    // `start` (ms since 1970); false otherwise, nothing removed.
+    Q_INVOKABLE bool removePhrase(const QString& day, int index, qint64 start);
     // Every day kept, both kinds, gone.
     Q_INVOKABLE void clearAll();
 
@@ -175,6 +179,7 @@ private:
     bool m_recording = true;
     int m_keepDays = kDefaultKeepDays;
     std::optional<Recording> m_now;
+    bool m_pedalDown = false; // the sustain pedal as last played (a phrase may start with it down)
     QString m_problem;
     QString m_lastSwitch; // the song and sound last logged
     // Playing back: the keys, the next one, and the time since it started.

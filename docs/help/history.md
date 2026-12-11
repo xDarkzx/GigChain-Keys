@@ -17,7 +17,7 @@ to see a small keyboard with the keys you played last lit up.
 ## What you played
 
 History keeps your playing a phrase at a time. A phrase ends once nothing has
-been held for 3 seconds (the sustain pedal held counts as playing), so a
+been held for 3 seconds (with the sustain pedal down, 10 seconds), so a
 song's verse or a run between songs is usually one phrase. Each phrase shows
 up a few seconds after you stop.
 

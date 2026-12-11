@@ -12,6 +12,7 @@
 #include <array>
 #include <atomic>
 #include <cstdint>
+#include <deque>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -200,7 +201,8 @@ private:
     std::vector<KeyPress> m_presses;
     // What was played, for the history (the same threads; its own lock).
     std::mutex m_playedLock;
-    std::vector<PlayedKey> m_played;
+    std::deque<PlayedKey> m_played;
+    std::size_t m_playedLost = 0; // the oldest let go when it was full, since last taken
     bool m_pedalDown = false; // as last kept (a half pedal's many values: one press)
 };
 

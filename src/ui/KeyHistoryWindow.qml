@@ -289,7 +289,11 @@ StageDialog {
                             objectName: "historyRemove"
                             tone: "danger"
                             text: qsTr("Remove")
-                            onClicked: dialog.history.removePhrase(dialog.day, dialog.chosen)
+                            // (By its start too: removes only the phrase shown, never the one after it.)
+                            onClicked: {
+                                if (dialog.history.removePhrase(dialog.day, dialog.chosen, dialog.shownSummary.start))
+                                    dialog.chosen = dialog.phraseList.length > 0 ? dialog.phraseList[0].index : -1
+                            }
                         }
                     }
                     Label {

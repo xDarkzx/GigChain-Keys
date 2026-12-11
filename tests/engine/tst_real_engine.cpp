@@ -1917,6 +1917,24 @@ private slots:
         QVERIFY(engine.takePlayedKeys().empty()); // taken once
     }
 
+    // Not taken for a while (the screen stalled): the newest kept, and how
+    // many were lost said, not dropped without a word.
+    void playedKeysKeepTheNewestAndSayWhatWasLost()
+    {
+        auto created = createQuietEngine();
+        if (!created && created.error().code == core::ErrorCode::DeviceUnavailable) QSKIP("No audio device");
+        QVERIFY(created.has_value());
+        IEngine& engine = **created;
+        (void)engine.takePlayedKeys();
+        constexpr int kSent = 8192 + 100;
+        for (int i = 0; i < kSent; ++i) engine.injectNote(1, 20 + (i % 80), i % 2 == 0 ? 90 : 0);
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"100 keys played were not kept"_s));
+        const std::vector<PlayedKey> played = engine.takePlayedKeys();
+        QCOMPARE(played.size(), std::size_t{8192});
+        QCOMPARE(played.front().note, 20 + (100 % 80)); // (the 101st sent: the oldest kept)
+        QCOMPARE(played.back().note, 20 + ((kSent - 1) % 80));
+    }
+
     // Each key pressed is kept with when it came (to the millisecond, for
     // scoring a warm-up), once; a key let go is not a press.
     void keyPressesAreTimed()

@@ -354,14 +354,28 @@ void MidiInput::recordPlayed(const MidiEvent& event)
     } else {
         return; // (not a key or the pedal)
     }
-    if (m_played.size() >= kKept) m_played.erase(m_played.begin());
+    if (m_played.size() >= kKept) {
+        m_played.pop_front();
+        ++m_playedLost;
+    }
     m_played.push_back(played);
 }
 
 std::vector<PlayedKey> MidiInput::takePlayed()
 {
-    const std::scoped_lock lock(m_playedLock);
-    return std::exchange(m_played, {});
+    std::deque<PlayedKey> taken;
+    std::size_t lost = 0;
+    {
+        const std::scoped_lock lock(m_playedLock);
+        taken.swap(m_played);
+        lost = m_playedLost;
+        m_playedLost = 0;
+    }
+    if (lost > 0) {
+        // (Logged here, on the main thread, not on RtMidi's.)
+        qCWarning(lcEngine).noquote() << "History:" << lost << "keys played were not kept (they were not taken in time)";
+    }
+    return {taken.begin(), taken.end()};
 }
 
 void MidiInput::recordPress(int note, int velocity)
