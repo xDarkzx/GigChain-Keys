@@ -13,8 +13,7 @@
 #include "gigchain/platform/Process.h"
 
 #include <QCoreApplication>
-
-#include <cstdio>
+#include <QtLogging>
 
 int main(int argc, char** argv)
 {
@@ -27,7 +26,7 @@ int main(int argc, char** argv)
     const QCoreApplication app(argc, argv);
     const QStringList arguments = QCoreApplication::arguments();
     if (arguments.size() != 3) {
-        std::fputs("usage: <scanner> <plugin.vst3> <result.json>\n", stderr);
+        qWarning("usage: <scanner> <plugin.vst3> <result.json>");
         return 2;
     }
     return gigchain::engine::PluginCatalog::readToFile(arguments.at(1), arguments.at(2)) ? 0 : 3;

@@ -78,10 +78,10 @@ signals:
 
 private:
     [[nodiscard]] const core::Channel* channel() const;
-    [[nodiscard]] bool takes(bool core::Channel::* field) const
+    [[nodiscard]] bool takes(bool core::Channel::* member) const
     {
         const core::Channel* c = channel();
-        return c == nullptr || c->*field; // (no channel: everything, as a new one)
+        return c == nullptr || c->*member; // (no channel: everything, as a new one)
     }
     [[nodiscard]] int field(int core::Channel::* member, int fallback) const
     {

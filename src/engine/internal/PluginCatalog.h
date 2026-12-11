@@ -14,7 +14,7 @@ class PluginLoadGuard;
 
 // Finds VST3 plugins under a folder (the standard one is
 // C:/Program Files/Common Files/VST3) and reads each bundle's class info.
-// A plugin's id is its absolute bundle path, which Vst3Node::load accepts.
+// A plugin's id is its absolute bundle path, which Vst3Node::open accepts.
 //
 // Opening a plugin runs its own start-up code (and Windows Defender scans
 // it), so, like every host, a plugin is opened once and what it reported is

@@ -246,7 +246,7 @@ CacheEntry openAndRead(const QString& bundle)
                                     .website = QString::fromStdString(factory.info().url()),
                                     .email = QString::fromStdString(factory.info().email()),
                                     .sdkVersion = QString::fromStdString(info.sdkVersion())};
-            return entry; // v1: one plugin per bundle (the first audio class), matching Vst3Node::load
+            return entry; // v1: one plugin per bundle (the first audio class), matching Vst3Node::open
         }
         entry.error = u"no audio processor class"_s;
     } catch (const std::exception& e) {

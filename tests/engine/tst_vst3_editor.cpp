@@ -119,7 +119,7 @@ private slots:
     void instrumentEditorAttachesAndDetaches()
     {
         if (!QFileInfo::exists(kInstrument)) QSKIP("The test instrument is not installed");
-        auto node = Vst3Node::load(kInstrument, 48000.0, 256);
+        auto node = Vst3Node::open(kInstrument, 48000.0, 256);
         QVERIFY2(node.has_value(), node ? "" : qPrintable(node.error().message));
 
         auto editor = Vst3Node::createEditor(*node);
@@ -177,7 +177,7 @@ private slots:
         if (!QFileInfo::exists(proQ)) QSKIP("FabFilter Pro-Q 3 is not installed");
         constexpr double kRate = 48000.0;
         constexpr int kBlock = 256;
-        auto node = Vst3Node::load(proQ, kRate, kBlock);
+        auto node = Vst3Node::open(proQ, kRate, kBlock);
         QVERIFY2(node.has_value(), node ? "" : qPrintable(node.error().message));
         auto editor = Vst3Node::createEditor(*node);
         QVERIFY2(editor.has_value() && *editor, "no editor");
@@ -243,7 +243,7 @@ private slots:
     void attachingToNothingIsAnError()
     {
         if (!QFileInfo::exists(kInstrument)) QSKIP("The test instrument is not installed");
-        auto node = Vst3Node::load(kInstrument, 48000.0, 256);
+        auto node = Vst3Node::open(kInstrument, 48000.0, 256);
         QVERIFY(node.has_value());
         auto editor = Vst3Node::createEditor(*node);
         QVERIFY(editor.has_value() && *editor != nullptr);
@@ -259,7 +259,7 @@ private slots:
     void anUnsupportedWindowKindIsRefused()
     {
         if (!QFileInfo::exists(kInstrument)) QSKIP("The test instrument is not installed");
-        auto node = Vst3Node::load(kInstrument, 48000.0, 256);
+        auto node = Vst3Node::open(kInstrument, 48000.0, 256);
         QVERIFY(node.has_value());
         auto editor = Vst3Node::createEditor(*node);
         QVERIFY(editor.has_value() && *editor != nullptr);
@@ -284,7 +284,7 @@ private slots:
     void noWindowForPluginsIsRefusedWithTheWayOut()
     {
         if (!QFileInfo::exists(kInstrument)) QSKIP("The test instrument is not installed");
-        auto node = Vst3Node::load(kInstrument, 48000.0, 256);
+        auto node = Vst3Node::open(kInstrument, 48000.0, 256);
         QVERIFY(node.has_value());
         auto editor = Vst3Node::createEditor(*node);
         QVERIFY(editor.has_value() && *editor != nullptr);
