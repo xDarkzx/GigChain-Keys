@@ -4,6 +4,7 @@
 
 #include <windows.h>
 
+#include <bit>
 #include <memory>
 #include <type_traits>
 #include <vector>
@@ -38,15 +39,17 @@ bool userOf(HANDLE process, std::vector<BYTE>& sid, QString& why)
     const Handle token(opened);
     DWORD size = 0;
     (void)GetTokenInformation(token.get(), TokenUser, nullptr, 0, &size); // (the size it needs)
-    std::vector<BYTE> buffer(size);
-    if (size == 0 || GetTokenInformation(token.get(), TokenUser, buffer.data(), size, &size) == 0) {
+    // TOKEN_USER is followed by its SID: whole TOKEN_USERs enough to hold `size` bytes (aligned as one).
+    std::vector<TOKEN_USER> buffer((size + sizeof(TOKEN_USER) - 1) / sizeof(TOKEN_USER));
+    const auto bytes = static_cast<DWORD>(buffer.size() * sizeof(TOKEN_USER));
+    if (size == 0 || GetTokenInformation(token.get(), TokenUser, buffer.data(), bytes, &size) == 0) {
         why = u"its account could not be read (%1)"_s.arg(lastError());
         return false;
     }
-    const auto* user = reinterpret_cast<const TOKEN_USER*>(buffer.data()); // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast) the system's layout
-    const DWORD length = GetLengthSid(user->User.Sid);
+    const PSID user = buffer.front().User.Sid;
+    const DWORD length = GetLengthSid(user);
     sid.resize(length);
-    if (CopySid(length, sid.data(), user->User.Sid) == 0) {
+    if (CopySid(length, sid.data(), user) == 0) {
         why = u"its account could not be read (%1)"_s.arg(lastError());
         return false;
     }
@@ -57,7 +60,9 @@ bool userOf(HANDLE process, std::vector<BYTE>& sid, QString& why)
 
 bool peerIsThisUser(const QLocalSocket& socket, PeerEnd other, QString& why)
 {
-    auto* pipe = reinterpret_cast<HANDLE>(socket.socketDescriptor()); // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast,performance-no-int-to-ptr) Qt gives the pipe's handle
+    // Qt gives the pipe's handle as a number the size of a pointer: the same bits, as a HANDLE.
+    static_assert(sizeof(qintptr) == sizeof(HANDLE));
+    auto* const pipe = std::bit_cast<HANDLE>(socket.socketDescriptor());
     if (socket.socketDescriptor() == -1 || pipe == nullptr) {
         why = u"The other program could not be told: the connection has no pipe"_s;
         return false;

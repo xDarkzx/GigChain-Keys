@@ -83,7 +83,12 @@ QString makeToken()
 {
     std::array<quint32, 8> words{};
     QRandomGenerator::system()->fillRange(words.data(), words.size());
-    return QString::fromLatin1(QByteArray(reinterpret_cast<const char*>(words.data()), sizeof(words)).toHex()); // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast) bytes of the words
+    QByteArray bytes;
+    bytes.reserve(static_cast<qsizetype>(words.size() * 4));
+    for (const quint32 word : words) {
+        for (int shift = 24; shift >= 0; shift -= 8) bytes.append(static_cast<char>((word >> shift) & 0xFF)); // (each word's 4 bytes)
+    }
+    return QString::fromLatin1(bytes.toHex());
 }
 
 QByteArray tokenHash(const QString& token)
