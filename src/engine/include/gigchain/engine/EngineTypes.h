@@ -132,6 +132,20 @@ struct KeyPress
     bool operator==(const KeyPress&) const = default;
 };
 
+// A key or the sustain pedal, pressed or let go, from the keyboard or the
+// screen, with when: the steady clock, in nanoseconds. For the history of
+// what was played (each key's length, and the pedal, as well as its press).
+struct PlayedKey
+{
+    enum Kind : uint8_t { Down, Up, PedalDown, PedalUp };
+    Kind kind = Down;
+    int note = 60;     // (the pedal: 64)
+    int velocity = 0;  // Down: how hard; otherwise 0
+    int64_t timeNs = 0;
+
+    bool operator==(const PlayedKey&) const = default;
+};
+
 // A stem played with the backing track (core::BackingStem, its file found).
 struct BackingStemFile
 {

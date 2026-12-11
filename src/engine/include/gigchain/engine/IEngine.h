@@ -156,6 +156,11 @@ public:
     // injectNote), each timed as it came in: for scoring a player's timing
     // to the millisecond. The most recent 1024 are kept.
     virtual std::vector<KeyPress> takeKeyPresses() = 0;
+    // The keys pressed and let go and the sustain pedal's presses since the
+    // last call (the keyboards that play, and injectNote), each timed as it
+    // came: for the history of what was played. A queue of its own (taking
+    // these leaves takeKeyPresses' alone). The most recent 8192 are kept.
+    virtual std::vector<PlayedKey> takePlayedKeys() = 0;
 
     // Main thread, regularly (the UI polls ~30 Hz): housekeeping, logging of
     // anything the audio thread counted, device recovery. Returns messages the

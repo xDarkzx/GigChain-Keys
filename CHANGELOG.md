@@ -8,6 +8,21 @@ Downloads for every version are on the
 
 ## [Unreleased]
 
+### Added
+
+- The top bar names the chord you play: hold keys and it shows *Cmaj7*,
+  *Am7* or *D/F#*, as a chart writes it; let go and it stays, dimmed, until
+  the next chord. See Help > Chord charts > The chord you play.
+- **History: everything you played.** Played something great on stage and
+  not sure what it was? Hover over the chord display for a picture of the
+  keys you just played; click it for History. Every phrase you play is kept,
+  with its date and time, the song, the sound and the chords: see its keys,
+  play it back, or save it as a MIDI file. Find one by song, sound or chord.
+  A gig log beside it lists the songs and sounds you switched to and any
+  warnings, with their times. Kept only on your computer, for 90 days unless
+  you choose otherwise; it can be switched off or cleared. See Help >
+  History.
+
 ## [0.14.0] - 2026-12-07 (alpha)
 
 One setlist that works on two computers; the app opening where you left it;

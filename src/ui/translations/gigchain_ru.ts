@@ -1836,6 +1836,145 @@ Put a chord in [brackets] right before the word it changes on.</source>
     </message>
 </context>
 <context>
+    <name>KeyHistoryWindow</name>
+    <message>
+        <source>Today</source>
+        <translation>Сегодня</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>История</translation>
+    </message>
+    <message>
+        <source>What you played</source>
+        <translation>Что вы сыграли</translation>
+    </message>
+    <message>
+        <source>Gig log</source>
+        <translation>Журнал выступления</translation>
+    </message>
+    <message>
+        <source>Find a song, sound or chord</source>
+        <translation>Найти песню, звук или аккорд</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n note(s)</source>
+        <translation>
+            <numerusform>%n нота</numerusform>
+            <numerusform>%n ноты</numerusform>
+            <numerusform>%n нот</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 с</translation>
+    </message>
+    <message>
+        <source>Nothing is kept: tick Keep what I play below.</source>
+        <translation>Ничего не сохраняется: отметьте «Сохранять то, что я играю» ниже.</translation>
+    </message>
+    <message>
+        <source>Nothing played matches.</source>
+        <translation>Ничего сыгранного не подходит.</translation>
+    </message>
+    <message>
+        <source>Nothing played yet. Play something: it shows here a few seconds after you stop.</source>
+        <translation>Пока ничего не сыграно. Сыграйте что-нибудь: это появится здесь через несколько секунд после того, как вы остановитесь.</translation>
+    </message>
+    <message>
+        <source>Song: %1  ·  Sound: %2  ·  %3 BPM</source>
+        <translation>Песня: %1  ·  Звук: %2  ·  %3 BPM</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>Play it back</source>
+        <translation>Проиграть</translation>
+    </message>
+    <message>
+        <source>Plays it through the sound chosen now</source>
+        <translation>Играет это текущим выбранным звуком</translation>
+    </message>
+    <message>
+        <source>Save as MIDI…</source>
+        <translation>Сохранить как MIDI…</translation>
+    </message>
+    <message>
+        <source>A MIDI file to open in a DAW or notation app</source>
+        <translation>MIDI-файл, чтобы открыть его в DAW или нотном редакторе</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Nothing logged this day. The songs and sounds you switch to, and any warnings, show here with their times.</source>
+        <translation>В этот день ничего не записано. Песни и звуки, на которые вы переключаетесь, и предупреждения появляются здесь со временем.</translation>
+    </message>
+    <message>
+        <source>Keep what I play</source>
+        <translation>Сохранять то, что я играю</translation>
+    </message>
+    <message>
+        <source>for</source>
+        <translation>в течение</translation>
+    </message>
+    <message>
+        <source>Always</source>
+        <translation>Всегда</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s)</source>
+        <translation>
+            <numerusform>%n день</numerusform>
+            <numerusform>%n дня</numerusform>
+            <numerusform>%n дней</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Only ever on this computer.</source>
+        <translation>Только на этом компьютере.</translation>
+    </message>
+    <message>
+        <source>Clear all…</source>
+        <translation>Очистить всё…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <source>Save as MIDI</source>
+        <translation>Сохранить как MIDI</translation>
+    </message>
+    <message>
+        <source>MIDI files (*.mid)</source>
+        <translation>MIDI-файлы (*.mid)</translation>
+    </message>
+    <message>
+        <source>Saved: %1</source>
+        <translation>Сохранено: %1</translation>
+    </message>
+    <message>
+        <source>Clear all history?</source>
+        <translation>Очистить всю историю?</translation>
+    </message>
+    <message>
+        <source>Everything you played and the whole gig log, every day, is removed. This cannot be undone.</source>
+        <translation>Всё, что вы сыграли, и весь журнал выступлений за все дни будут удалены. Это нельзя отменить.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
+        <translation>Очистить всё</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardTeaching</name>
     <message>
         <source>Looper: Record</source>
@@ -4589,6 +4728,18 @@ Type or paste them in the Chart tab.</source>
         <translation>%1 · %2/%3</translation>
     </message>
     <message>
+        <source>The keys you played last</source>
+        <translation>Клавиши, сыгранные последними</translation>
+    </message>
+    <message>
+        <source>The chord the keys you hold make</source>
+        <translation>Аккорд удерживаемых клавиш</translation>
+    </message>
+    <message>
+        <source>Click to see everything you played (History)</source>
+        <translation>Щёлкните, чтобы увидеть всё, что вы сыграли (История)</translation>
+    </message>
+    <message>
         <source>Back to the start of the backing track</source>
         <translation>В начало минусовки</translation>
     </message>
@@ -5567,6 +5718,57 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>Chords in the song&apos;s key: off (single keys)</source>
         <translation>Аккорды в тональности песни: выкл. (одиночные ноты)</translation>
+    </message>
+</context>
+<context>
+    <name>gigchain::ui::KeyHistory</name>
+    <message>
+        <source>The history folder could not be made: %1</source>
+        <translation>Не удалось создать папку истории: %1</translation>
+    </message>
+    <message>
+        <source>Sound: %1</source>
+        <translation>Звук: %1</translation>
+    </message>
+    <message>
+        <source>Song: %1, sound: %2</source>
+        <translation>Песня: %1, звук: %2</translation>
+    </message>
+    <message>
+        <source>The history could not be written to %1: %2</source>
+        <translation>Не удалось записать историю в %1: %2</translation>
+    </message>
+    <message>
+        <source>The history of %1 could not be read: %2</source>
+        <translation>Не удалось прочитать историю за %1: %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n phrase(s) of %1 could not be read (the file was changed or cut short)</source>
+        <translation>
+            <numerusform>Не удалось прочитать %n фразу за %1 (файл изменён или обрезан)</numerusform>
+            <numerusform>Не удалось прочитать %n фразы за %1 (файл изменён или обрезан)</numerusform>
+            <numerusform>Не удалось прочитать %n фраз за %1 (файл изменён или обрезан)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The gig log of %1 could not be read: %2</source>
+        <translation>Не удалось прочитать журнал выступления за %1: %2</translation>
+    </message>
+    <message>
+        <source>Keys</source>
+        <translation>Клавиши</translation>
+    </message>
+    <message>
+        <source>That phrase is no longer kept</source>
+        <translation>Эта фраза больше не сохранена</translation>
+    </message>
+    <message>
+        <source>The MIDI file could not be written to %1: %2</source>
+        <translation>Не удалось записать MIDI-файл в %1: %2</translation>
+    </message>
+    <message>
+        <source>%1 could not be removed</source>
+        <translation>Не удалось удалить %1</translation>
     </message>
 </context>
 <context>

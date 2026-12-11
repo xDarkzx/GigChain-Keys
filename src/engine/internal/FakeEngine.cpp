@@ -270,11 +270,10 @@ void FakeEngine::injectNote(int midiChannel, int note, int velocity)
         return;
     }
     m_keyboard.velocity.at(static_cast<std::size_t>(note)) = static_cast<uint8_t>(velocity);
-    if (velocity > 0) {
-        const auto now = std::chrono::steady_clock::now().time_since_epoch();
-        m_presses.push_back(KeyPress{.note = note, .velocity = velocity,
-                                     .timeNs = std::chrono::duration_cast<std::chrono::nanoseconds>(now).count()});
-    }
+    const auto now = std::chrono::steady_clock::now().time_since_epoch();
+    const int64_t nowNs = std::chrono::duration_cast<std::chrono::nanoseconds>(now).count();
+    if (velocity > 0) m_presses.push_back(KeyPress{.note = note, .velocity = velocity, .timeNs = nowNs});
+    m_played.push_back(PlayedKey{.kind = velocity > 0 ? PlayedKey::Down : PlayedKey::Up, .note = note, .velocity = velocity, .timeNs = nowNs});
 }
 
 void FakeEngine::injectController(int midiChannel, int controller, int value)

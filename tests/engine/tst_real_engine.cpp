@@ -1886,6 +1886,55 @@ private slots:
         engine.injectNote(10, 36, 0);
     }
 
+    // For the history: each key pressed and let go and the sustain pedal
+    // (a half pedal's many values: one press), timed, in order; a queue of
+    // its own, so a warm-up taking its presses takes none of these.
+    void playedKeysKeepPressesReleasesAndThePedal()
+    {
+        auto created = createQuietEngine();
+        if (!created && created.error().code == core::ErrorCode::DeviceUnavailable) QSKIP("No audio device");
+        QVERIFY(created.has_value());
+        IEngine& engine = **created;
+        (void)engine.takePlayedKeys();
+        engine.injectNote(1, 60, 90);
+        QVERIFY(engine.injectMidi({}, QByteArray::fromHex("B04050")).has_value()); // pedal down (80)
+        QVERIFY(engine.injectMidi({}, QByteArray::fromHex("B04070")).has_value()); // further down: no new press
+        QVERIFY(engine.injectMidi({}, QByteArray::fromHex("B00107")).has_value()); // the mod wheel: not kept
+        QTest::qSleep(5);
+        engine.injectNote(1, 60, 0);
+        QVERIFY(engine.injectMidi({}, QByteArray::fromHex("B04000")).has_value()); // pedal up
+        (void)engine.takeKeyPresses(); // (the warm-ups' queue: these stay)
+        const std::vector<PlayedKey> played = engine.takePlayedKeys();
+        QCOMPARE(played.size(), std::size_t{4});
+        QCOMPARE(played.at(0).kind, PlayedKey::Down);
+        QCOMPARE(played.at(0).note, 60);
+        QCOMPARE(played.at(0).velocity, 90);
+        QCOMPARE(played.at(1).kind, PlayedKey::PedalDown);
+        QCOMPARE(played.at(2).kind, PlayedKey::Up);
+        QCOMPARE(played.at(2).note, 60);
+        QCOMPARE(played.at(3).kind, PlayedKey::PedalUp);
+        QVERIFY(played.at(2).timeNs - played.at(0).timeNs >= 4'000'000);
+        QVERIFY(engine.takePlayedKeys().empty()); // taken once
+    }
+
+    // Not taken for a while (the screen stalled): the newest kept, and how
+    // many were lost said, not dropped without a word.
+    void playedKeysKeepTheNewestAndSayWhatWasLost()
+    {
+        auto created = createQuietEngine();
+        if (!created && created.error().code == core::ErrorCode::DeviceUnavailable) QSKIP("No audio device");
+        QVERIFY(created.has_value());
+        IEngine& engine = **created;
+        (void)engine.takePlayedKeys();
+        constexpr int kSent = 8192 + 100;
+        for (int i = 0; i < kSent; ++i) engine.injectNote(1, 20 + (i % 80), i % 2 == 0 ? 90 : 0);
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"100 keys played were not kept"_s));
+        const std::vector<PlayedKey> played = engine.takePlayedKeys();
+        QCOMPARE(played.size(), std::size_t{8192});
+        QCOMPARE(played.front().note, 20 + (100 % 80)); // (the 101st sent: the oldest kept)
+        QCOMPARE(played.back().note, 20 + ((kSent - 1) % 80));
+    }
+
     // Each key pressed is kept with when it came (to the millisecond, for
     // scoring a warm-up), once; a key let go is not a press.
     void keyPressesAreTimed()

@@ -1835,6 +1835,141 @@ Put a chord in [brackets] right before the word it changes on.</source>
     </message>
 </context>
 <context>
+    <name>KeyHistoryWindow</name>
+    <message>
+        <source>Today</source>
+        <translation>今天</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>历史</translation>
+    </message>
+    <message>
+        <source>What you played</source>
+        <translation>你弹过的</translation>
+    </message>
+    <message>
+        <source>Gig log</source>
+        <translation>演出日志</translation>
+    </message>
+    <message>
+        <source>Find a song, sound or chord</source>
+        <translation>查找歌曲、音色或和弦</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n note(s)</source>
+        <translation>
+            <numerusform>%n 个音</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 秒</translation>
+    </message>
+    <message>
+        <source>Nothing is kept: tick Keep what I play below.</source>
+        <translation>什么都不保存：请勾选下方的“保存我弹的内容”。</translation>
+    </message>
+    <message>
+        <source>Nothing played matches.</source>
+        <translation>没有匹配的演奏。</translation>
+    </message>
+    <message>
+        <source>Nothing played yet. Play something: it shows here a few seconds after you stop.</source>
+        <translation>还没有弹奏。弹点什么：停下几秒后就会显示在这里。</translation>
+    </message>
+    <message>
+        <source>Song: %1  ·  Sound: %2  ·  %3 BPM</source>
+        <translation>歌曲：%1  ·  音色：%2  ·  %3 BPM</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>Play it back</source>
+        <translation>回放</translation>
+    </message>
+    <message>
+        <source>Plays it through the sound chosen now</source>
+        <translation>用当前选择的音色回放</translation>
+    </message>
+    <message>
+        <source>Save as MIDI…</source>
+        <translation>另存为 MIDI…</translation>
+    </message>
+    <message>
+        <source>A MIDI file to open in a DAW or notation app</source>
+        <translation>可在 DAW 或打谱软件中打开的 MIDI 文件</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Nothing logged this day. The songs and sounds you switch to, and any warnings, show here with their times.</source>
+        <translation>这一天没有记录。你切换到的歌曲和音色，以及警告，会带时间显示在这里。</translation>
+    </message>
+    <message>
+        <source>Keep what I play</source>
+        <translation>保存我弹的内容</translation>
+    </message>
+    <message>
+        <source>for</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Always</source>
+        <translation>永久</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s)</source>
+        <translation>
+            <numerusform>%n 天</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Only ever on this computer.</source>
+        <translation>只保存在这台电脑上。</translation>
+    </message>
+    <message>
+        <source>Clear all…</source>
+        <translation>全部清除…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Save as MIDI</source>
+        <translation>另存为 MIDI</translation>
+    </message>
+    <message>
+        <source>MIDI files (*.mid)</source>
+        <translation>MIDI 文件 (*.mid)</translation>
+    </message>
+    <message>
+        <source>Saved: %1</source>
+        <translation>已保存：%1</translation>
+    </message>
+    <message>
+        <source>Clear all history?</source>
+        <translation>清除全部历史？</translation>
+    </message>
+    <message>
+        <source>Everything you played and the whole gig log, every day, is removed. This cannot be undone.</source>
+        <translation>你弹过的所有内容和全部演出日志（每一天）都会被删除。此操作无法撤销。</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
+        <translation>全部清除</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardTeaching</name>
     <message>
         <source>Looper: Record</source>
@@ -4583,6 +4718,18 @@ Type or paste them in the Chart tab.</source>
         <translation>%1 · %2/%3</translation>
     </message>
     <message>
+        <source>The keys you played last</source>
+        <translation>你最后弹的琴键</translation>
+    </message>
+    <message>
+        <source>The chord the keys you hold make</source>
+        <translation>按住的琴键组成的和弦</translation>
+    </message>
+    <message>
+        <source>Click to see everything you played (History)</source>
+        <translation>点击查看你弹过的所有内容（历史）</translation>
+    </message>
+    <message>
         <source>Back to the start of the backing track</source>
         <translation>回到伴奏音轨开头</translation>
     </message>
@@ -5559,6 +5706,55 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>Chords in the song&apos;s key: off (single keys)</source>
         <translation>按歌曲调性的和弦：关（单音）</translation>
+    </message>
+</context>
+<context>
+    <name>gigchain::ui::KeyHistory</name>
+    <message>
+        <source>The history folder could not be made: %1</source>
+        <translation>无法创建历史文件夹：%1</translation>
+    </message>
+    <message>
+        <source>Sound: %1</source>
+        <translation>音色：%1</translation>
+    </message>
+    <message>
+        <source>Song: %1, sound: %2</source>
+        <translation>歌曲：%1，音色：%2</translation>
+    </message>
+    <message>
+        <source>The history could not be written to %1: %2</source>
+        <translation>无法将历史写入 %1：%2</translation>
+    </message>
+    <message>
+        <source>The history of %1 could not be read: %2</source>
+        <translation>无法读取 %1 的历史：%2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n phrase(s) of %1 could not be read (the file was changed or cut short)</source>
+        <translation>
+            <numerusform>无法读取 %1 的 %n 个乐句（文件被修改或不完整）</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The gig log of %1 could not be read: %2</source>
+        <translation>无法读取 %1 的演出日志：%2</translation>
+    </message>
+    <message>
+        <source>Keys</source>
+        <translation>琴键</translation>
+    </message>
+    <message>
+        <source>That phrase is no longer kept</source>
+        <translation>该乐句已不再保存</translation>
+    </message>
+    <message>
+        <source>The MIDI file could not be written to %1: %2</source>
+        <translation>无法将 MIDI 文件写入 %1：%2</translation>
+    </message>
+    <message>
+        <source>%1 could not be removed</source>
+        <translation>无法删除 %1</translation>
     </message>
 </context>
 <context>

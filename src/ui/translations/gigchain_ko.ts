@@ -1835,6 +1835,141 @@ Put a chord in [brackets] right before the word it changes on.</source>
     </message>
 </context>
 <context>
+    <name>KeyHistoryWindow</name>
+    <message>
+        <source>Today</source>
+        <translation>오늘</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>기록</translation>
+    </message>
+    <message>
+        <source>What you played</source>
+        <translation>연주한 것</translation>
+    </message>
+    <message>
+        <source>Gig log</source>
+        <translation>공연 로그</translation>
+    </message>
+    <message>
+        <source>Find a song, sound or chord</source>
+        <translation>곡, 사운드, 코드 찾기</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n note(s)</source>
+        <translation>
+            <numerusform>음 %n개</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1초</translation>
+    </message>
+    <message>
+        <source>Nothing is kept: tick Keep what I play below.</source>
+        <translation>아무것도 저장되지 않습니다: 아래의 연주 저장을 체크하세요.</translation>
+    </message>
+    <message>
+        <source>Nothing played matches.</source>
+        <translation>일치하는 연주가 없습니다.</translation>
+    </message>
+    <message>
+        <source>Nothing played yet. Play something: it shows here a few seconds after you stop.</source>
+        <translation>아직 연주한 것이 없습니다. 연주하면 멈춘 뒤 몇 초 후 여기에 나타납니다.</translation>
+    </message>
+    <message>
+        <source>Song: %1  ·  Sound: %2  ·  %3 BPM</source>
+        <translation>곡: %1  ·  사운드: %2  ·  %3 BPM</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>정지</translation>
+    </message>
+    <message>
+        <source>Play it back</source>
+        <translation>다시 재생</translation>
+    </message>
+    <message>
+        <source>Plays it through the sound chosen now</source>
+        <translation>지금 선택한 사운드로 재생합니다</translation>
+    </message>
+    <message>
+        <source>Save as MIDI…</source>
+        <translation>MIDI로 저장…</translation>
+    </message>
+    <message>
+        <source>A MIDI file to open in a DAW or notation app</source>
+        <translation>DAW나 악보 앱에서 열 수 있는 MIDI 파일</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>삭제</translation>
+    </message>
+    <message>
+        <source>Nothing logged this day. The songs and sounds you switch to, and any warnings, show here with their times.</source>
+        <translation>이 날은 기록이 없습니다. 바꾼 곡과 사운드, 경고가 시간과 함께 여기에 나타납니다.</translation>
+    </message>
+    <message>
+        <source>Keep what I play</source>
+        <translation>연주 저장</translation>
+    </message>
+    <message>
+        <source>for</source>
+        <translation>기간</translation>
+    </message>
+    <message>
+        <source>Always</source>
+        <translation>항상</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s)</source>
+        <translation>
+            <numerusform>%n일</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Only ever on this computer.</source>
+        <translation>이 컴퓨터에만 저장됩니다.</translation>
+    </message>
+    <message>
+        <source>Clear all…</source>
+        <translation>모두 지우기…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>닫기</translation>
+    </message>
+    <message>
+        <source>Save as MIDI</source>
+        <translation>MIDI로 저장</translation>
+    </message>
+    <message>
+        <source>MIDI files (*.mid)</source>
+        <translation>MIDI 파일 (*.mid)</translation>
+    </message>
+    <message>
+        <source>Saved: %1</source>
+        <translation>저장됨: %1</translation>
+    </message>
+    <message>
+        <source>Clear all history?</source>
+        <translation>기록을 모두 지울까요?</translation>
+    </message>
+    <message>
+        <source>Everything you played and the whole gig log, every day, is removed. This cannot be undone.</source>
+        <translation>연주한 모든 것과 공연 로그 전체가 모든 날짜에서 삭제됩니다. 되돌릴 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
+        <translation>모두 지우기</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardTeaching</name>
     <message>
         <source>Looper: Record</source>
@@ -4583,6 +4718,18 @@ Type or paste them in the Chart tab.</source>
         <translation>%1 · %2/%3</translation>
     </message>
     <message>
+        <source>The keys you played last</source>
+        <translation>마지막으로 연주한 건반</translation>
+    </message>
+    <message>
+        <source>The chord the keys you hold make</source>
+        <translation>누르고 있는 건반의 코드</translation>
+    </message>
+    <message>
+        <source>Click to see everything you played (History)</source>
+        <translation>클릭하면 연주한 모든 것을 봅니다 (기록)</translation>
+    </message>
+    <message>
         <source>Back to the start of the backing track</source>
         <translation>반주 트랙 처음으로</translation>
     </message>
@@ -5559,6 +5706,55 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>Chords in the song&apos;s key: off (single keys)</source>
         <translation>곡의 키에 맞는 코드: 끔 (단음)</translation>
+    </message>
+</context>
+<context>
+    <name>gigchain::ui::KeyHistory</name>
+    <message>
+        <source>The history folder could not be made: %1</source>
+        <translation>기록 폴더를 만들 수 없습니다: %1</translation>
+    </message>
+    <message>
+        <source>Sound: %1</source>
+        <translation>사운드: %1</translation>
+    </message>
+    <message>
+        <source>Song: %1, sound: %2</source>
+        <translation>곡: %1, 사운드: %2</translation>
+    </message>
+    <message>
+        <source>The history could not be written to %1: %2</source>
+        <translation>기록을 %1에 쓸 수 없습니다: %2</translation>
+    </message>
+    <message>
+        <source>The history of %1 could not be read: %2</source>
+        <translation>%1의 기록을 읽을 수 없습니다: %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n phrase(s) of %1 could not be read (the file was changed or cut short)</source>
+        <translation>
+            <numerusform>%1의 프레이즈 %n개를 읽을 수 없습니다 (파일이 바뀌었거나 잘렸습니다)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The gig log of %1 could not be read: %2</source>
+        <translation>%1의 공연 로그를 읽을 수 없습니다: %2</translation>
+    </message>
+    <message>
+        <source>Keys</source>
+        <translation>건반</translation>
+    </message>
+    <message>
+        <source>That phrase is no longer kept</source>
+        <translation>그 프레이즈는 더 이상 저장되어 있지 않습니다</translation>
+    </message>
+    <message>
+        <source>The MIDI file could not be written to %1: %2</source>
+        <translation>MIDI 파일을 %1에 쓸 수 없습니다: %2</translation>
+    </message>
+    <message>
+        <source>%1 could not be removed</source>
+        <translation>%1을(를) 삭제할 수 없습니다</translation>
     </message>
 </context>
 <context>

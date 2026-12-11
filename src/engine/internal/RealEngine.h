@@ -124,6 +124,7 @@ public:
     void clearScheduledNotes() override;
     [[nodiscard]] BeatClock beatClock() const override;
     std::vector<KeyPress> takeKeyPresses() override { return m_midi.takePresses(); }
+    std::vector<PlayedKey> takePlayedKeys() override { return m_midi.takePlayed(); }
     std::vector<Notice> poll() override;
     [[nodiscard]] QString statusText() const override;
     [[nodiscard]] std::vector<AudioOutput> audioOutputs() const override;

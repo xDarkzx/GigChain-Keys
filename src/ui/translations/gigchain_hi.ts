@@ -1892,6 +1892,143 @@ Chord को [brackets] में ठीक उस शब्द से पहल
     </message>
 </context>
 <context>
+    <name>KeyHistoryWindow</name>
+    <message>
+        <source>Today</source>
+        <translation>आज</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>इतिहास</translation>
+    </message>
+    <message>
+        <source>What you played</source>
+        <translation>आपने क्या बजाया</translation>
+    </message>
+    <message>
+        <source>Gig log</source>
+        <translation>गिग लॉग</translation>
+    </message>
+    <message>
+        <source>Find a song, sound or chord</source>
+        <translation>गाना, साउंड या कॉर्ड खोजें</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n note(s)</source>
+        <translation>
+            <numerusform>%n नोट</numerusform>
+            <numerusform>%n नोट</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 से</translation>
+    </message>
+    <message>
+        <source>Nothing is kept: tick Keep what I play below.</source>
+        <translation>कुछ भी नहीं रखा जा रहा: नीचे जो मैं बजाऊँ उसे रखें पर टिक करें।</translation>
+    </message>
+    <message>
+        <source>Nothing played matches.</source>
+        <translation>बजाया हुआ कुछ भी मेल नहीं खाता।</translation>
+    </message>
+    <message>
+        <source>Nothing played yet. Play something: it shows here a few seconds after you stop.</source>
+        <translation>अभी कुछ नहीं बजाया। कुछ बजाएँ: रुकने के कुछ सेकंड बाद यह यहाँ दिखेगा।</translation>
+    </message>
+    <message>
+        <source>Song: %1  ·  Sound: %2  ·  %3 BPM</source>
+        <translation>गाना: %1  ·  साउंड: %2  ·  %3 BPM</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>रोकें</translation>
+    </message>
+    <message>
+        <source>Play it back</source>
+        <translation>फिर से बजाएँ</translation>
+    </message>
+    <message>
+        <source>Plays it through the sound chosen now</source>
+        <translation>इसे अभी चुने गए साउंड से बजाता है</translation>
+    </message>
+    <message>
+        <source>Save as MIDI…</source>
+        <translation>MIDI के रूप में सहेजें…</translation>
+    </message>
+    <message>
+        <source>A MIDI file to open in a DAW or notation app</source>
+        <translation>DAW या नोटेशन ऐप में खोलने के लिए MIDI फ़ाइल</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>हटाएँ</translation>
+    </message>
+    <message>
+        <source>Nothing logged this day. The songs and sounds you switch to, and any warnings, show here with their times.</source>
+        <translation>इस दिन कुछ लॉग नहीं हुआ। जिन गानों और साउंड पर आप जाते हैं, और कोई भी चेतावनी, यहाँ समय के साथ दिखती है।</translation>
+    </message>
+    <message>
+        <source>Keep what I play</source>
+        <translation>जो मैं बजाऊँ उसे रखें</translation>
+    </message>
+    <message>
+        <source>for</source>
+        <translation>कितने समय</translation>
+    </message>
+    <message>
+        <source>Always</source>
+        <translation>हमेशा</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s)</source>
+        <translation>
+            <numerusform>%n दिन</numerusform>
+            <numerusform>%n दिन</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Only ever on this computer.</source>
+        <translation>सिर्फ़ इसी कंप्यूटर पर।</translation>
+    </message>
+    <message>
+        <source>Clear all…</source>
+        <translation>सब साफ़ करें…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>बंद करें</translation>
+    </message>
+    <message>
+        <source>Save as MIDI</source>
+        <translation>MIDI के रूप में सहेजें</translation>
+    </message>
+    <message>
+        <source>MIDI files (*.mid)</source>
+        <translation>MIDI फ़ाइलें (*.mid)</translation>
+    </message>
+    <message>
+        <source>Saved: %1</source>
+        <translation>सहेजा गया: %1</translation>
+    </message>
+    <message>
+        <source>Clear all history?</source>
+        <translation>पूरा इतिहास साफ़ करें?</translation>
+    </message>
+    <message>
+        <source>Everything you played and the whole gig log, every day, is removed. This cannot be undone.</source>
+        <translation>आपने जो कुछ बजाया और पूरा गिग लॉग, हर दिन का, हटा दिया जाएगा। इसे पूर्ववत नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
+        <translation>सब साफ़ करें</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardTeaching</name>
     <message>
         <source>Looper: Record</source>
@@ -4787,6 +4924,18 @@ Type or paste them in the Chart tab.</source>
         <translation>%1 · %2/%3</translation>
     </message>
     <message>
+        <source>The keys you played last</source>
+        <translation>आपने आख़िरी बार जो कीज़ बजाईं</translation>
+    </message>
+    <message>
+        <source>The chord the keys you hold make</source>
+        <translation>दबाई गई कुंजियों से बना कॉर्ड</translation>
+    </message>
+    <message>
+        <source>Click to see everything you played (History)</source>
+        <translation>आपने जो कुछ बजाया वह सब देखने के लिए क्लिक करें (इतिहास)</translation>
+    </message>
+    <message>
         <source>Back to the start of the backing track</source>
         <translation>Backing track की शुरुआत पर वापस</translation>
     </message>
@@ -5793,6 +5942,56 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>Chords in the song&apos;s key: off (single keys)</source>
         <translation>गाने के scale में chords: बंद (अकेली keys)</translation>
+    </message>
+</context>
+<context>
+    <name>gigchain::ui::KeyHistory</name>
+    <message>
+        <source>The history folder could not be made: %1</source>
+        <translation>इतिहास का फ़ोल्डर नहीं बन सका: %1</translation>
+    </message>
+    <message>
+        <source>Sound: %1</source>
+        <translation>साउंड: %1</translation>
+    </message>
+    <message>
+        <source>Song: %1, sound: %2</source>
+        <translation>गाना: %1, साउंड: %2</translation>
+    </message>
+    <message>
+        <source>The history could not be written to %1: %2</source>
+        <translation>इतिहास %1 में नहीं लिखा जा सका: %2</translation>
+    </message>
+    <message>
+        <source>The history of %1 could not be read: %2</source>
+        <translation>%1 का इतिहास नहीं पढ़ा जा सका: %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n phrase(s) of %1 could not be read (the file was changed or cut short)</source>
+        <translation>
+            <numerusform>%1 का %n फ़्रेज़ नहीं पढ़ा जा सका (फ़ाइल बदली गई या अधूरी है)</numerusform>
+            <numerusform>%1 के %n फ़्रेज़ नहीं पढ़े जा सके (फ़ाइल बदली गई या अधूरी है)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The gig log of %1 could not be read: %2</source>
+        <translation>%1 का गिग लॉग नहीं पढ़ा जा सका: %2</translation>
+    </message>
+    <message>
+        <source>Keys</source>
+        <translation>कीज़</translation>
+    </message>
+    <message>
+        <source>That phrase is no longer kept</source>
+        <translation>वह फ़्रेज़ अब रखा नहीं गया है</translation>
+    </message>
+    <message>
+        <source>The MIDI file could not be written to %1: %2</source>
+        <translation>MIDI फ़ाइल %1 में नहीं लिखी जा सकी: %2</translation>
+    </message>
+    <message>
+        <source>%1 could not be removed</source>
+        <translation>%1 हटाया नहीं जा सका</translation>
     </message>
 </context>
 <context>

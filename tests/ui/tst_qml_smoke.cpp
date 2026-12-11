@@ -2345,6 +2345,94 @@ Window {
         settle();
     }
 
+    // The keys held, named in the toolbar: the chord while it is
+    // held; let go, the last one stays, dimmed, until the next is played.
+    void theToolbarNamesTheChordHeld()
+    {
+        window()->requestActivate();
+        QVERIFY(QTest::qWaitForWindowExposed(window()));
+        auto* chord = window()->findChild<QQuickItem*>(u"chordHeld"_s);
+        QVERIFY(chord != nullptr);
+        QVERIFY(chord->isVisible());
+        const auto play = [this](std::initializer_list<int> keys, int velocity) {
+            for (const int key : keys) m_engine->injectNote(1, key, velocity);
+        };
+        // (Each key on its own poll of the keyboard, as hands play.)
+        const auto oneByOne = [this](std::initializer_list<int> keys, int velocity) {
+            for (const int key : keys) {
+                m_engine->injectNote(1, key, velocity);
+                QTest::qWait(100); // (three polls of the keyboard)
+            }
+        };
+        play({60, 64, 67}, 100);
+        QTRY_COMPARE(chord->property("text").toString(), u"C"_s);
+        QVERIFY(chord->property("held").toBool());
+        play({60, 64, 67}, 0);
+        QTRY_VERIFY(!chord->property("held").toBool());
+        QCOMPARE(chord->property("text").toString(), u"C"_s); // (kept, dimmed)
+        // Built up a key at a time, let go a key at a time, root first: what
+        // is left on the way up (E G B: Em) is not a chord played.
+        oneByOne({60, 64, 67, 71}, 100);
+        QCOMPARE(chord->property("text").toString(), u"Cmaj7"_s);
+        oneByOne({60, 64, 67, 71}, 0);
+        QCOMPARE(chord->property("text").toString(), u"Cmaj7"_s);
+        QVERIFY(!chord->property("held").toBool());
+        play({54, 62, 69}, 100); // over F#: D/F#
+        QTRY_COMPARE(chord->property("text").toString(), u"D/F#"_s);
+        play({69}, 0); // a key let go, two still held: still the chord played
+        QTest::qWait(100);
+        QCOMPARE(chord->property("text").toString(), u"D/F#"_s);
+        QVERIFY(chord->property("held").toBool());
+        play({67}, 100); // a key pressed that makes no chord (F# D G): the last one kept, dimmed
+        QTRY_VERIFY(!chord->property("held").toBool());
+        QCOMPARE(chord->property("text").toString(), u"D/F#"_s);
+        play({54, 62, 67}, 0);
+        settle();
+    }
+
+    // The chord display hovered: a picture of the keys just played; clicked:
+    // History, where what was played shows once it goes quiet, drawn.
+    void theChordDisplayShowsTheKeysAndOpensHistory()
+    {
+        window()->requestActivate();
+        QVERIFY(QTest::qWaitForWindowExposed(window()));
+        auto* chord = window()->findChild<QQuickItem*>(u"chordHeld"_s);
+        QVERIFY(chord != nullptr);
+        auto* kept = m_qml->rootObjects().value(0)->property("keyHistory").value<ui::KeyHistory*>();
+        QVERIFY(kept != nullptr);
+        QTest::qWait(ui::KeyHistory::kPhraseGapMs + 200); // (what earlier tests played: kept, then cleared)
+        kept->clearAll();
+        for (const int key : {57, 60, 64}) m_engine->injectNote(1, key, 100); // A C E: Am
+        QTRY_COMPARE(chord->property("text").toString(), u"Am"_s);
+        for (const int key : {57, 60, 64}) m_engine->injectNote(1, key, 0);
+        QTRY_VERIFY(!chord->property("held").toBool());
+        auto* lcd = chord->parentItem();
+        const QPoint middle = lcd->mapToScene(QPointF(lcd->width() / 2, lcd->height() / 2)).toPoint();
+        QTest::mouseMove(window(), middle);
+        auto* tip = window()->findChild<QObject*>(u"chordKeysTip"_s);
+        QVERIFY(tip != nullptr);
+        QTRY_VERIFY(tip->property("visible").toBool());
+        QTRY_COMPARE(findAll(window()->contentItem(), u"keysPictureLit"_s).size(), 3); // A C E
+        QTest::mouseClick(window(), Qt::LeftButton, {}, middle);
+        auto* history = window()->findChild<QObject*>(u"keyHistoryWindow"_s);
+        QVERIFY(history != nullptr);
+        QTRY_VERIFY(history->property("opened").toBool());
+        auto* phrases = findItem(window()->contentItem(), u"historyPhrases"_s);
+        QVERIFY(phrases != nullptr);
+        // (Kept once quiet for the gap: a few seconds.)
+        QTRY_VERIFY_WITH_TIMEOUT(phrases->property("count").toInt() >= 1, 8000);
+        QTRY_VERIFY(history->property("chosen").toInt() >= 0);
+        // The phrase shown: its chords, and its keys drawn.
+        auto* chords = findItem(window()->contentItem(), u"historyChords"_s);
+        QVERIFY(chords != nullptr);
+        QTRY_VERIFY(chords->isVisible());
+        QVERIFY2(chords->property("text").toString().contains(u"Am"_s), qPrintable(chords->property("text").toString()));
+        QVERIFY(findItem(window()->contentItem(), u"historyRoll"_s)->isVisible());
+        QMetaObject::invokeMethod(history, "close");
+        QTRY_VERIFY(!history->property("visible").toBool());
+        settle();
+    }
+
     // Tempo typed and the click switched on in the toolbar; an edit undone.
     void toolbarTempoClickAndUndo()
     {

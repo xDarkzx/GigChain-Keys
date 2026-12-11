@@ -1867,6 +1867,141 @@ Taruh chord dalam [kurung siku] tepat sebelum kata tempat chord berganti.</trans
     </message>
 </context>
 <context>
+    <name>KeyHistoryWindow</name>
+    <message>
+        <source>Today</source>
+        <translation>Hari ini</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>Riwayat</translation>
+    </message>
+    <message>
+        <source>What you played</source>
+        <translation>Yang kamu mainkan</translation>
+    </message>
+    <message>
+        <source>Gig log</source>
+        <translation>Log manggung</translation>
+    </message>
+    <message>
+        <source>Find a song, sound or chord</source>
+        <translation>Cari lagu, suara, atau akor</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n note(s)</source>
+        <translation>
+            <numerusform>%n not</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 dtk</translation>
+    </message>
+    <message>
+        <source>Nothing is kept: tick Keep what I play below.</source>
+        <translation>Tidak ada yang disimpan: centang Simpan yang saya mainkan di bawah.</translation>
+    </message>
+    <message>
+        <source>Nothing played matches.</source>
+        <translation>Tidak ada permainan yang cocok.</translation>
+    </message>
+    <message>
+        <source>Nothing played yet. Play something: it shows here a few seconds after you stop.</source>
+        <translation>Belum ada yang dimainkan. Mainkan sesuatu: muncul di sini beberapa detik setelah kamu berhenti.</translation>
+    </message>
+    <message>
+        <source>Song: %1  ·  Sound: %2  ·  %3 BPM</source>
+        <translation>Lagu: %1  ·  Suara: %2  ·  %3 BPM</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Berhenti</translation>
+    </message>
+    <message>
+        <source>Play it back</source>
+        <translation>Putar ulang</translation>
+    </message>
+    <message>
+        <source>Plays it through the sound chosen now</source>
+        <translation>Memutarnya dengan suara yang dipilih sekarang</translation>
+    </message>
+    <message>
+        <source>Save as MIDI…</source>
+        <translation>Simpan sebagai MIDI…</translation>
+    </message>
+    <message>
+        <source>A MIDI file to open in a DAW or notation app</source>
+        <translation>File MIDI untuk dibuka di DAW atau aplikasi notasi</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Hapus</translation>
+    </message>
+    <message>
+        <source>Nothing logged this day. The songs and sounds you switch to, and any warnings, show here with their times.</source>
+        <translation>Tidak ada catatan hari ini. Lagu dan suara yang kamu pilih, dan peringatan apa pun, muncul di sini beserta waktunya.</translation>
+    </message>
+    <message>
+        <source>Keep what I play</source>
+        <translation>Simpan yang saya mainkan</translation>
+    </message>
+    <message>
+        <source>for</source>
+        <translation>selama</translation>
+    </message>
+    <message>
+        <source>Always</source>
+        <translation>Selalu</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s)</source>
+        <translation>
+            <numerusform>%n hari</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Only ever on this computer.</source>
+        <translation>Hanya di komputer ini.</translation>
+    </message>
+    <message>
+        <source>Clear all…</source>
+        <translation>Hapus semua…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Tutup</translation>
+    </message>
+    <message>
+        <source>Save as MIDI</source>
+        <translation>Simpan sebagai MIDI</translation>
+    </message>
+    <message>
+        <source>MIDI files (*.mid)</source>
+        <translation>File MIDI (*.mid)</translation>
+    </message>
+    <message>
+        <source>Saved: %1</source>
+        <translation>Tersimpan: %1</translation>
+    </message>
+    <message>
+        <source>Clear all history?</source>
+        <translation>Hapus semua riwayat?</translation>
+    </message>
+    <message>
+        <source>Everything you played and the whole gig log, every day, is removed. This cannot be undone.</source>
+        <translation>Semua yang kamu mainkan dan seluruh log manggung, setiap hari, akan dihapus. Ini tidak bisa dibatalkan.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Batal</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
+        <translation>Hapus semua</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardTeaching</name>
     <message>
         <source>Looper: Record</source>
@@ -4689,6 +4824,18 @@ Ketik atau tempel di tab Chart.</translation>
         <translation>%1 · %2/%3</translation>
     </message>
     <message>
+        <source>The keys you played last</source>
+        <translation>Tuts yang terakhir kamu mainkan</translation>
+    </message>
+    <message>
+        <source>The chord the keys you hold make</source>
+        <translation>Akor dari tuts yang Anda tahan</translation>
+    </message>
+    <message>
+        <source>Click to see everything you played (History)</source>
+        <translation>Klik untuk melihat semua yang kamu mainkan (Riwayat)</translation>
+    </message>
+    <message>
         <source>Back to the start of the backing track</source>
         <translation>Kembali ke awal backing track</translation>
     </message>
@@ -5680,6 +5827,55 @@ Ketik atau tempel di tab Chart.</translation>
     <message>
         <source>Chords in the song&apos;s key: off (single keys)</source>
         <translation>Chord dalam kunci lagu: mati (tuts tunggal)</translation>
+    </message>
+</context>
+<context>
+    <name>gigchain::ui::KeyHistory</name>
+    <message>
+        <source>The history folder could not be made: %1</source>
+        <translation>Folder riwayat tidak bisa dibuat: %1</translation>
+    </message>
+    <message>
+        <source>Sound: %1</source>
+        <translation>Suara: %1</translation>
+    </message>
+    <message>
+        <source>Song: %1, sound: %2</source>
+        <translation>Lagu: %1, suara: %2</translation>
+    </message>
+    <message>
+        <source>The history could not be written to %1: %2</source>
+        <translation>Riwayat tidak bisa ditulis ke %1: %2</translation>
+    </message>
+    <message>
+        <source>The history of %1 could not be read: %2</source>
+        <translation>Riwayat %1 tidak bisa dibaca: %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n phrase(s) of %1 could not be read (the file was changed or cut short)</source>
+        <translation>
+            <numerusform>%n frasa dari %1 tidak bisa dibaca (file diubah atau terpotong)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The gig log of %1 could not be read: %2</source>
+        <translation>Log manggung %1 tidak bisa dibaca: %2</translation>
+    </message>
+    <message>
+        <source>Keys</source>
+        <translation>Tuts</translation>
+    </message>
+    <message>
+        <source>That phrase is no longer kept</source>
+        <translation>Frasa itu sudah tidak disimpan</translation>
+    </message>
+    <message>
+        <source>The MIDI file could not be written to %1: %2</source>
+        <translation>File MIDI tidak bisa ditulis ke %1: %2</translation>
+    </message>
+    <message>
+        <source>%1 could not be removed</source>
+        <translation>%1 tidak bisa dihapus</translation>
     </message>
 </context>
 <context>
