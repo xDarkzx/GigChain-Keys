@@ -8,6 +8,19 @@ Downloads for every version are on the
 
 ## [Unreleased]
 
+### Added
+
+- **AI control (MCP).** AI apps on your computer that speak MCP (Claude
+  Desktop, Claude Code, Cursor and others) can watch your rig, suggest
+  changes, or make them: balance a layer, build a setlist, write a chart,
+  find out why a channel is silent. Off unless you tick **Settings > General
+  > Enable MCP server**; each AI app needs your **Allow** first, at the level
+  you choose (watch, suggest or change). While a song plays it may only make
+  small level and knob moves. Every change is an undo step and shows in the
+  AI control window (the robot button), with **Stop all AI** to cut them all
+  off. It only listens on your own computer: nothing is opened to the
+  network. See Help > AI control.
+
 ## [0.14.0] - 2026-12-07 (alpha)
 
 One setlist that works on two computers; the app opening where you left it;

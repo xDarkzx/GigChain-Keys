@@ -46,6 +46,153 @@
     </message>
 </context>
 <context>
+    <name>AiAskDialog</name>
+    <message>
+        <source>An AI app wants to connect</source>
+        <translation>Eine KI-App möchte sich verbinden</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1&lt;/b&gt;, an AI app on this computer, asks to connect to %2. If you didn&apos;t just ask your AI to connect, press Deny.</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt;, eine KI-App auf diesem Computer, möchte sich mit %2 verbinden. Wenn du deine KI nicht gerade darum gebeten hast, drücke Ablehnen.</translation>
+    </message>
+    <message>
+        <source>What may it do?</source>
+        <translation>Was darf sie tun?</translation>
+    </message>
+    <message>
+        <source>Watch: see the setlist, the sounds and the meters</source>
+        <translation>Zusehen: Setlist, Sounds und Pegel sehen</translation>
+    </message>
+    <message>
+        <source>Suggest: watch, and suggest changes you apply with a click</source>
+        <translation>Vorschlagen: zusehen und Änderungen vorschlagen, die du mit einem Klick übernimmst</translation>
+    </message>
+    <message>
+        <source>Change: watch, and make changes (while a song plays, only small level and knob moves)</source>
+        <translation>Ändern: zusehen und Änderungen vornehmen (während ein Song läuft, nur kleine Pegel- und Reglerbewegungen)</translation>
+    </message>
+    <message>
+        <source>You can change this, or remove it, any time in AI control. Every change it makes can be undone.</source>
+        <translation>Du kannst das jederzeit unter KI-Steuerung ändern oder sie entfernen. Jede ihrer Änderungen lässt sich rückgängig machen.</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>Ablehnen</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>Erlauben</translation>
+    </message>
+</context>
+<context>
+    <name>AiControlDialog</name>
+    <message>
+        <source>AI control</source>
+        <translation>KI-Steuerung</translation>
+    </message>
+    <message>
+        <source>The MCP server is on: AI apps on this computer can ask to connect. Nothing reaches the internet, and nothing gets in without your Allow.</source>
+        <translation>Der MCP-Server ist an: KI-Apps auf diesem Computer können um Verbindung bitten. Nichts geht ins Internet, und nichts kommt ohne dein Erlauben herein.</translation>
+    </message>
+    <message>
+        <source>The MCP server is off. Tick Enable MCP server in Settings &gt; General to let AI apps ask to connect.</source>
+        <translation>Der MCP-Server ist aus. Setze unter Einstellungen &gt; Allgemein den Haken bei MCP-Server aktivieren, damit KI-Apps um Verbindung bitten können.</translation>
+    </message>
+    <message>
+        <source>Stop all AI</source>
+        <translation>Alle KI stoppen</translation>
+    </message>
+    <message>
+        <source>Cuts every AI app off at once and switches the MCP server off</source>
+        <translation>Trennt alle KI-Apps sofort und schaltet den MCP-Server aus</translation>
+    </message>
+    <message>
+        <source>Settings…</source>
+        <translation>Einstellungen…</translation>
+    </message>
+    <message>
+        <source>AI apps let in</source>
+        <translation>Zugelassene KI-Apps</translation>
+    </message>
+    <message>
+        <source>None yet.</source>
+        <translation>Noch keine.</translation>
+    </message>
+    <message>
+        <source>%1 (connected)</source>
+        <translation>%1 (verbunden)</translation>
+    </message>
+    <message>
+        <source>%1 (last seen %2)</source>
+        <translation>%1 (zuletzt gesehen %2)</translation>
+    </message>
+    <message>
+        <source>Watch</source>
+        <translation>Zusehen</translation>
+    </message>
+    <message>
+        <source>Suggest</source>
+        <translation>Vorschlagen</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Ändern</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <source>Its key stops working: to come back, it has to ask again</source>
+        <translation>Ihr Schlüssel funktioniert nicht mehr: Um wiederzukommen, muss sie erneut fragen</translation>
+    </message>
+    <message>
+        <source>Suggestions</source>
+        <translation>Vorschläge</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Übernehmen</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>Verwerfen</translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation>Aktivität</translation>
+    </message>
+    <message>
+        <source>Nothing yet. Every change an AI makes shows here, and can be undone like your own (%1).</source>
+        <translation>Noch nichts. Jede Änderung einer KI erscheint hier und lässt sich wie deine eigene rückgängig machen (%1).</translation>
+    </message>
+    <message>
+        <source>Connecting an AI app</source>
+        <translation>Eine KI-App verbinden</translation>
+    </message>
+    <message>
+        <source>Add this to your AI app&apos;s MCP settings (Claude Desktop: Settings &gt; Developer &gt; Edit Config). The AI app starts %1&apos;s bridge itself; when the AI first uses it, you are asked to allow it here.</source>
+        <translation>Füge dies in die MCP-Einstellungen deiner KI-App ein (Claude Desktop: Settings &gt; Developer &gt; Edit Config). Die KI-App startet die Brücke von %1 selbst; wenn die KI sie zum ersten Mal nutzt, wirst du hier um Erlaubnis gefragt.</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopieren</translation>
+    </message>
+    <message>
+        <source>How it works</source>
+        <translation>So funktioniert es</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+</context>
+<context>
     <name>Audio</name>
     <message>
         <source>This session&apos;s realtime priority limit is 0, so the audio (and Wine plugins above all) can drop out more often. Fix: sudo usermod -aG pipewire $USER (-aG audio if no pipewire group), then log in again</source>
@@ -3486,6 +3633,18 @@ Tipp sie im Tab Chart ein oder füge sie ein.</translation>
         <translation>Stimmung: im Einklang mit einem Klavier oder einer Aufnahme spielen, die nicht auf 440 Hz ist. Sie stimmt die eigenen Instrumente von %1 (Piano Pro, Saw Stack Pro, Pads Pro, den SoundFont-Player); VST-Plugins haben ihre eigene Stimmung. Transponieren: Alle Keyboards verschieben sich gemeinsam, zusätzlich zur Transponierung jedes Kanals, und es wirkt sofort, auch mitten im Song. Die Werkzeugleiste zeigt es, solange es an ist.</translation>
     </message>
     <message>
+        <source>AI control</source>
+        <translation>KI-Steuerung</translation>
+    </message>
+    <message>
+        <source>Enable MCP server</source>
+        <translation>MCP-Server aktivieren</translation>
+    </message>
+    <message>
+        <source>Lets AI apps on this computer (Claude Desktop, Cursor and others that speak MCP) ask to watch your rig, suggest changes or make them. Each one needs your Allow first, and nothing is opened to the network. Off unless you tick it. The robot button in the top bar shows what they do, and stops them all.</source>
+        <translation>Lässt KI-Apps auf diesem Computer (Claude Desktop, Cursor und andere, die MCP sprechen) darum bitten, dein Rig zu beobachten, Änderungen vorzuschlagen oder vorzunehmen. Jede braucht zuerst dein Erlauben, und nichts wird zum Netzwerk geöffnet. Aus, solange du es nicht ankreuzt. Der Roboter-Knopf oben zeigt, was sie tun, und stoppt sie alle.</translation>
+    </message>
+    <message>
         <source>Audio output</source>
         <translation>Audioausgang</translation>
     </message>
@@ -4798,6 +4957,14 @@ Tipp sie im Tab Chart ein oder füge sie ein.</translation>
         <translation>MIDI</translation>
     </message>
     <message>
+        <source>AI control: an AI app is connected. Click to see what it does, or to stop it</source>
+        <translation>KI-Steuerung: Eine KI-App ist verbunden. Klicke, um zu sehen, was sie tut, oder um sie zu stoppen</translation>
+    </message>
+    <message>
+        <source>AI control: AI apps may ask to be let in. Click to see them</source>
+        <translation>KI-Steuerung: KI-Apps können um Zugang bitten. Klicke, um sie zu sehen</translation>
+    </message>
+    <message>
         <source>Show or hide the keyboard: the keys light up as you play</source>
         <translation>Keyboard zeigen oder ausblenden: Die Tasten leuchten beim Spielen</translation>
     </message>
@@ -5191,6 +5358,61 @@ Tipp sie im Tab Chart ein oder füge sie ein.</translation>
     <message>
         <source>%1 (%2 songs)</source>
         <translation>%1 (%2 Songs)</translation>
+    </message>
+</context>
+<context>
+    <name>gigchain::ui::AiControl</name>
+    <message>
+        <source>Another copy of %1 is already letting AI apps in</source>
+        <translation>Eine andere Kopie von %1 lässt bereits KI-Apps herein</translation>
+    </message>
+    <message>
+        <source>The MCP server could not start: %1</source>
+        <translation>Der MCP-Server konnte nicht starten: %1</translation>
+    </message>
+    <message>
+        <source>Left before it was let in</source>
+        <translation>Vor dem Zulassen gegangen</translation>
+    </message>
+    <message>
+        <source>Let in</source>
+        <translation>Zugelassen</translation>
+    </message>
+    <message>
+        <source>Not let in</source>
+        <translation>Nicht zugelassen</translation>
+    </message>
+    <message>
+        <source>Removed</source>
+        <translation>Entfernt</translation>
+    </message>
+    <message>
+        <source>You</source>
+        <translation>Du</translation>
+    </message>
+    <message>
+        <source>Stopped all AI</source>
+        <translation>Alle KI gestoppt</translation>
+    </message>
+    <message>
+        <source>You (from %1)</source>
+        <translation>Du (von %1)</translation>
+    </message>
+    <message>
+        <source>The suggestion stopped at change %1 of %2: %3</source>
+        <translation>Der Vorschlag wurde bei Änderung %1 von %2 angehalten: %3</translation>
+    </message>
+    <message>
+        <source>Refused: %1</source>
+        <translation>Abgelehnt: %1</translation>
+    </message>
+    <message>
+        <source>Refused while live: %1</source>
+        <translation>Während des Spielens abgelehnt: %1</translation>
+    </message>
+    <message>
+        <source>Suggested: %1</source>
+        <translation>Vorgeschlagen: %1</translation>
     </message>
 </context>
 <context>

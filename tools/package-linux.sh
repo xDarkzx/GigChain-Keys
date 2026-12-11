@@ -81,9 +81,10 @@ rm -rf "$WORK"
 mkdir -p "$APPDIR/usr/bin" "$DIST"
 step install
 cmake --install "$BUILD" --prefix "$APPDIR/usr/bin" >/dev/null
-[ -x "$APPDIR/usr/bin/$EXE" ] && [ -x "$APPDIR/usr/bin/${EXE}Scan" ] || { echo "The app or its scanner was not installed" >&2; exit 1; }
+[ -x "$APPDIR/usr/bin/$EXE" ] && [ -x "$APPDIR/usr/bin/${EXE}Scan" ] && [ -x "$APPDIR/usr/bin/${EXE}Mcp" ] \
+    || { echo "The app, its scanner or its MCP bridge was not installed" >&2; exit 1; }
 # No program it ships has the live test control (docs/testing/live-test-control.md).
-if grep -qF GCK-DEV-CONTROL-v1 "$APPDIR/usr/bin/$EXE" "$APPDIR/usr/bin/${EXE}Scan"; then
+if grep -qF GCK-DEV-CONTROL-v1 "$APPDIR/usr/bin/$EXE" "$APPDIR/usr/bin/${EXE}Scan" "$APPDIR/usr/bin/${EXE}Mcp"; then
     echo "The app contains the live test control: never release a dev build" >&2; exit 1
 fi
 
@@ -122,7 +123,7 @@ step linuxdeploy
 export QMAKE="$QT_ROOT_DIR/bin/qmake" QML_SOURCES_PATHS="$ROOT/src/ui" LD_LIBRARY_PATH="$QT_ROOT_DIR/lib:${LD_LIBRARY_PATH:-}"
 export EXTRA_QT_MODULES="multimedia" # (backing tracks: Qt's FFmpeg plugin and libraries)
 linuxdeploy-x86_64.AppImage --appdir "$APPDIR" \
-    --executable "$APPDIR/usr/bin/$EXE" --executable "$APPDIR/usr/bin/${EXE}Scan" \
+    --executable "$APPDIR/usr/bin/$EXE" --executable "$APPDIR/usr/bin/${EXE}Scan" --executable "$APPDIR/usr/bin/${EXE}Mcp" \
     --desktop-file "$WORK/$PACKAGE.desktop" --icon-file "$WORK/$PACKAGE.png" \
     --exclude-library 'libasound.so*' --exclude-library 'libpulse*.so*' --exclude-library 'libpipewire*.so*' \
     --exclude-library 'libjack.so*' --exclude-library 'libGL*.so*' --exclude-library 'libEGL*.so*' \
@@ -166,7 +167,7 @@ while IFS= read -r -d '' file; do
     leaked=$(grep -E "$QT_ROOT_DIR|$VCPKG_ROOT|$BUILD/" <<<"$links" | grep -v "$APPDIR" || true)
     [ -n "$leaked" ] && problems+=("${file#"$APPDIR/"} loads from the build machine: $leaked")
 done < <(find "$APPDIR/usr" -type f \( -perm -u+x -o -name '*.so*' \) -print0)
-for needed in "usr/bin/$EXE" "usr/bin/${EXE}Scan" usr/lib/libQt6Core.so.6 usr/lib/libQt6Quick.so.6 usr/plugins/platforms/libqxcb.so \
+for needed in "usr/bin/$EXE" "usr/bin/${EXE}Scan" "usr/bin/${EXE}Mcp" usr/lib/libQt6Core.so.6 usr/lib/libQt6Quick.so.6 usr/plugins/platforms/libqxcb.so \
     usr/plugins/platformthemes/libqxdgdesktopportal.so \
     usr/qml/QtQuick/Controls usr/bin/LICENSE.txt usr/bin/THIRD-PARTY-NOTICES.txt "usr/bin/samples/piano/Concert Grand.sfz" \
     usr/bin/samples/piano/Upright.sfz usr/bin/samples/piano/Rhodes.sfz usr/bin/samples/piano/CREDITS.txt \
@@ -187,12 +188,18 @@ env -i PATH=/usr/bin:/bin "$APPDIR/usr/bin/${EXE}Scan" >/dev/null 2>"$WORK/scann
 code=$?
 set -e
 [ "$code" = 2 ] || problems+=("the packaged scanner did not start (exit $code): $(head -c 300 "$WORK/scanner-check.txt")")
+# The MCP bridge too: with nothing on its input it ends at once (exit 0).
+set +e
+env -i PATH=/usr/bin:/bin "$APPDIR/usr/bin/${EXE}Mcp" </dev/null >/dev/null 2>"$WORK/mcp-check.txt"
+code=$?
+set -e
+[ "$code" = 0 ] || problems+=("the packaged MCP bridge did not start (exit $code): $(head -c 300 "$WORK/mcp-check.txt")")
 if [ ${#problems[@]} -gt 0 ]; then
     printf 'The package is not ready:\n' >&2
     printf '  %s\n' "${problems[@]}" >&2
     exit 1
 fi
-echo "every library found; the scanner starts on its own"
+echo "every library found; the scanner and the MCP bridge start on their own"
 
 # ------------------------------------------------------------ the AppImage
 step appimage

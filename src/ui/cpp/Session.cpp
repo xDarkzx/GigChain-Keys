@@ -1,6 +1,9 @@
 #include "Session.h"
 
 #include "gigchain/core/Branding.h"
+#include "gigchain/platform/Process.h"
+
+#include <QCoreApplication>
 
 using namespace Qt::StringLiterals;
 
@@ -28,7 +31,16 @@ Session::Session(engine::IEngine& engine, QSettings& settings)
       m_community(settings, branding::version()),
       m_practice(engine, m_document),
       m_warmup(engine, m_practice, settings),
-      m_stayAwake(engine, {}, SettingsController::keepScreenOn(settings))
+      m_stayAwake(engine, {}, SettingsController::keepScreenOn(settings)),
+      m_aiControl({.engine = &engine,
+                   .document = &m_document,
+                   .status = &m_engineStatus,
+                   .channels = &m_channelModel,
+                   .settings = &settings,
+                   .socketName = {},
+                   .bridgePath = QCoreApplication::applicationDirPath() + u"/"_s
+                                 + platform::programFileName(branding::executable() + u"Mcp"_s),
+                   .live = {}})
 {
     QObject::connect(&m_engineStatus, &EngineStatus::polled, &m_channelModel, &ChannelModel::refreshLevels);
     QObject::connect(&m_engineStatus, &EngineStatus::polled, &m_settingsController, &SettingsController::pollLearning);
@@ -59,6 +71,10 @@ Session::Session(engine::IEngine& engine, QSettings& settings)
     // An audio input from the last session: may the app hear it (the Mac asks)?
     m_settingsController.checkInputPermission();
     m_community.noteStart();
+    // AI control: on only when the player ticked it; Stop all AI unticks it.
+    QObject::connect(&m_settingsController, &SettingsController::mcpServerApplied, &m_aiControl, &AiControl::setEnabled);
+    QObject::connect(&m_aiControl, &AiControl::stoppedAll, &m_settingsController, &SettingsController::switchMcpServerOff);
+    m_aiControl.setEnabled(SettingsController::mcpServer(settings));
 }
 
 QVariantMap Session::initialProperties()
@@ -85,6 +101,7 @@ QVariantMap Session::initialProperties()
         {u"loading"_s, QVariant::fromValue(&m_loading)},
         {u"practice"_s, QVariant::fromValue(&m_practice)},
         {u"warmup"_s, QVariant::fromValue(&m_warmup)},
+        {u"aiControl"_s, QVariant::fromValue(&m_aiControl)},
     };
 }
 

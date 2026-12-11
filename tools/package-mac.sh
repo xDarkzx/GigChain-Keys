@@ -19,8 +19,9 @@ APP="$BUILD/GigChain Keys.app"
 DMG="$BUILD/GigChain Keys-$VERSION-$ARCH.dmg"
 [ -d "$APP" ] || { echo "No app bundle at $APP" >&2; exit 1; }
 [ -x "$APP/Contents/MacOS/GigChainKeysScan" ] || { echo "The plugin scanner is missing from $APP" >&2; exit 1; }
+[ -x "$APP/Contents/MacOS/GigChainKeysMcp" ] || { echo "The MCP bridge is missing from $APP" >&2; exit 1; }
 # Built for that Mac: an Apple Silicon app named Intel would never open there.
-for exe in "$APP/Contents/MacOS/GigChain Keys" "$APP/Contents/MacOS/GigChainKeysScan"; do
+for exe in "$APP/Contents/MacOS/GigChain Keys" "$APP/Contents/MacOS/GigChainKeysScan" "$APP/Contents/MacOS/GigChainKeysMcp"; do
     built="$("${LIPO:-lipo}" -archs "$exe" | xargs)" # (xargs: without the spaces around it)
     [ "$built" = "$ARCH" ] || { echo "$exe is built for '$built', not $ARCH" >&2; exit 1; }
 done
@@ -33,7 +34,7 @@ fi
 # Qt, its plugins and the QML the app uses, into the bundle; the scanner
 # (also in Contents/MacOS) gets its Qt paths fixed too.
 "$QT_ROOT_DIR/bin/macdeployqt" "$APP" -qmldir="$ROOT/src/ui" \
-    -executable="$APP/Contents/MacOS/GigChainKeysScan" -verbose=1
+    -executable="$APP/Contents/MacOS/GigChainKeysScan" -executable="$APP/Contents/MacOS/GigChainKeysMcp" -verbose=1
 # Qt's database drivers for ODBC, PostgreSQL and Mimer come along, but the
 # libraries they need do not (macdeployqt: "no file at …"): they could never
 # load, and the app uses no database. SQLite's (self-contained) stays.

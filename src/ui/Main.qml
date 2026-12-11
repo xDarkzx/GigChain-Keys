@@ -31,6 +31,7 @@ ApplicationWindow {
     required property PracticeController practice
     required property WarmupController warmup
     required property StartupProgress loading
+    required property AiControl aiControl
 
     property bool performMode: false
     // Practice: a mode of its own beside Edit and Perform (the song's chords
@@ -356,6 +357,8 @@ ApplicationWindow {
         onSaveRequested: root.save()
         onSaveAsRequested: saveDialog.open()
         onSettingsRequested: settingsDialog.open()
+        aiControl: root.aiControl
+        onAiControlRequested: aiControlDialog.open()
         onHelpRequested: (topic) => root.openHelp(topic)
         onAboutRequested: root.openAbout()
         onSupportRequested: root.openSupport()
@@ -476,6 +479,29 @@ ApplicationWindow {
         onSupportRequested: root.openSupport()
     }
     FreeInstrumentsDialog { id: freeInstrumentsDialog }
+
+    // AI control: its window, and Allow / Deny whenever an AI app asks to connect.
+    AiControlDialog {
+        id: aiControlDialog
+        aiControl: root.aiControl
+        onSettingsRequested: settingsDialog.open()
+        onHelpRequested: root.openHelp("ai-control")
+    }
+    AiAskDialog {
+        id: aiAskDialog
+        aiControl: root.aiControl
+    }
+    Connections {
+        target: root.aiControl
+        function onAskingChanged() {
+            if (root.aiControl.askingName !== "") {
+                aiAskDialog.open()
+                root.alert(0) // (the AI app is usually in front: the taskbar says so)
+            } else {
+                aiAskDialog.close()
+            }
+        }
+    }
 
     // Inviting players in, never nagging (CommunityController): the welcome on
     // the first start, What's new after an update, and at most two asks for

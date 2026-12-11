@@ -232,6 +232,27 @@ StageDialog {
                             color: Theme.textDim
                             wrapMode: Text.Wrap
                         }
+
+                        SettingsSection { title: qsTr("AI control") }
+                        CheckBox {
+                            objectName: "mcpServer"
+                            Layout.leftMargin: 14
+                            text: qsTr("Enable MCP server")
+                            checked: dialog.settings.mcpServer
+                            onToggled: dialog.settings.mcpServer = checked
+                            focusPolicy: Qt.NoFocus
+                        }
+                        Label {
+                            Layout.leftMargin: 20
+                            Layout.rightMargin: 20
+                            Layout.fillWidth: true
+                            text: qsTr("Lets AI apps on this computer (Claude Desktop, Cursor and others that speak MCP) ask to "
+                                       + "watch your rig, suggest changes or make them. Each one needs your Allow first, and "
+                                       + "nothing is opened to the network. Off unless you tick it. The robot button in the top "
+                                       + "bar shows what they do, and stops them all.")
+                            color: Theme.textDim
+                            wrapMode: Text.Wrap
+                        }
                     }
                 }
 

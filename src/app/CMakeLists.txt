@@ -48,6 +48,8 @@ gigchain_target_defaults(gigchain_app)
 gigchain_version_resource(gigchain_app "${PRODUCT_DESCRIPTION}")
 # The app reads new plugins through the scanner, built next to it.
 add_dependencies(gigchain_app gigchain_scanner)
+# AI apps start the MCP bridge next to it (AI control, docs/help/ai-control.md).
+add_dependencies(gigchain_app gigchain_mcp_bridge)
 
 # ---------------------------------------------------------------- install
 # `cmake --install` lays out the app as it ships, everything in one folder:
@@ -57,7 +59,7 @@ add_dependencies(gigchain_app gigchain_scanner)
 if(APPLE) # the scanner is inside the bundle already (see src/scanner)
     install(TARGETS gigchain_app BUNDLE DESTINATION .)
 else()
-    install(TARGETS gigchain_app gigchain_scanner RUNTIME DESTINATION .)
+    install(TARGETS gigchain_app gigchain_scanner gigchain_mcp_bridge RUNTIME DESTINATION .)
 endif()
 if(WIN32) # (the Linux and macOS packages: cross-platform piece 3)
     install(FILES "$<FILTER:$<TARGET_RUNTIME_DLLS:gigchain_app>,EXCLUDE,/Qt6[^/]*\\.dll$>" DESTINATION .)
