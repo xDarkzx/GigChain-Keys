@@ -13,7 +13,8 @@
 #include "gigchain/platform/Process.h"
 
 #include <QCoreApplication>
-#include <QtLogging>
+
+#include <iostream>
 
 int main(int argc, char** argv)
 {
@@ -26,7 +27,9 @@ int main(int argc, char** argv)
     const QCoreApplication app(argc, argv);
     const QStringList arguments = QCoreApplication::arguments();
     if (arguments.size() != 3) {
-        qWarning("usage: <scanner> <plugin.vst3> <result.json>");
+        // Straight to stderr (the app forwards it): Qt's log would go to the
+        // debugger instead in a process started without a console.
+        std::cerr << "usage: <scanner> <plugin.vst3> <result.json>\n";
         return 2;
     }
     return gigchain::engine::PluginCatalog::readToFile(arguments.at(1), arguments.at(2)) ? 0 : 3;
