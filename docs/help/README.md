@@ -29,6 +29,7 @@ The same guide is built into the app: press **F1**, or click **Help → User gui
 
 ## Reference
 
+- [AI control (MCP)](ai-control.md): let an AI app watch, suggest or change your rig
 - [Keyboard shortcuts](shortcuts.md)
 - [Troubleshooting](troubleshooting.md)
 

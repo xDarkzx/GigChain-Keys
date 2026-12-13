@@ -46,6 +46,154 @@
     </message>
 </context>
 <context>
+    <name>AiAskDialog</name>
+    <message>
+        <source>An AI app wants to connect</source>
+        <translation>Une app d’IA veut se connecter</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1&lt;/b&gt;, an AI app on this computer, asks to connect to %2. If you didn&apos;t just ask your AI to connect, press Deny.</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt;, une app d’IA de cet ordinateur, demande à se connecter à %2. Si vous ne venez pas de demander à votre IA de se connecter, appuyez sur Refuser.</translation>
+    </message>
+    <message>
+        <source>What may it do?</source>
+        <translation>Que peut-elle faire ?</translation>
+    </message>
+    <message>
+        <source>Watch: see the setlist, the sounds and the meters</source>
+        <translation>Regarder : voir la setlist, les sons et les vumètres</translation>
+    </message>
+    <message>
+        <source>Suggest: watch, and suggest changes you apply with a click</source>
+        <translation>Suggérer : regarder, et suggérer des changements que vous appliquez d’un clic</translation>
+    </message>
+    <message>
+        <source>Change: watch, and make changes (while a song plays, only small level and knob moves)</source>
+        <translation>Modifier : regarder, et faire des changements (pendant un morceau, seulement de petits réglages de niveau et de boutons)</translation>
+    </message>
+    <message>
+        <source>You can change this, or remove it, any time in AI control. Every change it makes can be undone.</source>
+        <translation>Vous pouvez changer cela, ou la retirer, à tout moment dans Contrôle par IA. Chaque changement qu’elle fait peut être annulé.</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>Refuser</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>Autoriser</translation>
+    </message>
+</context>
+<context>
+    <name>AiControlDialog</name>
+    <message>
+        <source>AI control</source>
+        <translation>Contrôle par IA</translation>
+    </message>
+    <message>
+        <source>The MCP server is on: AI apps on this computer can ask to connect. Nothing reaches the internet, and nothing gets in without your Allow.</source>
+        <translation>Le serveur MCP est activé : les apps d’IA de cet ordinateur peuvent demander à se connecter. Rien ne va sur Internet, et rien n’entre sans votre Autoriser.</translation>
+    </message>
+    <message>
+        <source>The MCP server is off. Tick Enable MCP server in Settings &gt; General to let AI apps ask to connect.</source>
+        <translation>Le serveur MCP est désactivé. Cochez Activer le serveur MCP dans Réglages &gt; Général pour que les apps d’IA puissent demander à se connecter.</translation>
+    </message>
+    <message>
+        <source>Stop all AI</source>
+        <translation>Arrêter toute l’IA</translation>
+    </message>
+    <message>
+        <source>Cuts every AI app off at once and switches the MCP server off</source>
+        <translation>Déconnecte toutes les apps d’IA d’un coup et éteint le serveur MCP</translation>
+    </message>
+    <message>
+        <source>Settings…</source>
+        <translation>Réglages…</translation>
+    </message>
+    <message>
+        <source>AI apps let in</source>
+        <translation>Apps d’IA autorisées</translation>
+    </message>
+    <message>
+        <source>None yet.</source>
+        <translation>Aucune pour l’instant.</translation>
+    </message>
+    <message>
+        <source>%1 (connected)</source>
+        <translation>%1 (connectée)</translation>
+    </message>
+    <message>
+        <source>%1 (last seen %2)</source>
+        <translation>%1 (vue pour la dernière fois %2)</translation>
+    </message>
+    <message>
+        <source>Watch</source>
+        <translation>Regarder</translation>
+    </message>
+    <message>
+        <source>Suggest</source>
+        <translation>Suggérer</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Modifier</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <source>Its key stops working: to come back, it has to ask again</source>
+        <translation>Sa clé ne marche plus : pour revenir, elle devra redemander</translation>
+    </message>
+    <message>
+        <source>Suggestions</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>Suggestions</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Appliquer</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>Ignorer</translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation>Activité</translation>
+    </message>
+    <message>
+        <source>Nothing yet. Every change an AI makes shows here, and can be undone like your own (%1).</source>
+        <translation>Rien pour l’instant. Chaque changement d’une IA s’affiche ici et s’annule comme les vôtres (%1).</translation>
+    </message>
+    <message>
+        <source>Connecting an AI app</source>
+        <translation>Connecter une app d’IA</translation>
+    </message>
+    <message>
+        <source>Add this to your AI app&apos;s MCP settings (Claude Desktop: Settings &gt; Developer &gt; Edit Config). The AI app starts %1&apos;s bridge itself; when the AI first uses it, you are asked to allow it here.</source>
+        <translation>Ajoutez ceci aux réglages MCP de votre app d’IA (Claude Desktop : Settings &gt; Developer &gt; Edit Config). L’app d’IA lance elle-même le pont de %1 ; quand l’IA s’en sert pour la première fois, on vous demande ici de l’autoriser.</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copier</translation>
+    </message>
+    <message>
+        <source>How it works</source>
+        <translation>Comment ça marche</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+</context>
+<context>
     <name>Audio</name>
     <message>
         <source>This session&apos;s realtime priority limit is 0, so the audio (and Wine plugins above all) can drop out more often. Fix: sudo usermod -aG pipewire $USER (-aG audio if no pipewire group), then log in again</source>
@@ -3472,6 +3620,18 @@ Tapez-les ou collez-les dans l’onglet Grille.</translation>
         <translation>Accordage : jouez juste avec un piano ou un enregistrement qui n’est pas à 440 Hz. Il accorde les instruments de %1 (Piano Pro, Saw Stack Pro, Pads Pro, le lecteur SoundFont) ; les plugins VST ont leur propre accordage. Transposer : tous les claviers bougent ensemble, en plus de la transposition de chaque tranche, et ça agit tout de suite, même en plein morceau. La barre d’outils l’affiche tant que c’est actif.</translation>
     </message>
     <message>
+        <source>AI control</source>
+        <translation>Contrôle par IA</translation>
+    </message>
+    <message>
+        <source>Enable MCP server</source>
+        <translation>Activer le serveur MCP</translation>
+    </message>
+    <message>
+        <source>Lets AI apps on this computer (Claude Desktop, Cursor and others that speak MCP) ask to watch your rig, suggest changes or make them. Each one needs your Allow first, and nothing is opened to the network. Off unless you tick it. The robot button in the top bar shows what they do, and stops them all.</source>
+        <translation>Permet aux apps d’IA de cet ordinateur (Claude Desktop, Cursor et d’autres qui parlent MCP) de demander à observer votre rig, suggérer des changements ou les faire. Chacune a d’abord besoin de votre Autoriser, et rien n’est ouvert au réseau. Désactivé tant que vous ne cochez pas. Le bouton robot de la barre du haut montre ce qu’elles font, et les arrête toutes.</translation>
+    </message>
+    <message>
         <source>Audio output</source>
         <translation>Sortie audio</translation>
     </message>
@@ -4777,6 +4937,14 @@ Tapez-les ou collez-les dans l’onglet Grille.</translation>
         <translation>MIDI</translation>
     </message>
     <message>
+        <source>AI control: an AI app is connected. Click to see what it does, or to stop it</source>
+        <translation>Contrôle par IA : une app d’IA est connectée. Cliquez pour voir ce qu’elle fait, ou pour l’arrêter</translation>
+    </message>
+    <message>
+        <source>AI control: AI apps may ask to be let in. Click to see them</source>
+        <translation>Contrôle par IA : des apps d’IA peuvent demander à entrer. Cliquez pour les voir</translation>
+    </message>
+    <message>
         <source>Show or hide the keyboard: the keys light up as you play</source>
         <translation>Afficher ou masquer le clavier : les touches s’allument quand vous jouez</translation>
     </message>
@@ -5170,6 +5338,61 @@ Tapez-les ou collez-les dans l’onglet Grille.</translation>
     <message>
         <source>%1 (%2 songs)</source>
         <translation>%1 (%2 morceaux)</translation>
+    </message>
+</context>
+<context>
+    <name>gigchain::ui::AiControl</name>
+    <message>
+        <source>Another copy of %1 is already letting AI apps in</source>
+        <translation>Une autre copie de %1 laisse déjà entrer des apps d’IA</translation>
+    </message>
+    <message>
+        <source>The MCP server could not start: %1</source>
+        <translation>Le serveur MCP n’a pas pu démarrer : %1</translation>
+    </message>
+    <message>
+        <source>Left before it was let in</source>
+        <translation>Partie avant d’être autorisée</translation>
+    </message>
+    <message>
+        <source>Let in</source>
+        <translation>Autorisée</translation>
+    </message>
+    <message>
+        <source>Not let in</source>
+        <translation>Non autorisée</translation>
+    </message>
+    <message>
+        <source>Removed</source>
+        <translation>Retirée</translation>
+    </message>
+    <message>
+        <source>You</source>
+        <translation>Vous</translation>
+    </message>
+    <message>
+        <source>Stopped all AI</source>
+        <translation>Toute l’IA arrêtée</translation>
+    </message>
+    <message>
+        <source>You (from %1)</source>
+        <translation>Vous (de %1)</translation>
+    </message>
+    <message>
+        <source>The suggestion stopped at change %1 of %2: %3</source>
+        <translation>La suggestion s’est arrêtée au changement %1 sur %2 : %3</translation>
+    </message>
+    <message>
+        <source>Refused: %1</source>
+        <translation>Refusé : %1</translation>
+    </message>
+    <message>
+        <source>Refused while live: %1</source>
+        <translation>Refusé en direct : %1</translation>
+    </message>
+    <message>
+        <source>Suggested: %1</source>
+        <translation>Suggéré : %1</translation>
     </message>
 </context>
 <context>
