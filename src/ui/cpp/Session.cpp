@@ -5,6 +5,8 @@
 
 #include <QCoreApplication>
 
+#include <QStandardPaths>
+
 using namespace Qt::StringLiterals;
 
 namespace gigchain::ui {
@@ -40,8 +42,10 @@ Session::Session(engine::IEngine& engine, QSettings& settings)
                    .socketName = {},
                    .bridgePath = QCoreApplication::applicationDirPath() + u"/"_s
                                  + platform::programFileName(branding::executable() + u"Mcp"_s),
-                   .live = {}})
+                   .live = {}}),
+      m_keyHistory(engine, m_document, settings, QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + u"/history"_s)
 {
+    QObject::connect(&m_engineStatus, &EngineStatus::polled, &m_keyHistory, &KeyHistory::poll);
     QObject::connect(&m_engineStatus, &EngineStatus::polled, &m_channelModel, &ChannelModel::refreshLevels);
     QObject::connect(&m_engineStatus, &EngineStatus::polled, &m_settingsController, &SettingsController::pollLearning);
     QObject::connect(&m_engineStatus, &EngineStatus::polled, &m_loops, &LoopController::poll);
@@ -102,6 +106,7 @@ QVariantMap Session::initialProperties()
         {u"practice"_s, QVariant::fromValue(&m_practice)},
         {u"warmup"_s, QVariant::fromValue(&m_warmup)},
         {u"aiControl"_s, QVariant::fromValue(&m_aiControl)},
+        {u"keyHistory"_s, QVariant::fromValue(&m_keyHistory)},
     };
 }
 

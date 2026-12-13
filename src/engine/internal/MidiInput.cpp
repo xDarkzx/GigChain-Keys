@@ -331,6 +331,10 @@ void MidiInput::callback(double, std::vector<unsigned char>* message, void* user
         port->owner->m_activity.store(true, std::memory_order_relaxed);
         owner.recordPress(event->data1, event->data2); // (RtMidi's thread, not the audio thread)
     }
+    // The player's, timed as it came: the history takes it once the audio
+    // thread has taken the learned controls out (RealEngine::render).
+    event->fromPlayer = true;
+    event->timeNs = nowNs();
     if (!port->queue.push(*event)) port->owner->m_dropped.fetch_add(1, std::memory_order_relaxed);
 }
 

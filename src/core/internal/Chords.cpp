@@ -2,6 +2,10 @@
 
 #include <QStringView>
 
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <numeric>
 #include <utility>
 
 using namespace Qt::StringLiterals;
@@ -42,6 +46,47 @@ std::pair<int, qsizetype> readNote(QStringView text)
     }
     return {letter, 1};
 }
+
+template <typename... Interval>
+constexpr uint16_t intervalsOf(Interval... interval)
+{
+    return static_cast<uint16_t>((bit(interval) | ...));
+}
+
+// Note names as keyboard players write chords (F#, Eb, Ab, Bb).
+constexpr std::array<const char16_t*, 12> kSpelling{u"C", u"C#", u"D", u"Eb", u"E", u"F", u"F#", u"G", u"Ab", u"A", u"Bb", u"B"};
+
+// The chords the held keys are named as: the notes above the root, and how
+// a chart writes them (each name reads back as the same notes in
+// parseChordName). Simplest first: of two equal readings, the earlier wins.
+struct NamedShape
+{
+    uint16_t intervals;
+    const char16_t* suffix;
+};
+constexpr std::array<NamedShape, 21> kNamedShapes{{
+    {.intervals = intervalsOf(0, 4, 7), .suffix = u""},
+    {.intervals = intervalsOf(0, 3, 7), .suffix = u"m"},
+    {.intervals = intervalsOf(0, 5, 7), .suffix = u"sus4"},
+    {.intervals = intervalsOf(0, 2, 7), .suffix = u"sus2"},
+    {.intervals = intervalsOf(0, 3, 6), .suffix = u"dim"},
+    {.intervals = intervalsOf(0, 4, 8), .suffix = u"aug"},
+    {.intervals = intervalsOf(0, 7), .suffix = u"5"},
+    {.intervals = intervalsOf(0, 4, 7, 10), .suffix = u"7"},
+    {.intervals = intervalsOf(0, 3, 7, 10), .suffix = u"m7"},
+    {.intervals = intervalsOf(0, 4, 7, 11), .suffix = u"maj7"},
+    {.intervals = intervalsOf(0, 4, 7, 9), .suffix = u"6"},
+    {.intervals = intervalsOf(0, 3, 7, 9), .suffix = u"m6"},
+    {.intervals = intervalsOf(0, 3, 6, 10), .suffix = u"m7b5"},
+    {.intervals = intervalsOf(0, 3, 6, 9), .suffix = u"dim7"},
+    {.intervals = intervalsOf(0, 5, 7, 10), .suffix = u"7sus4"},
+    {.intervals = intervalsOf(0, 2, 4, 7), .suffix = u"add9"},
+    {.intervals = intervalsOf(0, 2, 3, 7), .suffix = u"m(add9)"},
+    {.intervals = intervalsOf(0, 3, 7, 11), .suffix = u"m(maj7)"},
+    {.intervals = intervalsOf(0, 2, 4, 7, 10), .suffix = u"9"},
+    {.intervals = intervalsOf(0, 2, 3, 7, 10), .suffix = u"m9"},
+    {.intervals = intervalsOf(0, 2, 4, 7, 11), .suffix = u"maj9"},
+}};
 
 } // namespace
 
@@ -156,6 +201,46 @@ std::optional<ChordShape> parseChordName(const QString& name)
     shape.third = third;
     shape.colour = third >= 0 ? -1 : sus >= 0 ? sus : 7;
     return shape;
+}
+
+QString nameChord(std::span<const int> keys)
+{
+    if (keys.empty()) return {};
+    const auto held = std::accumulate(keys.begin(), keys.end(), uint16_t{0},
+                                      [](uint16_t notes, int key) { return static_cast<uint16_t>(notes | bit(key)); });
+    const int bass = (((std::ranges::min(keys)) % 12) + 12) % 12;
+
+    // Every way to read the notes: each held note as the root, each chord
+    // the notes make from it. Best: the root in the bass, then every note
+    // of the chord played (no 5th left out), then the simplest chord.
+    int bestRoot = -1;
+    std::size_t bestShape = 0;
+    int bestScore = -1;
+    for (int root = 0; root < 12; ++root) {
+        if ((held & bit(root)) == 0) continue;
+        uint16_t fromRoot = 0;
+        for (int pitchClass = 0; pitchClass < 12; ++pitchClass) {
+            if ((held & bit(pitchClass)) != 0) fromRoot |= bit(pitchClass - root);
+        }
+        for (std::size_t index = 0; index < kNamedShapes.size(); ++index) {
+            const uint16_t shape = kNamedShapes.at(index).intervals;
+            const bool exact = fromRoot == shape;
+            const bool hasSeventh = (shape & (bit(10) | bit(11))) != 0;
+            const bool fifthLeftOut = !exact && hasSeventh && (fromRoot & bit(7)) == 0 && (fromRoot | bit(7)) == shape;
+            if (!exact && !fifthLeftOut) continue;
+            const int score = (root == bass ? 2 : 0) + (exact ? 1 : 0);
+            if (score > bestScore || (score == bestScore && index < bestShape)) {
+                bestScore = score;
+                bestRoot = root;
+                bestShape = index;
+            }
+        }
+    }
+    if (bestRoot < 0) return {};
+    QString name = QString::fromUtf16(kSpelling.at(static_cast<std::size_t>(bestRoot)))
+                   + QString::fromUtf16(kNamedShapes.at(bestShape).suffix);
+    if (bestRoot != bass) name += u'/' + QString::fromUtf16(kSpelling.at(static_cast<std::size_t>(bass)));
+    return name;
 }
 
 } // namespace gigchain::core

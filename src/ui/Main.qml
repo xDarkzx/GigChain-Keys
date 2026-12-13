@@ -32,6 +32,7 @@ ApplicationWindow {
     required property WarmupController warmup
     required property StartupProgress loading
     required property AiControl aiControl
+    required property KeyHistory keyHistory // what was played, and the gig log (History)
 
     property bool performMode: false
     // Practice: a mode of its own beside Edit and Perform (the song's chords
@@ -363,9 +364,14 @@ ApplicationWindow {
         onAboutRequested: root.openAbout()
         onSupportRequested: root.openSupport()
         onFreeInstrumentsRequested: freeInstrumentsDialog.open()
+        onHistoryRequested: keyHistoryWindow.open()
     }
 
     HelpWindow { id: helpWindow }
+    KeyHistoryWindow {
+        id: keyHistoryWindow
+        history: root.keyHistory
+    }
 
     // Instruments in windows of their own: one per open window.
     InstrumentWindowList {

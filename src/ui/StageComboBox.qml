@@ -9,6 +9,8 @@ ComboBox {
 
     implicitHeight: 30
     implicitWidth: 260
+    // Each choice's height in its list (Theme.touchTarget: a fingertip's).
+    property int rowHeight: 26
 
     // Raised like a button, with the drop arrow in its own section.
     background: Rectangle {
@@ -51,7 +53,7 @@ ComboBox {
         required property int index
         required property var modelData
         width: ListView.view.width
-        implicitHeight: 26
+        implicitHeight: box.rowHeight
         topPadding: 0
         bottomPadding: 0
         leftPadding: 6

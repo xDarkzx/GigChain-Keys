@@ -23,6 +23,13 @@ struct MidiEvent
     // 0: from the app itself (the on-screen keyboard, a song's notes), which
     // every channel hears.
     uint16_t source = 0;
+    // Played by the player (a keyboard's key, the on-screen keyboard), not by
+    // the app itself (a phrase played back, Practice's chords): only these
+    // go in the history of what was played, after the learned controls are taken out.
+    bool fromPlayer = false;
+    // When it came in (the steady clock, ns): the history's timing, to the
+    // moment it was played, not the block it was heard in.
+    int64_t timeNs = 0;
 };
 
 // Most events a single audio block will carry; extra events are dropped.

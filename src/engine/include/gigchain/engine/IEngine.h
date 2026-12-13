@@ -12,6 +12,7 @@
 #include <QSize>
 #include <QStringList>
 
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -132,10 +133,14 @@ public:
     virtual void setMasterMute(bool mute) = 0;
     [[nodiscard]] virtual bool masterMuted() const = 0;
 
-    // Plays a note as if it came from the keyboard (on-screen keyboard,
-    // auditioning). velocity 0 = note off. Out-of-range values are ignored
-    // (logged: channels are 1-16).
+    // Plays a note as if it came from the keyboard: the app's own (a phrase
+    // played back, Practice's chords, auditioning), never kept in the
+    // history of what was played. velocity 0 = note off. Out-of-range values
+    // are ignored (logged: channels are 1-16).
     virtual void injectNote(int midiChannel, int note, int velocity) = 0;
+    // The player's own key on the on-screen keyboard: played as injectNote,
+    // and kept in the history of what was played (takePlayedKeys).
+    virtual void playKey(int midiChannel, int note, int velocity) = 0;
     // A controller (a knob, fader or pedal) as if from the keyboard; out-of-range values are ignored (logged).
     virtual void injectController(int midiChannel, int controller, int value) = 0;
     // Any one MIDI message (`bytes`: "90 3C 64", a pitch bend, a program
@@ -156,6 +161,16 @@ public:
     // injectNote), each timed as it came in: for scoring a player's timing
     // to the millisecond. The most recent 1024 are kept.
     virtual std::vector<KeyPress> takeKeyPresses() = 0;
+    // The keys the player pressed and let go and the sustain pedal's presses
+    // since the last call (the keyboards that play, playKey and injectMidi;
+    // never injectNote's, nor a learned control's), each timed as it came and
+    // with its keyboard and MIDI channel: for the history of what was played.
+    // A half pedal's many values are one press (each keyboard and channel its
+    // own). A queue of its own (taking these leaves takeKeyPresses' alone).
+    // Up to kMostPlayedKeys between calls; past that the newest are not kept,
+    // and how many is logged when taken. Main thread.
+    static constexpr std::size_t kMostPlayedKeys = 1023;
+    virtual std::vector<PlayedKey> takePlayedKeys() = 0;
 
     // Main thread, regularly (the UI polls ~30 Hz): housekeeping, logging of
     // anything the audio thread counted, device recovery. Returns messages the

@@ -210,6 +210,8 @@ public:
     void setMasterMute(bool mute) override { muted = mute; }
     [[nodiscard]] bool masterMuted() const override { return muted; }
     void injectNote(int channel, int note, int velocity) override { notes.push_back({channel, note, velocity}); }
+    std::vector<std::array<int, 3>> keysPlayed; // playKey(): {channel, note, velocity}, the player's
+    void playKey(int channel, int note, int velocity) override { keysPlayed.push_back({channel, note, velocity}); }
     void injectController(int, int, int) override {}
     core::Result<void> injectMidi(const QString&, const QByteArray&) override { return {}; }
     struct TimedNote
@@ -227,6 +229,8 @@ public:
     [[nodiscard]] engine::BeatClock beatClock() const override { return clock; }
     std::vector<engine::KeyPress> keyPresses; // what takeKeyPresses() hands over next
     std::vector<engine::KeyPress> takeKeyPresses() override { return std::exchange(keyPresses, {}); }
+    std::vector<engine::PlayedKey> playedKeys; // what takePlayedKeys() hands over next
+    std::vector<engine::PlayedKey> takePlayedKeys() override { return std::exchange(playedKeys, {}); }
     engine::AppKnobs appKnobs{};
     engine::AppKnobValues appKnobValues = [] {
         engine::AppKnobValues none{};
