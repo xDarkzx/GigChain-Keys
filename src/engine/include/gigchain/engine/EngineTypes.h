@@ -142,6 +142,10 @@ struct PlayedKey
     int note = 60;     // (the pedal: 64)
     int velocity = 0;  // Down: how hard; otherwise 0
     int64_t timeNs = 0;
+    // Which keyboard (0: the on-screen one) and MIDI channel (0-15) it was
+    // played on: two keyboards holding the same key are two holders of it.
+    uint16_t source = 0;
+    uint8_t channel = 0;
 
     bool operator==(const PlayedKey&) const = default;
 };

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "PlayedKeyFeed.h"
+
 #include "gigchain/engine/FakeEngineFactory.h"
 #include "gigchain/engine/IEngine.h"
 
@@ -72,18 +74,19 @@ public:
     void setOutputLimiter(bool, double) override {}
     bool takeLimiterActivity() override { return false; }
     [[nodiscard]] bool masterMuted() const override { return m_masterMuted; }
-    void injectNote(int midiChannel, int note, int velocity) override;
+    void injectNote(int midiChannel, int note, int velocity) override { noteIn(midiChannel, note, velocity, false); }
+    void playKey(int midiChannel, int note, int velocity) override { noteIn(midiChannel, note, velocity, true); }
     // (The demo has no instruments to hear it; a knob learned for the mixer moves it.)
-    void injectController(int midiChannel, int controller, int value) override;
-    // Notes and controllers as injectNote / injectController (any keyboard
-    // name: the demo has no keyboards to tell apart); each one logged.
+    void injectController(int midiChannel, int controller, int value) override { controllerIn(midiChannel, controller, value, false); }
+    // Notes and controllers as playKey / injectController, the player's (any
+    // keyboard name: the demo has no keyboards to tell apart); each one logged.
     core::Result<void> injectMidi(const QString& keyboard, const QByteArray& bytes) override;
     // No audio, no clock: a timed note plays at once (its keys light), and the clock stands.
     void scheduleNote(int midiChannel, int note, int velocity, double /*quarter*/) override { injectNote(midiChannel, note, velocity); }
     void clearScheduledNotes() override {}
     [[nodiscard]] BeatClock beatClock() const override { return BeatClock{.tempo = m_tempo}; }
     std::vector<KeyPress> takeKeyPresses() override { return std::exchange(m_presses, {}); } // (played on screen)
-    std::vector<PlayedKey> takePlayedKeys() override { return std::exchange(m_played, {}); } // (played on screen)
+    std::vector<PlayedKey> takePlayedKeys() override { return m_playedFeed.take(); } // (the player's, a pad's press never)
     std::vector<Notice> poll() override;
     [[nodiscard]] QString statusText() const override;
     [[nodiscard]] std::vector<AudioOutput> audioOutputs() const override;
@@ -350,6 +353,11 @@ public:
     }
 
 private:
+    // A note or controller in: `fromPlayer` (playKey, injectMidi) also goes
+    // in the history's feed, unless a pad or a mixer knob took it.
+    void noteIn(int midiChannel, int note, int velocity, bool fromPlayer);
+    void controllerIn(int midiChannel, int controller, int value, bool fromPlayer);
+
     int m_globalTranspose = 0;
     std::optional<std::pair<int, int>> m_moved; // the last controller injected (channel 1-16, number), not yet taken
     std::map<uint32_t, double> m_parameterValues; // set through setPluginParameter (any plugin; the built-ins' readings)
@@ -373,7 +381,7 @@ private:
     SongSections m_sections;
     SongPosition m_position;
     std::vector<KeyPress> m_presses; // keys played on screen, not yet taken
-    std::vector<PlayedKey> m_played; // the same, pressed and let go, for the history
+    PlayedKeyFeed m_playedFeed{kMostPlayedKeys}; // the player's keys and pedal, for the history (as the real engine's)
     double m_tempo = 120.0;
     bool m_click = false;
     bool m_clickOnlyWhilePlaying = false;

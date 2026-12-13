@@ -2,6 +2,7 @@
 
 #include "Notifications.h"
 
+#include "gigchain/core/Error.h"
 #include "gigchain/engine/EngineTypes.h"
 
 #include <QElapsedTimer>
@@ -16,6 +17,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <optional>
 #include <set>
 #include <vector>
@@ -113,7 +115,8 @@ public:
     void poll();
     // A line in the gig log now.
     void logEvent(const QString& text, Notifications::Level level);
-    // The phrase being played, ended and kept now (quitting).
+    // The phrase being played, ended and kept now (quitting): what is still
+    // waiting is taken first, and a key still held is let go now, its whole length kept.
     void endPhrase();
 
     // A phrase as kept: its keys (ms from its start).
@@ -148,8 +151,10 @@ private:
         Phrase phrase;
         int64_t startNs = 0;
         int64_t lastNs = 0;
-        std::set<int> held;
-        bool pedal = false;
+        // Each key sounding, and who holds it (holderOf: its keyboard and
+        // channel): it lets go when the last one does.
+        std::map<int, std::set<uint32_t>> held;
+        bool pedal = false; // the pedal as this phrase has it (down while any is)
     };
 
     // A phrase as read back, with its line in the day's file (its index).
@@ -159,16 +164,27 @@ private:
         Phrase phrase;
     };
 
-    void take(const engine::PlayedKey& played);
+    // What the engine has waiting: the pedal followed always; kept as played
+    // when `keeping` (recording, nothing playing back), a long pause between two
+    // of them ending the phrase there.
+    void consume(bool keeping);
+    void take(const engine::PlayedKey& played, bool pedalWasDown);
+    // Whether `quietNs` of nothing since the phrase's last key ends it.
+    [[nodiscard]] bool pauseEnds(int64_t quietNs) const;
+    // Ends the phrase, a key or the pedal still held let go at `closeNs` (or its last key, if later).
+    void endPhraseAt(int64_t closeNs);
     void keep(const Phrase& played);
     void prune();
     void logSwitch();
     void fail(const QString& why);
+    [[nodiscard]] static uint32_t holderOf(const engine::PlayedKey& played);
     [[nodiscard]] qint64 wallAt(int64_t steadyNs) const;
     [[nodiscard]] QString fileOf(const QString& day, const QString& kind) const;
-    [[nodiscard]] std::vector<Kept> read(const QString& day);
-    [[nodiscard]] std::optional<Phrase> phraseAt(const QString& day, int index);
-    [[nodiscard]] bool append(const QString& file, const QByteArray& line);
+    // A day's phrases; a failure (also logged, and the problem shown) with its cause.
+    [[nodiscard]] core::Result<std::vector<Kept>> read(const QString& day);
+    // The phrase at `index` of `day` (nullopt: no such phrase); a failure to read, with its cause.
+    [[nodiscard]] core::Result<std::optional<Phrase>> phraseAt(const QString& day, int index);
+    [[nodiscard]] core::Result<void> append(const QString& file, const QByteArray& line);
     void playNext();
 
     engine::IEngine& m_engine;
@@ -179,7 +195,10 @@ private:
     bool m_recording = true;
     int m_keepDays = kDefaultKeepDays;
     std::optional<Recording> m_now;
-    bool m_pedalDown = false; // the sustain pedal as last played (a phrase may start with it down)
+    // Each keyboard and channel whose sustain pedal is down (holderOf), as
+    // played: followed even while nothing is kept, so a phrase starting with
+    // it down says so, and one starting with it up never says it is down.
+    std::set<uint32_t> m_pedalsDown;
     QString m_problem;
     QString m_lastSwitch; // the song and sound last logged
     // Playing back: the keys, the next one, and the time since it started.

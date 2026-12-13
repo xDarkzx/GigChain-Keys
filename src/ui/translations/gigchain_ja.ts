@@ -1909,6 +1909,18 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>DAW や楽譜アプリで開ける MIDI ファイル</translation>
     </message>
     <message>
+        <source>Remove…</source>
+        <translation>削除…</translation>
+    </message>
+    <message>
+        <source>Remove this phrase?</source>
+        <translation>このフレーズを削除しますか？</translation>
+    </message>
+    <message>
+        <source>The phrase played at %1 is removed from your history. This cannot be undone.</source>
+        <translation>%1 に演奏したフレーズが履歴から削除されます。元に戻せません。</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>削除</translation>
     </message>
@@ -4955,6 +4967,10 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>Troubleshooting</source>
         <translation>トラブルシューティング</translation>
+    </message>
+    <message>
+        <source>History: everything you played…</source>
+        <translation>履歴: 演奏したものすべて…</translation>
     </message>
     <message>
         <source>Get free instruments…</source>

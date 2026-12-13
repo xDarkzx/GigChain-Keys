@@ -86,6 +86,8 @@ StageDialog {
             StageComboBox {
                 objectName: "historyDay"
                 implicitWidth: 230
+                Layout.preferredHeight: Theme.touchTarget
+                rowHeight: Theme.touchTarget
                 enabled: dialog.days.length > 0
                 model: dialog.days.map(d => dialog.dayName(d))
                 currentIndex: dialog.days.indexOf(dialog.day)
@@ -269,6 +271,7 @@ StageDialog {
                         spacing: Theme.spacing
                         StageButton {
                             objectName: "historyPlay"
+                            Layout.preferredHeight: Theme.touchTarget
                             tone: "accent"
                             text: dialog.history.playing ? qsTr("Stop") : qsTr("Play it back")
                             tip: qsTr("Plays it through the sound chosen now")
@@ -277,6 +280,7 @@ StageDialog {
                         }
                         StageButton {
                             objectName: "historyExport"
+                            Layout.preferredHeight: Theme.touchTarget
                             text: qsTr("Save as MIDI…")
                             tip: qsTr("A MIDI file to open in a DAW or notation app")
                             onClicked: {
@@ -287,12 +291,16 @@ StageDialog {
                         Item { Layout.fillWidth: true }
                         StageButton {
                             objectName: "historyRemove"
+                            Layout.preferredHeight: Theme.touchTarget
                             tone: "danger"
-                            text: qsTr("Remove")
-                            // (By its start too: removes only the phrase shown, never the one after it.)
+                            text: qsTr("Remove…")
+                            // Asked first (a tap by mistake never loses a phrase); the phrase
+                            // shown now is the one asked about, whatever comes in meanwhile.
                             onClicked: {
-                                if (dialog.history.removePhrase(dialog.day, dialog.chosen, dialog.shownSummary.start))
-                                    dialog.chosen = dialog.phraseList.length > 0 ? dialog.phraseList[0].index : -1
+                                confirmRemove.day = dialog.day
+                                confirmRemove.index = dialog.chosen
+                                confirmRemove.start = dialog.shownSummary.start
+                                confirmRemove.open()
                             }
                         }
                     }
@@ -367,6 +375,7 @@ StageDialog {
             spacing: Theme.spacing
             CheckBox {
                 objectName: "historyRecording"
+                Layout.preferredHeight: Theme.touchTarget
                 text: qsTr("Keep what I play")
                 checked: dialog.history.recording
                 onToggled: dialog.history.recording = checked
@@ -377,6 +386,8 @@ StageDialog {
                 objectName: "historyKeepDays"
                 readonly property var choices: [7, 30, 90, 365, 0]
                 implicitWidth: 150
+                Layout.preferredHeight: Theme.touchTarget
+                rowHeight: Theme.touchTarget
                 model: keep.choices.map(d => d === 0 ? qsTr("Always") : qsTr("%n day(s)", "", d))
                 currentIndex: Math.max(0, keep.choices.indexOf(dialog.history.keepDays))
                 onActivated: (i) => dialog.history.keepDays = keep.choices[i]
@@ -389,11 +400,13 @@ StageDialog {
             }
             StageButton {
                 objectName: "historyClear"
+                Layout.preferredHeight: Theme.touchTarget
                 tone: "danger"
                 text: qsTr("Clear all…")
                 onClicked: confirmClear.open()
             }
             StageButton {
+                Layout.preferredHeight: Theme.touchTarget
                 text: qsTr("Close")
                 onClicked: dialog.close()
             }
@@ -431,14 +444,57 @@ StageDialog {
                 Layout.fillWidth: true
                 Layout.margins: Theme.spacingLarge
                 Item { Layout.fillWidth: true }
-                StageButton { text: qsTr("Cancel"); onClicked: confirmClear.close() }
+                StageButton { Layout.preferredHeight: Theme.touchTarget; text: qsTr("Cancel"); onClicked: confirmClear.close() }
                 StageButton {
                     objectName: "historyClearConfirmed"
+                    Layout.preferredHeight: Theme.touchTarget
                     tone: "danger"
                     text: qsTr("Clear all")
                     onClicked: {
                         dialog.history.clearAll()
                         confirmClear.close()
+                    }
+                }
+            }
+        }
+    }
+
+    // Removing one phrase, asked first: the one shown when Remove was pressed
+    // (by its start too: never the one after it, if the list changed meanwhile).
+    StageDialog {
+        id: confirmRemove
+        objectName: "historyConfirmRemove"
+        property string day: ""
+        property int index: -1
+        property real start: 0
+        title: qsTr("Remove this phrase?")
+        width: 440
+        ColumnLayout {
+            width: confirmRemove.width
+            spacing: Theme.spacing
+            Label {
+                Layout.fillWidth: true
+                Layout.margins: Theme.spacingLarge
+                wrapMode: Text.Wrap
+                color: Theme.text
+                text: qsTr("The phrase played at %1 is removed from your history. This cannot be undone.")
+                          .arg(dialog.timeOf(confirmRemove.start))
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.margins: Theme.spacingLarge
+                Item { Layout.fillWidth: true }
+                StageButton { Layout.preferredHeight: Theme.touchTarget; text: qsTr("Cancel"); onClicked: confirmRemove.close() }
+                StageButton {
+                    objectName: "historyRemoveConfirmed"
+                    Layout.preferredHeight: Theme.touchTarget
+                    tone: "danger"
+                    text: qsTr("Remove")
+                    onClicked: {
+                        if (dialog.history.removePhrase(confirmRemove.day, confirmRemove.index, confirmRemove.start)
+                                && confirmRemove.day === dialog.day && dialog.chosen === confirmRemove.index)
+                            dialog.chosen = dialog.phraseList.length > 0 ? dialog.phraseList[0].index : -1
+                        confirmRemove.close()
                     }
                 }
             }

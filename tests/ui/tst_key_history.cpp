@@ -50,10 +50,23 @@ class TestKeyHistory : public QObject
         m_wallMs += ms;
         m_history->poll();
     }
-    // A key or the pedal, now.
-    void play(Kind kind, int note, int velocity = 0)
+    // A key or the pedal, now (on keyboard `source`, MIDI channel `channel`).
+    void play(Kind kind, int note, int velocity = 0, uint16_t source = 0, uint8_t channel = 0)
     {
-        m_engine->playedKeys.push_back({.kind = kind, .note = note, .velocity = velocity, .timeNs = m_steadyNs});
+        m_engine->playedKeys.push_back({.kind = kind, .note = note, .velocity = velocity, .timeNs = m_steadyNs, .source = source, .channel = channel});
+    }
+    // Time passes and the history does not look (the screen busy).
+    void passUnseen(int64_t ms)
+    {
+        m_steadyNs += ms * 1'000'000;
+        m_wallMs += ms;
+    }
+    // The newest phrase of today, drawn.
+    [[nodiscard]] QVariantMap newestDrawn()
+    {
+        const QVariantList phrases = m_history->phrases(today());
+        if (phrases.isEmpty()) return {};
+        return m_history->phrase(today(), phrases.at(0).toMap().value(u"index"_s).toInt());
     }
     // C major (C4 E4 G4) held `ms`, then let go.
     void playCMajor(int64_t ms = 500)
@@ -197,8 +210,9 @@ private slots:
         QVERIFY(m_history->suggestedMidiFile(today(), index).toLocalFile().endsWith(u".mid"_s));
     }
 
-    // Played back: its keys, in order, through the engine; what is played
-    // meanwhile (the keys played back coming round again) is never kept.
+    // Played back: its keys, in order, through the engine (as the app's own
+    // notes, never the player's: the engine keeps none of them); what the
+    // player plays along meanwhile is not kept either.
     void playingBackKeepsNothing()
     {
         playCMajor(50);
@@ -207,7 +221,8 @@ private slots:
         QSignalSpy playing(m_history.get(), &KeyHistory::playingChanged);
         m_history->playBack(today(), index);
         QVERIFY(m_history->playing());
-        play(Kind::Down, 72, 100); // (the played-back keys, as the engine hands them over)
+        QVERIFY(m_engine->keysPlayed.empty()); // (played back as the app's notes: injectNote, never playKey)
+        play(Kind::Down, 72, 100); // (the player plays along)
         play(Kind::Up, 72);
         m_history->poll();
         QTRY_VERIFY(!m_history->playing());
@@ -371,6 +386,141 @@ private slots:
         QVERIFY(m_history->removePhrase(today(), index, start));
         QVERIFY(!m_history->removePhrase(today(), index, start)); // (the second click)
         QCOMPARE(m_history->phrases(today()).size(), 1);
+    }
+
+    // The pedal let go while nothing is kept is still let go: the next phrase
+    // kept never starts with a pedal that is not down.
+    void thePedalIsFollowedWhileNothingIsKept()
+    {
+        play(Kind::PedalDown, 64);
+        playCMajor();
+        m_history->setRecording(false);
+        play(Kind::PedalUp, 64); // (let go while nothing is kept)
+        wait(10);
+        m_history->setRecording(true);
+        playCMajor();
+        wait(KeyHistory::kPhraseGapMs + 10);
+        const QVariantList phrases = m_history->phrases(today());
+        QCOMPARE(phrases.size(), 2);
+        QCOMPARE(newestDrawn().value(u"pedals"_s).toList().size(), 0);
+    }
+
+    // Taken late (the screen was busy): a pause between two keys taken
+    // together still ends the phrase there.
+    void aPauseTakenLateStillSplitsPhrases()
+    {
+        play(Kind::Down, 60, 100);
+        passUnseen(100);
+        play(Kind::Up, 60);
+        passUnseen(KeyHistory::kPhraseGapMs + 200); // (quiet, but not looked at)
+        play(Kind::Down, 62, 100);
+        passUnseen(100);
+        play(Kind::Up, 62);
+        wait(KeyHistory::kPhraseGapMs + 10);
+        const QVariantList phrases = m_history->phrases(today());
+        QCOMPARE(phrases.size(), 2);
+        QCOMPARE(newestDrawn().value(u"notes"_s).toList().at(0).toMap().value(u"note"_s).toInt(), 62);
+    }
+
+    // Keeping stopped (switched off) with a chord held: it keeps its whole
+    // length so far, not none.
+    void aKeyHeldWhenKeepingStopsKeepsItsLength()
+    {
+        play(Kind::Down, 60, 100);
+        wait(2000);
+        m_history->setRecording(false);
+        const QVariantList notes = newestDrawn().value(u"notes"_s).toList();
+        QCOMPARE(notes.size(), 1);
+        QCOMPARE(notes.at(0).toMap().value(u"length"_s).toDouble(), 2000.0);
+    }
+
+    // Quitting: a let-go that came in since the last look is taken first, so
+    // the last note keeps its real length.
+    void quittingTakesWhatIsWaiting()
+    {
+        play(Kind::Down, 60, 100);
+        wait(100);
+        passUnseen(400);
+        play(Kind::Up, 60);
+        passUnseen(5000); // (quits long after: the let-go's time counts, not this)
+        m_history.reset(); // quitting
+        makeHistory();
+        const QVariantList notes = newestDrawn().value(u"notes"_s).toList();
+        QCOMPARE(notes.size(), 1);
+        QCOMPARE(notes.at(0).toMap().value(u"length"_s).toDouble(), 500.0);
+    }
+
+    // Two keyboards holding the same key: it sounds again when the second
+    // strikes it, and lets go only when the last lets go.
+    void aKeyHeldOnTwoKeyboardsLetsGoWithTheLast()
+    {
+        play(Kind::Down, 60, 100, 1);
+        wait(100);
+        play(Kind::Down, 60, 90, 2);
+        wait(100);
+        play(Kind::Up, 60, 0, 1); // the first lets go: the second still holds it
+        wait(300);
+        play(Kind::Up, 60, 0, 2);
+        wait(KeyHistory::kPhraseGapMs + 10);
+        const QVariantList notes = newestDrawn().value(u"notes"_s).toList();
+        QCOMPARE(notes.size(), 2);
+        QCOMPARE(notes.at(0).toMap().value(u"length"_s).toDouble(), 100.0); // (struck again at 100)
+        QCOMPARE(notes.at(1).toMap().value(u"start"_s).toDouble(), 100.0);
+        QCOMPARE(notes.at(1).toMap().value(u"length"_s).toDouble(), 400.0); // held to the last let-go
+    }
+
+    // One keyboard's pedal let go while another's is down: the phrase's pedal stays down.
+    void eachKeyboardsPedalCounts()
+    {
+        play(Kind::PedalDown, 64, 0, 1);
+        play(Kind::Down, 60, 100, 1);
+        wait(100);
+        play(Kind::PedalDown, 64, 0, 2, 1);
+        wait(100);
+        play(Kind::PedalUp, 64, 0, 1); // keyboard 2's still down
+        wait(300);
+        play(Kind::PedalUp, 64, 0, 2, 1);
+        play(Kind::Up, 60, 0, 1);
+        wait(KeyHistory::kPhraseGapMs + 10);
+        const QVariantList pedals = newestDrawn().value(u"pedals"_s).toList();
+        QCOMPARE(pedals.size(), 1);
+        QCOMPARE(pedals.at(0).toMap().value(u"length"_s).toDouble(), 500.0);
+    }
+
+    // A song with no tempo of its own: the phrase takes the tempo playing.
+    void aSongWithoutATempoTakesTheTempoPlaying()
+    {
+        QCOMPARE(m_doc->songTempo(), 0.0); // (a new song: none set)
+        m_engine->tempoNow = 90.0;
+        playCMajor();
+        wait(KeyHistory::kPhraseGapMs + 10);
+        QCOMPARE(m_history->phrases(today()).at(0).toMap().value(u"tempo"_s).toDouble(), 90.0);
+    }
+
+    // A phrase whose times run backwards (changed by hand, damaged) is not
+    // read at all, and said: never a note of a length below nothing.
+    void timesRunningBackwardsAreUnreadable()
+    {
+        QVERIFY(QDir().mkpath(folder()));
+        QFile damaged(QDir(folder()).filePath(today() + u".keys.jsonl"_s));
+        QVERIFY(damaged.open(QIODevice::WriteOnly));
+        damaged.write(R"({"start":0,"tempo":120,"keys":[[1000,0,60,100],[0,1,60,0]]})" "\n");
+        damaged.write(R"({"start":5,"tempo":120,"keys":[[0,0,62,100],[300,1,62,0]]})" "\n");
+        damaged.close();
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"History: 1 phrase\\(s\\) of .* could not be read"_s));
+        const QVariantList phrases = m_history->phrases(today());
+        QCOMPARE(phrases.size(), 1);
+        QCOMPARE(phrases.at(0).toMap().value(u"index"_s).toInt(), 1); // (the sane one, at its own line)
+        QVERIFY(!m_history->problem().isEmpty());
+    }
+
+    // A day that cannot be read: export says why (the reading's own cause), not "no longer kept".
+    void anUnreadableDaySaysWhy()
+    {
+        QVERIFY(QDir().mkpath(QDir(folder()).filePath(today() + u".keys.jsonl"_s))); // (a folder where the file should be)
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"History: The history of .* could not be read"_s));
+        const QString why = m_history->exportMidi(today(), 0, QUrl::fromLocalFile(m_dir->filePath(u"out.mid"_s)));
+        QVERIFY2(why.contains(u"could not be read"_s), qPrintable(why));
     }
 };
 

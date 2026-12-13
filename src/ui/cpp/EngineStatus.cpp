@@ -155,7 +155,7 @@ void EngineStatus::panic()
 
 void EngineStatus::playNote(int note, bool on)
 {
-    m_engine.injectNote(1, note, on ? 100 : 0);
+    m_engine.playKey(1, note, on ? 100 : 0); // (the player's own: kept in the history)
 }
 
 QVariantList EngineStatus::keyVelocities() const

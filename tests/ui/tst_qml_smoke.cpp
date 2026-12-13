@@ -2402,9 +2402,9 @@ Window {
         QVERIFY(kept != nullptr);
         QTest::qWait(ui::KeyHistory::kPhraseGapMs + 200); // (what earlier tests played: kept, then cleared)
         kept->clearAll();
-        for (const int key : {57, 60, 64}) m_engine->injectNote(1, key, 100); // A C E: Am
+        for (const int key : {57, 60, 64}) m_engine->playKey(1, key, 100); // A C E: Am (the player's keys: kept)
         QTRY_COMPARE(chord->property("text").toString(), u"Am"_s);
-        for (const int key : {57, 60, 64}) m_engine->injectNote(1, key, 0);
+        for (const int key : {57, 60, 64}) m_engine->playKey(1, key, 0);
         QTRY_VERIFY(!chord->property("held").toBool());
         auto* lcd = chord->parentItem();
         const QPoint middle = lcd->mapToScene(QPointF(lcd->width() / 2, lcd->height() / 2)).toPoint();

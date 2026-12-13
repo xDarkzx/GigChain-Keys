@@ -1915,6 +1915,18 @@ Coloque o acorde entre [colchetes] logo antes da palavra em que ele muda.</trans
         <translation>Um arquivo MIDI para abrir numa DAW ou num programa de partitura</translation>
     </message>
     <message>
+        <source>Remove…</source>
+        <translation>Remover…</translation>
+    </message>
+    <message>
+        <source>Remove this phrase?</source>
+        <translation>Remover esta frase?</translation>
+    </message>
+    <message>
+        <source>The phrase played at %1 is removed from your history. This cannot be undone.</source>
+        <translation>A frase tocada às %1 é removida do seu histórico. Isso não pode ser desfeito.</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>Remover</translation>
     </message>
@@ -4996,6 +5008,10 @@ Digite ou cole na aba Cifra.</translation>
     <message>
         <source>Troubleshooting</source>
         <translation>Solução de problemas</translation>
+    </message>
+    <message>
+        <source>History: everything you played…</source>
+        <translation>Histórico: tudo o que você tocou…</translation>
     </message>
     <message>
         <source>Get free instruments…</source>

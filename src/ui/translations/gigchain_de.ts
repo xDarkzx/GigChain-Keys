@@ -1925,6 +1925,18 @@ Setz einen Akkord in [eckige Klammern] direkt vor das Wort, auf dem er wechselt.
         <translation>Eine MIDI-Datei zum Öffnen in einer DAW oder einem Notenprogramm</translation>
     </message>
     <message>
+        <source>Remove…</source>
+        <translation>Entfernen…</translation>
+    </message>
+    <message>
+        <source>Remove this phrase?</source>
+        <translation>Diese Phrase entfernen?</translation>
+    </message>
+    <message>
+        <source>The phrase played at %1 is removed from your history. This cannot be undone.</source>
+        <translation>Die um %1 gespielte Phrase wird aus deinem Verlauf entfernt. Das lässt sich nicht rückgängig machen.</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>Entfernen</translation>
     </message>
@@ -5038,6 +5050,10 @@ Tipp sie im Tab Chart ein oder füge sie ein.</translation>
     <message>
         <source>Troubleshooting</source>
         <translation>Fehlerbehebung</translation>
+    </message>
+    <message>
+        <source>History: everything you played…</source>
+        <translation>Verlauf: alles, was du gespielt hast…</translation>
     </message>
     <message>
         <source>Get free instruments…</source>

@@ -12,7 +12,6 @@
 #include <array>
 #include <atomic>
 #include <cstdint>
-#include <deque>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -103,7 +102,9 @@ public:
     // The open ones that play (not a keyboard's buttons and knobs only).
     [[nodiscard]] QStringList playingPortNames() const;
 
-    // Audio thread: moves pending events into `out`, returns how many.
+    // Audio thread: moves pending events into `out`, returns how many. A
+    // playing keyboard's are the player's (MidiEvent::fromPlayer), each with
+    // when it came (MidiEvent::timeNs).
     std::size_t drain(std::span<MidiEvent> out) noexcept;
 
     // Any thread: a key pressed (the keyboard's, or one played from the
@@ -111,11 +112,6 @@ public:
     // main thread.
     void recordPress(int note, int velocity);
     std::vector<KeyPress> takePresses();
-    // Any thread: a played message (`event`, a keyboard's or the screen's) for
-    // the history: a key pressed or let go, the sustain pedal pressed or let go
-    // (anything else is not kept); the most recent 8192. Taken by the main thread.
-    void recordPlayed(const MidiEvent& event);
-    std::vector<PlayedKey> takePlayed();
 
     // Main thread: whether a note arrived since the last call.
     bool takeActivity() { return m_activity.exchange(false, std::memory_order_relaxed); }
@@ -199,11 +195,6 @@ private:
     // Keys pressed, for timing (RtMidi's threads and the main thread add, the main thread takes).
     std::mutex m_pressesLock;
     std::vector<KeyPress> m_presses;
-    // What was played, for the history (the same threads; its own lock).
-    std::mutex m_playedLock;
-    std::deque<PlayedKey> m_played;
-    std::size_t m_playedLost = 0; // the oldest let go when it was full, since last taken
-    bool m_pedalDown = false; // as last kept (a half pedal's many values: one press)
 };
 
 // MIDI clock: 24 ticks per quarter note.

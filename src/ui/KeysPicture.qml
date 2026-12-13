@@ -55,7 +55,7 @@ Item {
                 anchors.bottom: parent.bottom
                 anchors.horizontalCenter: parent.horizontalCenter
                 bottomPadding: 2
-                text: "C" + (Math.floor(white.modelData / 12) - 1)
+                text: "C" + Theme.octaveOf(white.modelData) // (middle C as the player numbers it, as the keyboard does)
                 color: picture.lit(white.modelData) ? "white" : "#888"
                 font.pixelSize: 8
             }

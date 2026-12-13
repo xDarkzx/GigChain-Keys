@@ -1906,6 +1906,18 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>MIDI-файл, чтобы открыть его в DAW или нотном редакторе</translation>
     </message>
     <message>
+        <source>Remove…</source>
+        <translation>Удалить…</translation>
+    </message>
+    <message>
+        <source>Remove this phrase?</source>
+        <translation>Удалить эту фразу?</translation>
+    </message>
+    <message>
+        <source>The phrase played at %1 is removed from your history. This cannot be undone.</source>
+        <translation>Фраза, сыгранная в %1, будет удалена из вашей истории. Это нельзя отменить.</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>Удалить</translation>
     </message>
@@ -4954,6 +4966,10 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>Troubleshooting</source>
         <translation>Решение проблем</translation>
+    </message>
+    <message>
+        <source>History: everything you played…</source>
+        <translation>История: всё, что вы сыграли…</translation>
     </message>
     <message>
         <source>Get free instruments…</source>

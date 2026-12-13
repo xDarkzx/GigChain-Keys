@@ -427,7 +427,14 @@ ToolBar {
                 id: chordHover
                 cursorShape: Qt.PointingHandCursor
             }
-            TapHandler { onTapped: bar.historyRequested() }
+            // A fingertip's height to tap (the toolbar's own), the display's look unchanged.
+            Item {
+                objectName: "chordHistoryTap"
+                anchors.centerIn: parent
+                width: parent.width
+                height: Math.max(parent.height, Theme.touchTarget)
+                TapHandler { onTapped: bar.historyRequested() }
+            }
             ToolTip {
                 objectName: "chordKeysTip"
                 visible: chordHover.hovered
@@ -980,6 +987,13 @@ ToolBar {
                 StageMenuItem { text: qsTr("Keyboard shortcuts"); onTriggered: bar.helpRequested("shortcuts") }
                 StageMenuItem { text: qsTr("Troubleshooting"); onTriggered: bar.helpRequested("troubleshooting") }
                 MenuSeparator { contentItem: Rectangle { implicitHeight: 1; color: Theme.stripBorder } }
+                // (Here as well as the chord display, which a narrow window hides.)
+                StageMenuItem {
+                    objectName: "historyItem"
+                    implicitHeight: Theme.touchTarget
+                    text: qsTr("History: everything you played…")
+                    onTriggered: bar.historyRequested()
+                }
                 StageMenuItem {
                     objectName: "freeInstrumentsItem"
                     text: qsTr("Get free instruments…")

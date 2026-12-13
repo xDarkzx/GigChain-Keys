@@ -1903,6 +1903,18 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>可在 DAW 或打谱软件中打开的 MIDI 文件</translation>
     </message>
     <message>
+        <source>Remove…</source>
+        <translation>移除…</translation>
+    </message>
+    <message>
+        <source>Remove this phrase?</source>
+        <translation>移除这个乐句？</translation>
+    </message>
+    <message>
+        <source>The phrase played at %1 is removed from your history. This cannot be undone.</source>
+        <translation>在 %1 弹奏的乐句将从你的历史中移除。此操作无法撤销。</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>移除</translation>
     </message>
@@ -4945,6 +4957,10 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>Troubleshooting</source>
         <translation>故障排除</translation>
+    </message>
+    <message>
+        <source>History: everything you played…</source>
+        <translation>历史：你弹过的所有内容…</translation>
     </message>
     <message>
         <source>Get free instruments…</source>

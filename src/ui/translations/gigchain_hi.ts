@@ -1922,7 +1922,7 @@ Chord को [brackets] में ठीक उस शब्द से पहल
     </message>
     <message>
         <source>%1 s</source>
-        <translation>%1 से</translation>
+        <translation>%1 सेकंड</translation>
     </message>
     <message>
         <source>Nothing is kept: tick Keep what I play below.</source>
@@ -1959,6 +1959,18 @@ Chord को [brackets] में ठीक उस शब्द से पहल
     <message>
         <source>A MIDI file to open in a DAW or notation app</source>
         <translation>DAW या नोटेशन ऐप में खोलने के लिए MIDI फ़ाइल</translation>
+    </message>
+    <message>
+        <source>Remove…</source>
+        <translation>हटाएँ…</translation>
+    </message>
+    <message>
+        <source>Remove this phrase?</source>
+        <translation>यह फ़्रेज़ हटाएँ?</translation>
+    </message>
+    <message>
+        <source>The phrase played at %1 is removed from your history. This cannot be undone.</source>
+        <translation>%1 पर बजाया गया फ़्रेज़ आपके इतिहास से हटा दिया जाएगा। इसे पूर्ववत नहीं किया जा सकता।</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -5157,6 +5169,10 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>Troubleshooting</source>
         <translation>समस्याएँ सुलझाएँ</translation>
+    </message>
+    <message>
+        <source>History: everything you played…</source>
+        <translation>इतिहास: आपने जो कुछ बजाया…</translation>
     </message>
     <message>
         <source>Get free instruments…</source>

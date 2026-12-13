@@ -1903,6 +1903,18 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>DAW나 악보 앱에서 열 수 있는 MIDI 파일</translation>
     </message>
     <message>
+        <source>Remove…</source>
+        <translation>삭제…</translation>
+    </message>
+    <message>
+        <source>Remove this phrase?</source>
+        <translation>이 프레이즈를 삭제할까요?</translation>
+    </message>
+    <message>
+        <source>The phrase played at %1 is removed from your history. This cannot be undone.</source>
+        <translation>%1에 연주한 프레이즈가 기록에서 삭제됩니다. 되돌릴 수 없습니다.</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>삭제</translation>
     </message>
@@ -4945,6 +4957,10 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>Troubleshooting</source>
         <translation>문제 해결</translation>
+    </message>
+    <message>
+        <source>History: everything you played…</source>
+        <translation>기록: 연주한 모든 것…</translation>
     </message>
     <message>
         <source>Get free instruments…</source>

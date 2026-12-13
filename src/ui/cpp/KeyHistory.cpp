@@ -150,20 +150,38 @@ QStringList KeyHistory::days() const
 
 void KeyHistory::poll()
 {
-    std::vector<engine::PlayedKey> played = m_engine.takePlayedKeys();
-    // Played back, or not kept: none of it goes in.
-    if (m_recording && !playing()) {
-        for (const engine::PlayedKey& key : played) take(key);
+    consume(m_recording && !playing()); // (played along with a phrase played back, or not kept: none of it goes in)
+    if (m_now && pauseEnds(m_clocks.steadyNs() - m_now->lastNs)) endPhraseAt(m_now->lastNs);
+}
+
+void KeyHistory::consume(bool keeping)
+{
+    using Kind = engine::PlayedKey::Kind;
+    for (const engine::PlayedKey& key : m_engine.takePlayedKeys()) {
+        // The pedal as it is, kept or not (a phrase starting with it down says so).
+        const bool pedalWasDown = !m_pedalsDown.empty();
+        if (key.kind == Kind::PedalDown) m_pedalsDown.insert(holderOf(key));
+        if (key.kind == Kind::PedalUp) m_pedalsDown.erase(holderOf(key));
+        if (!keeping) continue;
+        // Taken late (the screen was busy): a pause between two of them still ends the phrase there.
+        if (m_now && pauseEnds(key.timeNs - m_now->lastNs)) endPhraseAt(m_now->lastNs);
+        take(key, pedalWasDown);
     }
-    if (!m_now) return;
-    const int64_t quietNs = m_clocks.steadyNs() - m_now->lastNs;
+}
+
+bool KeyHistory::pauseEnds(int64_t quietNs) const
+{
+    if (!m_now) return false;
     const bool noKeyHeld = m_now->held.empty();
     // A pause ends it: no key held, the pedal up (or down, a longer pause: a
     // player who keeps it down all night still gets phrases); or a key whose let-go was lost.
-    if ((noKeyHeld && !m_now->pedal && quietNs >= kPhraseGapMs * kNsPerMs) || (noKeyHeld && quietNs >= kPedalGapMs * kNsPerMs) ||
-        quietNs >= kStuckKeyMs * kNsPerMs) {
-        endPhrase();
-    }
+    return (noKeyHeld && !m_now->pedal && quietNs >= kPhraseGapMs * kNsPerMs) || (noKeyHeld && quietNs >= kPedalGapMs * kNsPerMs) ||
+           quietNs >= kStuckKeyMs * kNsPerMs;
+}
+
+uint32_t KeyHistory::holderOf(const engine::PlayedKey& played)
+{
+    return (static_cast<uint32_t>(played.source) << 4U) | (played.channel & 0x0FU);
 }
 
 qint64 KeyHistory::wallAt(int64_t steadyNs) const
@@ -171,13 +189,11 @@ qint64 KeyHistory::wallAt(int64_t steadyNs) const
     return m_clocks.wallMs() - ((m_clocks.steadyNs() - steadyNs) / kNsPerMs);
 }
 
-void KeyHistory::take(const engine::PlayedKey& played)
+void KeyHistory::take(const engine::PlayedKey& played, bool pedalWasDown)
 {
     using Kind = engine::PlayedKey::Kind;
-    const bool pedalWasDown = m_pedalDown; // (the pedal as it is, whichever phrase)
-    if (played.kind == Kind::PedalDown || played.kind == Kind::PedalUp) m_pedalDown = played.kind == Kind::PedalDown;
     if (m_now && m_now->held.empty() && isPress(played.kind) && (played.timeNs - m_now->startNs) >= kLongestPhraseMs * kNsPerMs) {
-        endPhrase(); // long enough: the next phrase starts here
+        endPhraseAt(m_now->lastNs); // long enough: the next phrase starts here
     }
     if (!m_now) {
         if (!isPress(played.kind)) return; // let go of a key pressed before it was kept
@@ -185,9 +201,12 @@ void KeyHistory::take(const engine::PlayedKey& played)
         started.phrase.startMs = wallAt(played.timeNs);
         started.phrase.song = m_document.currentSongName();
         started.phrase.sound = m_document.currentPatchName();
-        started.phrase.tempo = m_document.songTempo();
+        // The song's tempo; none set: the tempo playing (the toolbar's).
+        const double songTempo = m_document.songTempo();
+        started.phrase.tempo = songTempo > 0.0 ? songTempo : m_engine.tempo();
         started.startNs = played.timeNs;
-        if (played.kind == Kind::Down && pedalWasDown) { // (the pedal still down from the last phrase: down from the start)
+        started.lastNs = played.timeNs;
+        if (played.kind == Kind::Down && pedalWasDown) { // (the pedal still down from before: down from the start)
             started.pedal = true;
             started.phrase.keys.push_back({.timeMs = 0, .kind = Kind::PedalDown, .note = kSustain, .velocity = 0});
         }
@@ -198,37 +217,53 @@ void KeyHistory::take(const engine::PlayedKey& played)
     now.lastNs = std::max(now.lastNs, played.timeNs);
     switch (played.kind) {
     case Kind::Down: {
-        if (now.held.contains(played.note)) now.phrase.keys.push_back({.timeMs = at, .kind = Kind::Up, .note = played.note, .velocity = 0});
-        now.held.insert(played.note);
+        std::set<uint32_t>& holders = now.held[played.note];
+        // Already sounding (held on another keyboard, or struck again): it sounds again from here.
+        if (!holders.empty()) now.phrase.keys.push_back({.timeMs = at, .kind = Kind::Up, .note = played.note, .velocity = 0});
+        holders.insert(holderOf(played));
         now.phrase.keys.push_back({.timeMs = at, .kind = Kind::Down, .note = played.note, .velocity = played.velocity});
         // The chord the keys held make now, as the top bar names it (once while it lasts).
-        const std::vector<int> keys(now.held.begin(), now.held.end());
+        std::vector<int> keys;
+        keys.reserve(now.held.size());
+        for (const auto& [note, by] : now.held) keys.push_back(note);
         const QString chord = core::nameChord(keys);
         if (!chord.isEmpty() && (now.phrase.chords.isEmpty() || now.phrase.chords.constLast() != chord)) now.phrase.chords << chord;
         break;
     }
-    case Kind::Up:
-        if (now.held.erase(played.note) == 0) return; // (pressed before this phrase)
+    case Kind::Up: {
+        const auto sounding = now.held.find(played.note);
+        if (sounding == now.held.end() || sounding->second.erase(holderOf(played)) == 0) return; // (pressed before this phrase)
+        if (!sounding->second.empty()) return; // (still held on another keyboard: it sounds on)
+        now.held.erase(sounding);
         now.phrase.keys.push_back({.timeMs = at, .kind = Kind::Up, .note = played.note, .velocity = 0});
         break;
+    }
     case Kind::PedalDown:
-    case Kind::PedalUp:
-        if (now.pedal == (played.kind == Kind::PedalDown)) return;
-        now.pedal = played.kind == Kind::PedalDown;
-        now.phrase.keys.push_back({.timeMs = at, .kind = played.kind, .note = kSustain, .velocity = 0});
+    case Kind::PedalUp: {
+        const bool down = !m_pedalsDown.empty(); // (any keyboard's: consume has followed this one)
+        if (now.pedal == down) return;
+        now.pedal = down;
+        now.phrase.keys.push_back({.timeMs = at, .kind = down ? Kind::PedalDown : Kind::PedalUp, .note = kSustain, .velocity = 0});
         break;
     }
-    if (std::cmp_greater_equal(now.phrase.keys.size(), kMostKeys)) endPhrase(); // (played on and on: kept, the next goes on)
+    }
+    if (std::cmp_greater_equal(now.phrase.keys.size(), kMostKeys)) endPhraseAt(now.lastNs); // (played on and on: kept, the next goes on)
 }
 
 void KeyHistory::endPhrase()
 {
+    consume(m_recording && !playing()); // (what came in since the last poll: a release, the last notes)
+    endPhraseAt(m_clocks.steadyNs());
+}
+
+void KeyHistory::endPhraseAt(int64_t closeNs)
+{
     if (!m_now) return;
     Recording ended = std::move(*m_now);
     m_now.reset();
-    // Still held (a let-go lost, or quitting): let go where it was last heard.
-    const int64_t end = std::max<int64_t>(0, (ended.lastNs - ended.startNs) / kNsPerMs);
-    for (const int note : ended.held) ended.phrase.keys.push_back({.timeMs = end, .kind = engine::PlayedKey::Up, .note = note, .velocity = 0});
+    // Still held (kept no longer, quitting, a let-go lost): let go at `closeNs`, its length kept.
+    const int64_t end = std::max<int64_t>(0, (std::max(ended.lastNs, closeNs) - ended.startNs) / kNsPerMs);
+    for (const auto& [note, by] : ended.held) ended.phrase.keys.push_back({.timeMs = end, .kind = engine::PlayedKey::Up, .note = note, .velocity = 0});
     if (ended.pedal) ended.phrase.keys.push_back({.timeMs = end, .kind = engine::PlayedKey::PedalUp, .note = kSustain, .velocity = 0});
     keep(ended.phrase);
 }
@@ -268,18 +303,19 @@ QString KeyHistory::fileOf(const QString& day, const QString& kind) const
     return QDir(m_folder).filePath(u"%1.%2.jsonl"_s.arg(day, kind));
 }
 
-bool KeyHistory::append(const QString& file, const QByteArray& line)
+core::Result<void> KeyHistory::append(const QString& file, const QByteArray& line)
 {
     QFile out(file);
     if (!out.open(QIODevice::WriteOnly | QIODevice::Append) || out.write(line + '\n') != line.size() + 1 || !out.flush()) {
-        fail(tr("The history could not be written to %1: %2").arg(QDir::toNativeSeparators(file), out.errorString()));
-        return false;
+        const QString why = tr("The history could not be written to %1: %2").arg(QDir::toNativeSeparators(file), out.errorString());
+        fail(why);
+        return core::fail(core::ErrorCode::FileWriteFailed, why);
     }
     if (!m_problem.isEmpty()) {
         m_problem.clear();
         emit problemChanged();
     }
-    return true;
+    return {};
 }
 
 void KeyHistory::fail(const QString& why)
@@ -291,15 +327,16 @@ void KeyHistory::fail(const QString& why)
     emit problemChanged();
 }
 
-std::vector<KeyHistory::Kept> KeyHistory::read(const QString& day)
+core::Result<std::vector<KeyHistory::Kept>> KeyHistory::read(const QString& day)
 {
     std::vector<Kept> kept;
-    if (!isDay(day)) return kept;
+    if (!isDay(day)) return kept; // (no day asked: nothing kept for it)
     QFile in(fileOf(day, kKeys));
     if (!in.exists()) return kept;
     if (!in.open(QIODevice::ReadOnly)) {
-        fail(tr("The history of %1 could not be read: %2").arg(day, in.errorString()));
-        return kept;
+        const QString why = tr("The history of %1 could not be read: %2").arg(day, in.errorString());
+        fail(why);
+        return core::fail(core::ErrorCode::FileReadFailed, why);
     }
     int line = -1;
     int unreadable = 0;
@@ -320,13 +357,22 @@ std::vector<KeyHistory::Kept> KeyHistory::read(const QString& day)
         const double tempo = object.value(u"tempo"_s).toDouble(120.0);
         played.tempo = std::isfinite(tempo) && tempo > 0 ? std::clamp(tempo, kLowestTempo, core::limits::kMaxTempo) : 120.0;
         for (const auto& chord : object.value(u"chords"_s).toArray()) played.chords << chord.toString();
+        bool inOrder = true; // (kept in time order; out of order, a let-go would come before its press)
         for (const auto& value : object.value(u"keys"_s).toArray()) {
             const QJsonArray key = value.toArray();
             const int kind = key.at(1).toInt(-1);
             if (key.size() != 4 || kind < engine::PlayedKey::Down || kind > engine::PlayedKey::PedalUp) continue;
-            played.keys.push_back({.timeMs = std::clamp<int64_t>(key.at(0).toInteger(), 0, kLongestDayMs),
-                                   .kind = static_cast<engine::PlayedKey::Kind>(kind),
+            const int64_t at = std::clamp<int64_t>(key.at(0).toInteger(), 0, kLongestDayMs);
+            if (!played.keys.empty() && at < played.keys.back().timeMs) {
+                inOrder = false;
+                break;
+            }
+            played.keys.push_back({.timeMs = at, .kind = static_cast<engine::PlayedKey::Kind>(kind),
                                    .note = std::clamp(key.at(2).toInt(), 0, 127), .velocity = std::clamp(key.at(3).toInt(), 0, 127)});
+        }
+        if (!inOrder) { // (changed by hand, or damaged: never drawn, played or exported with lengths below nothing)
+            ++unreadable;
+            continue;
         }
         kept.push_back({.line = line, .phrase = std::move(played)});
     }
@@ -336,19 +382,21 @@ std::vector<KeyHistory::Kept> KeyHistory::read(const QString& day)
     return kept;
 }
 
-std::optional<KeyHistory::Phrase> KeyHistory::phraseAt(const QString& day, int index)
+core::Result<std::optional<KeyHistory::Phrase>> KeyHistory::phraseAt(const QString& day, int index)
 {
-    std::vector<Kept> kept = read(day);
-    const auto found = std::ranges::find(kept, index, &Kept::line);
-    if (found == kept.end()) return std::nullopt;
-    return std::move(found->phrase);
+    core::Result<std::vector<Kept>> kept = read(day);
+    if (!kept) return tl::unexpected(kept.error());
+    const auto found = std::ranges::find(*kept, index, &Kept::line);
+    if (found == kept->end()) return std::optional<Phrase>();
+    return std::optional<Phrase>(std::move(found->phrase));
 }
 
 QVariantList KeyHistory::phrases(const QString& day, const QString& search)
 {
     QVariantList list;
-    const std::vector<Kept> kept = read(day);
-    for (const Kept& entry : std::views::reverse(kept)) {
+    const core::Result<std::vector<Kept>> kept = read(day);
+    if (!kept) return list; // (the problem is shown: History says it)
+    for (const Kept& entry : std::views::reverse(*kept)) {
         const Phrase& played = entry.phrase;
         const QString chords = played.chords.join(u' ');
         if (!search.isEmpty() && !played.song.contains(search, Qt::CaseInsensitive) &&
@@ -366,8 +414,9 @@ QVariantList KeyHistory::phrases(const QString& day, const QString& search)
 
 QVariantMap KeyHistory::phrase(const QString& day, int index)
 {
-    const std::optional<Phrase> found = phraseAt(day, index);
-    if (!found) return {};
+    const core::Result<std::optional<Phrase>> stored = phraseAt(day, index);
+    if (!stored || !*stored) return {}; // (unreadable: the problem is shown; gone: nothing to draw)
+    const std::optional<Phrase>& found = *stored;
     QVariantList notes;
     QVariantList pedals;
     std::map<int, Key> down; // each key held: its press
@@ -482,8 +531,9 @@ QByteArray KeyHistory::midiFile(const Phrase& played)
 QUrl KeyHistory::suggestedMidiFile(const QString& day, int index)
 {
     const QString folder = QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
-    const std::optional<Phrase> found = phraseAt(day, index);
-    if (!found) return QUrl::fromLocalFile(QDir(folder).filePath(u"keys.mid"_s));
+    const core::Result<std::optional<Phrase>> stored = phraseAt(day, index);
+    if (!stored || !*stored) return QUrl::fromLocalFile(QDir(folder).filePath(u"keys.mid"_s)); // (a name all the same)
+    const std::optional<Phrase>& found = *stored;
     QString title = !found->song.isEmpty() ? found->song : !found->sound.isEmpty() ? found->sound : tr("Keys");
     title.replace(QRegularExpression(uR"([\\/:*?"<>|])"_s), u"-"_s);
     const QString name = u"%1 %2.mid"_s.arg(QDateTime::fromMSecsSinceEpoch(found->startMs).toString(u"yyyy-MM-dd HH-mm"_s), title.trimmed());
@@ -492,11 +542,13 @@ QUrl KeyHistory::suggestedMidiFile(const QString& day, int index)
 
 QString KeyHistory::exportMidi(const QString& day, int index, const QUrl& file)
 {
-    const std::optional<Phrase> found = phraseAt(day, index);
-    if (!found) return tr("That phrase is no longer kept");
+    const core::Result<std::optional<Phrase>> stored = phraseAt(day, index);
+    if (!stored) return stored.error().message;
+    if (!*stored) return tr("That phrase is no longer kept");
+    const Phrase& found = **stored;
     const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
     QSaveFile out(path);
-    const QByteArray bytes = midiFile(*found);
+    const QByteArray bytes = midiFile(found);
     if (!out.open(QIODevice::WriteOnly) || out.write(bytes) != bytes.size() || !out.commit()) {
         const QString why = tr("The MIDI file could not be written to %1: %2").arg(QDir::toNativeSeparators(path), out.errorString());
         qCWarning(lcUi).noquote() << "History:" << why;
@@ -509,8 +561,10 @@ QString KeyHistory::exportMidi(const QString& day, int index, const QUrl& file)
 void KeyHistory::playBack(const QString& day, int index)
 {
     stopPlayBack();
-    std::optional<Phrase> found = phraseAt(day, index);
-    if (!found || found->keys.empty()) return;
+    core::Result<std::optional<Phrase>> stored = phraseAt(day, index);
+    if (!stored) return; // (unreadable: the problem is shown)
+    std::optional<Phrase>& found = *stored;
+    if (!found.has_value() || found->keys.empty()) return; // (gone, or nothing in it to play)
     endPhrase(); // (what the player was playing is kept first)
     m_playKeys = std::move(found->keys);
     m_playNext = 0;
@@ -558,7 +612,7 @@ void KeyHistory::stopPlayBack()
     m_playKeys.clear();
     m_playNext = 0;
     if (!wasPlaying) return;
-    (void)m_engine.takePlayedKeys(); // (the keys played back: never kept)
+    consume(false); // (played along with it: not kept, the pedal still followed)
     emit playingChanged();
 }
 
@@ -595,7 +649,7 @@ void KeyHistory::clearAll()
 {
     stopPlayBack();
     m_now.reset();
-    (void)m_engine.takePlayedKeys();
+    consume(false); // (nothing waiting is kept: the pedal still followed)
     const QDir dir(m_folder);
     for (const QString& name : dir.entryList({u"*.keys.jsonl"_s, u"*.log.jsonl"_s}, QDir::Files)) {
         if (!QFile::remove(dir.filePath(name))) fail(tr("%1 could not be removed").arg(QDir::toNativeSeparators(dir.filePath(name))));

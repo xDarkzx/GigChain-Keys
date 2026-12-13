@@ -251,7 +251,7 @@ double FakeEngine::masterVolume() const
     return m_masterDb;
 }
 
-void FakeEngine::injectNote(int midiChannel, int note, int velocity)
+void FakeEngine::noteIn(int midiChannel, int note, int velocity, bool fromPlayer)
 {
     // The fake engine makes no sound; the note only shows on the keyboard.
     if (note < 0 || note > 127 || velocity < 0 || velocity > 127) return;
@@ -273,10 +273,14 @@ void FakeEngine::injectNote(int midiChannel, int note, int velocity)
     const auto now = std::chrono::steady_clock::now().time_since_epoch();
     const int64_t nowNs = std::chrono::duration_cast<std::chrono::nanoseconds>(now).count();
     if (velocity > 0) m_presses.push_back(KeyPress{.note = note, .velocity = velocity, .timeNs = nowNs});
-    m_played.push_back(PlayedKey{.kind = velocity > 0 ? PlayedKey::Down : PlayedKey::Up, .note = note, .velocity = velocity, .timeNs = nowNs});
+    if (fromPlayer) {
+        m_playedFeed.add(MidiEvent{.status = static_cast<uint8_t>((velocity > 0 ? 0x90 : 0x80) | pressed.channel),
+                                   .data1 = static_cast<uint8_t>(note), .data2 = static_cast<uint8_t>(velocity),
+                                   .fromPlayer = true, .timeNs = nowNs});
+    }
 }
 
-void FakeEngine::injectController(int midiChannel, int controller, int value)
+void FakeEngine::controllerIn(int midiChannel, int controller, int value, bool fromPlayer)
 {
     if (midiChannel < 1 || midiChannel > 16 || controller < 0 || controller > 127 || value < 0 || value > 127) {
         qCWarning(lcEngine) << "Ignored a controller out of range: channel" << midiChannel << "controller" << controller << "value" << value;
@@ -286,8 +290,16 @@ void FakeEngine::injectController(int midiChannel, int controller, int value)
     const MidiTrigger knob{.kind = MidiTrigger::ControlChange, .channel = static_cast<uint8_t>(midiChannel - 1),
                            .number = static_cast<uint8_t>(controller)};
     if (value >= 64) m_learned = knob; // a button pressed (as the real engine's learnable)
+    bool taken = false; // (by a mixer knob: a control, never history)
     for (std::size_t i = 0; i < m_appKnobs.size(); ++i) {
-        if (m_appKnobs.at(i) == knob) m_appKnobValues.at(i) = value;
+        if (m_appKnobs.at(i) != knob) continue;
+        m_appKnobValues.at(i) = value;
+        taken = true;
+    }
+    if (fromPlayer && !taken) {
+        const auto nowNs = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+        m_playedFeed.add(MidiEvent{.status = static_cast<uint8_t>(0xB0 | knob.channel), .data1 = knob.number,
+                                   .data2 = static_cast<uint8_t>(value), .fromPlayer = true, .timeNs = nowNs});
     }
 }
 
@@ -302,8 +314,8 @@ core::Result<void> FakeEngine::injectMidi(const QString& keyboard, const QByteAr
                                << QString::fromLatin1(bytes.toHex(' '));
     const int type = event->status & 0xF0;
     const int channel = (event->status & 0x0F) + 1;
-    if (type == 0x90 || type == 0x80) injectNote(channel, event->data1, type == 0x90 ? event->data2 : 0);
-    if (type == 0xB0) injectController(channel, event->data1, event->data2);
+    if (type == 0x90 || type == 0x80) noteIn(channel, event->data1, type == 0x90 ? event->data2 : 0, true);
+    if (type == 0xB0) controllerIn(channel, event->data1, event->data2, true);
     return {};
 }
 

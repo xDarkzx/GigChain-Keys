@@ -822,7 +822,7 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     <name>Engine</name>
     <message>
         <source>No MIDI output named &quot;%1&quot;: is the synth plugged in and on?</source>
-        <translation>Aucune sortie MIDI nommée « %1 » : le synthé est-il branché et allumé ?</translation>
+        <translation>Aucune sortie MIDI nommée «&#xa0;%1&#xa0;» : le synthé est-il branché et allumé ?</translation>
     </message>
     <message>
         <source>Could not open the MIDI output %1 (another program, or the MIDI clock, may be using it): %2</source>
@@ -910,7 +910,7 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     </message>
     <message>
         <source>No MIDI output named &quot;%1&quot; to send the clock to</source>
-        <translation>Aucune sortie MIDI nommée « %1 » où envoyer l’horloge</translation>
+        <translation>Aucune sortie MIDI nommée «&#xa0;%1&#xa0;» où envoyer l’horloge</translation>
     </message>
     <message>
         <source>Could not send the MIDI clock to %1: %2</source>
@@ -954,7 +954,7 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     </message>
     <message>
         <source>%1 holds several plugins in one file (a &quot;shell&quot;, as Waves&apos;): not supported yet</source>
-        <translation>%1 contient plusieurs plugins dans un seul fichier (un « shell », comme chez Waves) : pas encore pris en charge</translation>
+        <translation>%1 contient plusieurs plugins dans un seul fichier (un «&#xa0;shell&#xa0;», comme chez Waves) : pas encore pris en charge</translation>
     </message>
     <message>
         <source>%1 cannot process audio</source>
@@ -1134,7 +1134,7 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     </message>
     <message>
         <source>No audio output named &quot;%1&quot; (%2)</source>
-        <translation>Aucune sortie audio nommée « %1 » (%2)</translation>
+        <translation>Aucune sortie audio nommée «&#xa0;%1&#xa0;» (%2)</translation>
     </message>
     <message>
         <source>This computer has no default audio output</source>
@@ -1150,7 +1150,7 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     </message>
     <message>
         <source>No audio input named &quot;%1&quot; (%2)</source>
-        <translation>Aucune entrée audio nommée « %1 » (%2)</translation>
+        <translation>Aucune entrée audio nommée «&#xa0;%1&#xa0;» (%2)</translation>
     </message>
     <message>
         <source>Could not open %1 with the inputs of %2 (%3): %4</source>
@@ -1270,11 +1270,11 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     </message>
     <message>
         <source>Unknown setting &quot;%1&quot; at line %2</source>
-        <translation>Réglage inconnu « %1 » à la ligne %2</translation>
+        <translation>Réglage inconnu «&#xa0;%1&#xa0;» à la ligne %2</translation>
     </message>
     <message>
         <source>&quot;%1=%2&quot; at line %3 is not a value it can take</source>
-        <translation>« %1=%2 » à la ligne %3 n’est pas une valeur acceptée</translation>
+        <translation>«&#xa0;%1=%2&#xa0;» à la ligne %3 n’est pas une valeur acceptée</translation>
     </message>
     <message>
         <source>Piano not found: %1</source>
@@ -1919,6 +1919,18 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     <message>
         <source>A MIDI file to open in a DAW or notation app</source>
         <translation>Un fichier MIDI à ouvrir dans un DAW ou un logiciel de partition</translation>
+    </message>
+    <message>
+        <source>Remove…</source>
+        <translation>Retirer…</translation>
+    </message>
+    <message>
+        <source>Remove this phrase?</source>
+        <translation>Retirer cette phrase ?</translation>
+    </message>
+    <message>
+        <source>The phrase played at %1 is removed from your history. This cannot be undone.</source>
+        <translation>La phrase jouée à %1 est retirée de votre historique. Impossible d’annuler.</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -5016,6 +5028,10 @@ Tapez-les ou collez-les dans l’onglet Grille.</translation>
     <message>
         <source>Troubleshooting</source>
         <translation>Dépannage</translation>
+    </message>
+    <message>
+        <source>History: everything you played…</source>
+        <translation>Historique : tout ce que vous avez joué…</translation>
     </message>
     <message>
         <source>Get free instruments…</source>

@@ -1935,12 +1935,24 @@ Taruh chord dalam [kurung siku] tepat sebelum kata tempat chord berganti.</trans
         <translation>File MIDI untuk dibuka di DAW atau aplikasi notasi</translation>
     </message>
     <message>
+        <source>Remove…</source>
+        <translation>Hapus…</translation>
+    </message>
+    <message>
+        <source>Remove this phrase?</source>
+        <translation>Hapus frasa ini?</translation>
+    </message>
+    <message>
+        <source>The phrase played at %1 is removed from your history. This cannot be undone.</source>
+        <translation>Frasa yang dimainkan pukul %1 akan dihapus dari riwayatmu. Ini tidak bisa dibatalkan.</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>Hapus</translation>
     </message>
     <message>
         <source>Nothing logged this day. The songs and sounds you switch to, and any warnings, show here with their times.</source>
-        <translation>Tidak ada catatan hari ini. Lagu dan suara yang kamu pilih, dan peringatan apa pun, muncul di sini beserta waktunya.</translation>
+        <translation>Tidak ada catatan pada hari tersebut. Lagu dan suara yang kamu pilih, dan peringatan apa pun, muncul di sini beserta waktunya.</translation>
     </message>
     <message>
         <source>Keep what I play</source>
@@ -5056,6 +5068,10 @@ Ketik atau tempel di tab Chart.</translation>
     <message>
         <source>Troubleshooting</source>
         <translation>Pemecahan masalah</translation>
+    </message>
+    <message>
+        <source>History: everything you played…</source>
+        <translation>Riwayat: semua yang kamu mainkan…</translation>
     </message>
     <message>
         <source>Get free instruments…</source>

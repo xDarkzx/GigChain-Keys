@@ -1912,6 +1912,18 @@ Pon un acorde entre [corchetes] justo antes de la palabra en la que cambia.</tra
         <translation>Un archivo MIDI para abrir en un DAW o en un programa de partituras</translation>
     </message>
     <message>
+        <source>Remove…</source>
+        <translation>Quitar…</translation>
+    </message>
+    <message>
+        <source>Remove this phrase?</source>
+        <translation>¿Quitar esta frase?</translation>
+    </message>
+    <message>
+        <source>The phrase played at %1 is removed from your history. This cannot be undone.</source>
+        <translation>La frase que tocaste a las %1 se quita de tu historial. No se puede deshacer.</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>Quitar</translation>
     </message>
@@ -4989,6 +5001,10 @@ Escríbelos o pégalos en la pestaña Chart.</translation>
     <message>
         <source>Troubleshooting</source>
         <translation>Solución de problemas</translation>
+    </message>
+    <message>
+        <source>History: everything you played…</source>
+        <translation>Historial: todo lo que tocaste…</translation>
     </message>
     <message>
         <source>Get free instruments…</source>

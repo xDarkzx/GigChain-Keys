@@ -12,9 +12,17 @@ Everything stays on your computer. Nothing is sent anywhere.
 The chord display in the top bar names the chord you hold. **Hover over it**
 to see a small keyboard with the keys you played last lit up.
 
-**Click it** to open **History**.
+**Click it** to open **History**. In a narrow window, where the chord display
+is hidden, it is in the **Help** menu (the **i** button): **History:
+everything you played…**
 
 ## What you played
+
+History keeps only what you play: every keyboard and MIDI channel, and the
+on-screen keyboard. It never keeps a key or button you set to do something
+(switch songs, start the loop), or the notes the app plays itself (Practice
+playing a song for you to listen to, a phrase played back). Each keyboard's sustain pedal
+counts for the keys played on it.
 
 History keeps your playing a phrase at a time. A phrase ends once nothing has
 been held for 3 seconds (with the sustain pedal down, 10 seconds), so a
@@ -35,7 +43,7 @@ Click a phrase to see it:
   while it plays is not kept). **Stop** stops it.
 - **Save as MIDI…** saves it as a MIDI file (at the song's tempo) to open in
   a DAW or a notation app, to learn it or record it properly.
-- **Remove** deletes that phrase.
+- **Remove…** deletes that phrase, after asking (it cannot be undone).
 
 ## Gig log
 

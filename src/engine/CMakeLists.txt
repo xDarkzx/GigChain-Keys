@@ -47,6 +47,8 @@ add_library(gigchain_engine STATIC
     internal/Vst3RunLoop.h
     internal/MidiInput.h
     internal/MidiInput.cpp
+    internal/PlayedKeyFeed.h
+    internal/PlayedKeyFeed.cpp
     internal/MidiSetup.cpp
     internal/PluginCatalog.h
     internal/PluginCatalog.cpp
