@@ -22,6 +22,7 @@ The same guide is built into the app: press **F1**, or click **Help → User gui
 
 - [Perform mode](perform.md)
 - [Loop station](looper.md)
+- [History: what you played](history.md): see, hear and save what you played; the gig log
 
 ## Practice
 

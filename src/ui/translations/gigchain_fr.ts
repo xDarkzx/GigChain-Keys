@@ -970,7 +970,7 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     <name>Engine</name>
     <message>
         <source>No MIDI output named &quot;%1&quot;: is the synth plugged in and on?</source>
-        <translation>Aucune sortie MIDI nommée « %1 » : le synthé est-il branché et allumé ?</translation>
+        <translation>Aucune sortie MIDI nommée «&#xa0;%1&#xa0;» : le synthé est-il branché et allumé ?</translation>
     </message>
     <message>
         <source>Could not open the MIDI output %1 (another program, or the MIDI clock, may be using it): %2</source>
@@ -1058,7 +1058,7 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     </message>
     <message>
         <source>No MIDI output named &quot;%1&quot; to send the clock to</source>
-        <translation>Aucune sortie MIDI nommée « %1 » où envoyer l’horloge</translation>
+        <translation>Aucune sortie MIDI nommée «&#xa0;%1&#xa0;» où envoyer l’horloge</translation>
     </message>
     <message>
         <source>Could not send the MIDI clock to %1: %2</source>
@@ -1102,7 +1102,7 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     </message>
     <message>
         <source>%1 holds several plugins in one file (a &quot;shell&quot;, as Waves&apos;): not supported yet</source>
-        <translation>%1 contient plusieurs plugins dans un seul fichier (un « shell », comme chez Waves) : pas encore pris en charge</translation>
+        <translation>%1 contient plusieurs plugins dans un seul fichier (un «&#xa0;shell&#xa0;», comme chez Waves) : pas encore pris en charge</translation>
     </message>
     <message>
         <source>%1 cannot process audio</source>
@@ -1282,7 +1282,7 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     </message>
     <message>
         <source>No audio output named &quot;%1&quot; (%2)</source>
-        <translation>Aucune sortie audio nommée « %1 » (%2)</translation>
+        <translation>Aucune sortie audio nommée «&#xa0;%1&#xa0;» (%2)</translation>
     </message>
     <message>
         <source>This computer has no default audio output</source>
@@ -1298,7 +1298,7 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     </message>
     <message>
         <source>No audio input named &quot;%1&quot; (%2)</source>
-        <translation>Aucune entrée audio nommée « %1 » (%2)</translation>
+        <translation>Aucune entrée audio nommée «&#xa0;%1&#xa0;» (%2)</translation>
     </message>
     <message>
         <source>Could not open %1 with the inputs of %2 (%3): %4</source>
@@ -1418,11 +1418,11 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     </message>
     <message>
         <source>Unknown setting &quot;%1&quot; at line %2</source>
-        <translation>Réglage inconnu « %1 » à la ligne %2</translation>
+        <translation>Réglage inconnu «&#xa0;%1&#xa0;» à la ligne %2</translation>
     </message>
     <message>
         <source>&quot;%1=%2&quot; at line %3 is not a value it can take</source>
-        <translation>« %1=%2 » à la ligne %3 n’est pas une valeur acceptée</translation>
+        <translation>«&#xa0;%1=%2&#xa0;» à la ligne %3 n’est pas une valeur acceptée</translation>
     </message>
     <message>
         <source>Piano not found: %1</source>
@@ -1997,6 +1997,155 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     <message>
         <source>Show that window</source>
         <translation>Afficher cette fenêtre</translation>
+    </message>
+</context>
+<context>
+    <name>KeyHistoryWindow</name>
+    <message>
+        <source>Today</source>
+        <translation>Aujourd’hui</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>Historique</translation>
+    </message>
+    <message>
+        <source>What you played</source>
+        <translation>Ce que vous avez joué</translation>
+    </message>
+    <message>
+        <source>Gig log</source>
+        <translation>Journal du concert</translation>
+    </message>
+    <message>
+        <source>Find a song, sound or chord</source>
+        <translation>Chercher un morceau, un son ou un accord</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n note(s)</source>
+        <translation>
+            <numerusform>%n note</numerusform>
+            <numerusform>%n notes</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>Nothing is kept: tick Keep what I play below.</source>
+        <translation>Rien n’est gardé : cochez Garder ce que je joue ci-dessous.</translation>
+    </message>
+    <message>
+        <source>Nothing played matches.</source>
+        <translation>Rien de joué ne correspond.</translation>
+    </message>
+    <message>
+        <source>Nothing played yet. Play something: it shows here a few seconds after you stop.</source>
+        <translation>Rien de joué pour l’instant. Jouez : cela s’affiche ici quelques secondes après votre arrêt.</translation>
+    </message>
+    <message>
+        <source>Song: %1  ·  Sound: %2  ·  %3 BPM</source>
+        <translation>Morceau : %1  ·  Son : %2  ·  %3 BPM</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Arrêter</translation>
+    </message>
+    <message>
+        <source>Play it back</source>
+        <translation>Rejouer</translation>
+    </message>
+    <message>
+        <source>Plays it through the sound chosen now</source>
+        <translation>Le joue avec le son choisi maintenant</translation>
+    </message>
+    <message>
+        <source>Save as MIDI…</source>
+        <translation>Enregistrer en MIDI…</translation>
+    </message>
+    <message>
+        <source>A MIDI file to open in a DAW or notation app</source>
+        <translation>Un fichier MIDI à ouvrir dans un DAW ou un logiciel de partition</translation>
+    </message>
+    <message>
+        <source>Remove…</source>
+        <translation>Retirer…</translation>
+    </message>
+    <message>
+        <source>Remove this phrase?</source>
+        <translation>Retirer cette phrase ?</translation>
+    </message>
+    <message>
+        <source>The phrase played at %1 is removed from your history. This cannot be undone.</source>
+        <translation>La phrase jouée à %1 est retirée de votre historique. Impossible d’annuler.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <source>Nothing logged this day. The songs and sounds you switch to, and any warnings, show here with their times.</source>
+        <translation>Rien de noté ce jour-là. Les morceaux et sons choisis, et les avertissements, s’affichent ici avec leur heure.</translation>
+    </message>
+    <message>
+        <source>Keep what I play</source>
+        <translation>Garder ce que je joue</translation>
+    </message>
+    <message>
+        <source>for</source>
+        <translation>pendant</translation>
+    </message>
+    <message>
+        <source>Always</source>
+        <translation>Toujours</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s)</source>
+        <translation>
+            <numerusform>%n jour</numerusform>
+            <numerusform>%n jours</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Only ever on this computer.</source>
+        <translation>Uniquement sur cet ordinateur.</translation>
+    </message>
+    <message>
+        <source>Clear all…</source>
+        <translation>Tout effacer…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>Save as MIDI</source>
+        <translation>Enregistrer en MIDI</translation>
+    </message>
+    <message>
+        <source>MIDI files (*.mid)</source>
+        <translation>Fichiers MIDI (*.mid)</translation>
+    </message>
+    <message>
+        <source>Saved: %1</source>
+        <translation>Enregistré : %1</translation>
+    </message>
+    <message>
+        <source>Clear all history?</source>
+        <translation>Effacer tout l’historique ?</translation>
+    </message>
+    <message>
+        <source>Everything you played and the whole gig log, every day, is removed. This cannot be undone.</source>
+        <translation>Tout ce que vous avez joué et tout le journal du concert, chaque jour, sont supprimés. Impossible d’annuler.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
+        <translation>Tout effacer</translation>
     </message>
 </context>
 <context>
@@ -4810,6 +4959,18 @@ Tapez-les ou collez-les dans l’onglet Grille.</translation>
         <translation>%1 · %2/%3</translation>
     </message>
     <message>
+        <source>The keys you played last</source>
+        <translation>Les touches jouées en dernier</translation>
+    </message>
+    <message>
+        <source>The chord the keys you hold make</source>
+        <translation>L’accord des touches tenues</translation>
+    </message>
+    <message>
+        <source>Click to see everything you played (History)</source>
+        <translation>Cliquez pour voir tout ce que vous avez joué (Historique)</translation>
+    </message>
+    <message>
         <source>Back to the start of the backing track</source>
         <translation>Retour au début de la piste d’accompagnement</translation>
     </message>
@@ -5035,6 +5196,10 @@ Tapez-les ou collez-les dans l’onglet Grille.</translation>
     <message>
         <source>Troubleshooting</source>
         <translation>Dépannage</translation>
+    </message>
+    <message>
+        <source>History: everything you played…</source>
+        <translation>Historique : tout ce que vous avez joué…</translation>
     </message>
     <message>
         <source>Get free instruments…</source>
@@ -5857,6 +6022,56 @@ Tapez-les ou collez-les dans l’onglet Grille.</translation>
     <message>
         <source>Chords in the song&apos;s key: off (single keys)</source>
         <translation>Accords dans la tonalité du morceau : désactivé (notes seules)</translation>
+    </message>
+</context>
+<context>
+    <name>gigchain::ui::KeyHistory</name>
+    <message>
+        <source>The history folder could not be made: %1</source>
+        <translation>Le dossier de l’historique n’a pas pu être créé : %1</translation>
+    </message>
+    <message>
+        <source>Sound: %1</source>
+        <translation>Son : %1</translation>
+    </message>
+    <message>
+        <source>Song: %1, sound: %2</source>
+        <translation>Morceau : %1, son : %2</translation>
+    </message>
+    <message>
+        <source>The history could not be written to %1: %2</source>
+        <translation>L’historique n’a pas pu être écrit dans %1 : %2</translation>
+    </message>
+    <message>
+        <source>The history of %1 could not be read: %2</source>
+        <translation>L’historique du %1 n’a pas pu être lu : %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n phrase(s) of %1 could not be read (the file was changed or cut short)</source>
+        <translation>
+            <numerusform>%n phrase du %1 n’a pas pu être lue (le fichier a été modifié ou coupé)</numerusform>
+            <numerusform>%n phrases du %1 n’ont pas pu être lues (le fichier a été modifié ou coupé)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The gig log of %1 could not be read: %2</source>
+        <translation>Le journal du concert du %1 n’a pas pu être lu : %2</translation>
+    </message>
+    <message>
+        <source>Keys</source>
+        <translation>Touches</translation>
+    </message>
+    <message>
+        <source>That phrase is no longer kept</source>
+        <translation>Cette phrase n’est plus gardée</translation>
+    </message>
+    <message>
+        <source>The MIDI file could not be written to %1: %2</source>
+        <translation>Le fichier MIDI n’a pas pu être écrit dans %1 : %2</translation>
+    </message>
+    <message>
+        <source>%1 could not be removed</source>
+        <translation>%1 n’a pas pu être supprimé</translation>
     </message>
 </context>
 <context>

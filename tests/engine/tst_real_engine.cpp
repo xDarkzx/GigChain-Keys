@@ -1886,6 +1886,80 @@ private slots:
         engine.injectNote(10, 36, 0);
     }
 
+    // For the history: each key the player pressed and let go and the sustain
+    // pedal (a half pedal's many values: one press), timed as it came (not as
+    // the audio thread heard it), in order; a queue of its own, so a warm-up
+    // taking its presses takes none of these.
+    void playedKeysKeepPressesReleasesAndThePedal()
+    {
+        auto created = createQuietEngine();
+        if (!created && created.error().code == core::ErrorCode::DeviceUnavailable) QSKIP("No audio device");
+        QVERIFY(created.has_value());
+        IEngine& engine = **created;
+        (void)engine.takePlayedKeys();
+        engine.playKey(1, 60, 90);
+        QVERIFY(engine.injectMidi({}, QByteArray::fromHex("B04050")).has_value()); // pedal down (80)
+        QVERIFY(engine.injectMidi({}, QByteArray::fromHex("B04070")).has_value()); // further down: no new press
+        QVERIFY(engine.injectMidi({}, QByteArray::fromHex("B00107")).has_value()); // the mod wheel: not kept
+        QTest::qSleep(5);
+        engine.playKey(1, 60, 0);
+        QVERIFY(engine.injectMidi({}, QByteArray::fromHex("B04000")).has_value()); // pedal up
+        (void)engine.takeKeyPresses(); // (the warm-ups' queue: these stay)
+        std::vector<PlayedKey> played;
+        QVERIFY(waitUntil(engine, [&] {
+            std::ranges::copy(engine.takePlayedKeys(), std::back_inserter(played));
+            return played.size() >= 4;
+        }));
+        QCOMPARE(played.size(), std::size_t{4});
+        QCOMPARE(played.at(0).kind, PlayedKey::Down);
+        QCOMPARE(played.at(0).note, 60);
+        QCOMPARE(played.at(0).velocity, 90);
+        QCOMPARE(played.at(1).kind, PlayedKey::PedalDown);
+        QCOMPARE(played.at(2).kind, PlayedKey::Up);
+        QCOMPARE(played.at(2).note, 60);
+        QCOMPARE(played.at(3).kind, PlayedKey::PedalUp);
+        QVERIFY(played.at(2).timeNs - played.at(0).timeNs >= 4'000'000);
+        pump(engine, 50);
+        QVERIFY(engine.takePlayedKeys().empty()); // taken once
+    }
+
+    // The history keeps the player's keys only: never the app's own notes (a
+    // phrase played back, Practice's chords: injectNote), and never a key
+    // learned as a control (played back, it would press that control again).
+    void playedKeysAreThePlayersOnlyNeverAControl()
+    {
+        auto created = createQuietEngine();
+        if (!created && created.error().code == core::ErrorCode::DeviceUnavailable) QSKIP("No audio device");
+        QVERIFY(created.has_value());
+        IEngine& engine = **created;
+        ControlTriggers triggers{};
+        triggers.at(static_cast<std::size_t>(ControlAction::NextSong)) = MidiTrigger{.kind = MidiTrigger::Note, .channel = 0, .number = 36};
+        engine.setControlTriggers(triggers);
+        (void)engine.takePlayedKeys();
+        (void)engine.takeControlActions();
+        engine.injectNote(1, 48, 90); // the app's own
+        engine.injectNote(1, 48, 0);
+        QVERIFY(engine.injectMidi({}, QByteArray::fromHex("902464")).has_value()); // the learned key: Next Song
+        QVERIFY(engine.injectMidi({}, QByteArray::fromHex("802400")).has_value());
+        engine.playKey(1, 60, 90); // the player's: the one kept
+        engine.playKey(1, 60, 0);
+        std::vector<PlayedKey> played;
+        std::vector<ControlAction> actions;
+        QVERIFY(waitUntil(engine, [&] {
+            std::ranges::copy(engine.takePlayedKeys(), std::back_inserter(played));
+            std::ranges::copy(engine.takeControlActions(), std::back_inserter(actions));
+            return played.size() >= 2 && !actions.empty();
+        }));
+        pump(engine, 50);
+        std::ranges::copy(engine.takePlayedKeys(), std::back_inserter(played));
+        QCOMPARE(actions, std::vector<ControlAction>{ControlAction::NextSong}); // (the control did press)
+        QCOMPARE(played.size(), std::size_t{2});
+        QCOMPARE(played.at(0).note, 60);
+        QCOMPARE(played.at(0).kind, PlayedKey::Down);
+        QCOMPARE(played.at(1).note, 60);
+        QCOMPARE(played.at(1).kind, PlayedKey::Up);
+    }
+
     // Each key pressed is kept with when it came (to the millisecond, for
     // scoring a warm-up), once; a key let go is not a press.
     void keyPressesAreTimed()

@@ -4,6 +4,8 @@ gigchain_add_test(tst_render_graph SOURCES tst_render_graph.cpp LIBS gigchain::e
 target_include_directories(tst_render_graph PRIVATE ${PROJECT_SOURCE_DIR}/src/engine/internal)
 gigchain_add_test(tst_midi_effects SOURCES tst_midi_effects.cpp LIBS gigchain::engine)
 target_include_directories(tst_midi_effects PRIVATE ${PROJECT_SOURCE_DIR}/src/engine/internal)
+gigchain_add_test(tst_played_key_feed SOURCES tst_played_key_feed.cpp LIBS gigchain::engine)
+target_include_directories(tst_played_key_feed PRIVATE ${PROJECT_SOURCE_DIR}/src/engine/internal)
 gigchain_add_test(tst_loop_station SOURCES tst_loop_station.cpp LIBS gigchain::engine)
 target_include_directories(tst_loop_station PRIVATE ${PROJECT_SOURCE_DIR}/src/engine/internal)
 gigchain_add_test(tst_song_transport SOURCES tst_song_transport.cpp LIBS gigchain::engine)

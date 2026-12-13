@@ -102,7 +102,9 @@ public:
     // The open ones that play (not a keyboard's buttons and knobs only).
     [[nodiscard]] QStringList playingPortNames() const;
 
-    // Audio thread: moves pending events into `out`, returns how many.
+    // Audio thread: moves pending events into `out`, returns how many. A
+    // playing keyboard's are the player's (MidiEvent::fromPlayer), each with
+    // when it came (MidiEvent::timeNs).
     std::size_t drain(std::span<MidiEvent> out) noexcept;
 
     // Any thread: a key pressed (the keyboard's, or one played from the

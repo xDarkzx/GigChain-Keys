@@ -42,6 +42,7 @@ ToolBar {
     signal aboutRequested()
     signal supportRequested()
     signal freeInstrumentsRequested()
+    signal historyRequested() // the chord display clicked: what was played
 
     implicitHeight: 48
     // This bar is the window's title bar: drag it to move the window,
@@ -65,11 +66,11 @@ ToolBar {
     // until the row fits (measured, not guessed), so the buttons that matter
     // stay: 1 the CPU/RAM/MIDI display, 2 Undo/Redo, 3 Tap, 4 where the song
     // is, 5 the backing track's clock and markers, 6 Rec, 7 the Loops label
-    // (its icon stays). Panic, the modes, the tempo, the toggles, Settings,
-    // Help and the window's buttons never go.
+    // (its icon stays), 8 the chord held. Panic, the modes, the tempo, the
+    // toggles, Settings, Help and the window's buttons never go.
     property int squeeze: 0
     property real loopsFullWidth: 0 // the Loops button with its label
-    readonly property int squeezeStages: 7
+    readonly property int squeezeStages: 8
 
     // What one stage gives back when it steps aside (0: it is not there anyway).
     function stageRoom(stage) {
@@ -82,6 +83,7 @@ ToolBar {
         case 5: return transport.visible ? trackClock.width + markerButton.implicitWidth - 2 : 0
         case 6: return bar.engineStatus.recording ? 0 : recordButton.implicitWidth + gap
         case 7: return Math.max(0, bar.loopsFullWidth - loopsMenuButton.implicitHeight)
+        case 8: return chordLcd.width + gap
         }
         return 0
     }
@@ -394,6 +396,68 @@ ToolBar {
                     font.pixelSize: Theme.smallFontSize
                     font.bold: true
                     font.family: "Consolas"
+                }
+            }
+        }
+
+        // The chord the keys held make ("Cmaj7", "D/F#"); let go, the last
+        // one stays, dimmed, until the next is played.
+        LcdPanel {
+            id: chordLcd
+            visible: bar.squeeze < 8
+            implicitWidth: 84
+            implicitHeight: Theme.controlHeight
+            Text {
+                objectName: "chordHeld"
+                readonly property string now: bar.engineStatus.chordHeld
+                readonly property bool held: now !== ""
+                property string last: ""
+                onNowChanged: if (now !== "") last = now
+                anchors.fill: parent
+                anchors.margins: 4
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+                text: last
+                color: held ? Theme.chord : Theme.lcdTextDim
+                font.pixelSize: Theme.fontSize + 2
+                font.bold: true
+                font.family: "Consolas"
+            }
+            // Hovered: the keys it was played with; clicked: everything played (History).
+            HoverHandler {
+                id: chordHover
+                cursorShape: Qt.PointingHandCursor
+            }
+            // A fingertip's height to tap (the toolbar's own), the display's look unchanged.
+            Item {
+                objectName: "chordHistoryTap"
+                anchors.centerIn: parent
+                width: parent.width
+                height: Math.max(parent.height, Theme.touchTarget)
+                TapHandler { onTapped: bar.historyRequested() }
+            }
+            ToolTip {
+                objectName: "chordKeysTip"
+                visible: chordHover.hovered
+                delay: 300
+                contentItem: Column {
+                    spacing: 6
+                    Label {
+                        text: bar.engineStatus.lastKeys.length > 0
+                              ? qsTr("The keys you played last")
+                              : qsTr("The chord the keys you hold make")
+                        color: Theme.text
+                        font.bold: true
+                    }
+                    KeysPicture {
+                        visible: bar.engineStatus.lastKeys.length > 0
+                        notes: bar.engineStatus.lastKeys
+                    }
+                    Label {
+                        text: qsTr("Click to see everything you played (History)")
+                        color: Theme.textDim
+                    }
                 }
             }
         }
@@ -935,6 +999,13 @@ ToolBar {
                 StageMenuItem { text: qsTr("Keyboard shortcuts"); onTriggered: bar.helpRequested("shortcuts") }
                 StageMenuItem { text: qsTr("Troubleshooting"); onTriggered: bar.helpRequested("troubleshooting") }
                 MenuSeparator { contentItem: Rectangle { implicitHeight: 1; color: Theme.stripBorder } }
+                // (Here as well as the chord display, which a narrow window hides.)
+                StageMenuItem {
+                    objectName: "historyItem"
+                    implicitHeight: Theme.touchTarget
+                    text: qsTr("History: everything you played…")
+                    onTriggered: bar.historyRequested()
+                }
                 StageMenuItem {
                     objectName: "freeInstrumentsItem"
                     text: qsTr("Get free instruments…")

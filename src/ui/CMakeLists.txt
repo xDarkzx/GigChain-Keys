@@ -14,6 +14,7 @@ qt_add_qml_module(gigchain_ui
         cpp/SelectedChannel.h cpp/SelectedChannel.cpp
         cpp/PluginListModel.h cpp/PluginListModel.cpp
         cpp/EngineStatus.h cpp/EngineStatus.cpp
+        cpp/KeyHistory.h cpp/KeyHistory.cpp
         cpp/LoopController.h cpp/LoopController.cpp
         cpp/Notifications.h cpp/Notifications.cpp
         cpp/SettingsController.h cpp/SettingsController.cpp
@@ -107,6 +108,8 @@ qt_add_qml_module(gigchain_ui
         StageSpinBox.qml
         StageSplitHandle.qml
         KeyboardView.qml
+        KeysPicture.qml
+        KeyHistoryWindow.qml
         WindowControls.qml
         WindowResizeEdges.qml
         SectionHeader.qml

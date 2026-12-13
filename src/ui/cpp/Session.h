@@ -12,6 +12,7 @@
 #include "MixerLayout.h"
 #include "SustainPadsController.h"
 #include "EngineStatus.h"
+#include "KeyHistory.h"
 #include "LoopController.h"
 #include "PanelController.h"
 #include "PluginListModel.h"
@@ -79,6 +80,7 @@ private:
     WarmupController m_warmup;     // its warm-ups (after the player they load)
     StayAwake m_stayAwake;         // the screen kept on while the sound runs (#92)
     AiControl m_aiControl;         // AI apps let in through the MCP bridge (off unless ticked)
+    KeyHistory m_keyHistory;       // what was played, and the gig log (last: it reads the document on quitting)
 };
 
 } // namespace gigchain::ui

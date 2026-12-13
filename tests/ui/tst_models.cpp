@@ -755,11 +755,13 @@ private slots:
 
         status.setMasterVolumeDb(-6.0);
         QCOMPARE(m_engine->master, -6.0);
+        // The on-screen keyboard is the player's own: played as a key (kept in the history), never as the app's note.
         status.playNote(60, true);
         status.playNote(60, false);
-        QCOMPARE(m_engine->notes.size(), std::size_t{2});
-        QCOMPARE(m_engine->notes[0][2], 100);
-        QCOMPARE(m_engine->notes[1][2], 0);
+        QCOMPARE(m_engine->keysPlayed.size(), std::size_t{2});
+        QCOMPARE(m_engine->keysPlayed.at(0).at(2), 100);
+        QCOMPARE(m_engine->keysPlayed.at(1).at(2), 0);
+        QVERIFY(m_engine->notes.empty());
     }
 };
 

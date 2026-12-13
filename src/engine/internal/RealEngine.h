@@ -9,6 +9,7 @@
 #include "GlidingGain.h"
 #include "HardwareSender.h"
 #include "PerformanceRecorder.h"
+#include "PlayedKeyFeed.h"
 #include "MidiClockOut.h"
 #include "MidiInput.h"
 #include "MidiMonitor.h"
@@ -118,12 +119,14 @@ public:
     [[nodiscard]] bool masterMuted() const override { return m_masterMuted; }
     [[nodiscard]] double masterVolume() const override { return m_masterDb; }
     void injectNote(int midiChannel, int note, int velocity) override;
+    void playKey(int midiChannel, int note, int velocity) override;
     void injectController(int midiChannel, int controller, int value) override;
     core::Result<void> injectMidi(const QString& keyboard, const QByteArray& bytes) override;
     void scheduleNote(int midiChannel, int note, int velocity, double quarter) override;
     void clearScheduledNotes() override;
     [[nodiscard]] BeatClock beatClock() const override;
     std::vector<KeyPress> takeKeyPresses() override { return m_midi.takePresses(); }
+    std::vector<PlayedKey> takePlayedKeys() override;
     std::vector<Notice> poll() override;
     [[nodiscard]] QString statusText() const override;
     [[nodiscard]] std::vector<AudioOutput> audioOutputs() const override;
@@ -287,6 +290,11 @@ private:
     void serviceLoops(std::vector<Notice>& notices);
     // The slot a channel's loop is in; -1 when none.
     [[nodiscard]] int loopSlot(const core::ChannelId& channel) const;
+    // injectNote and playKey: `fromPlayer` marks it for the history.
+    void queueNote(int midiChannel, int note, int velocity, bool fromPlayer);
+    // Audio thread: the block's events the player played (the controls
+    // already out), to the history's queue.
+    void sendPlayed(std::span<const MidiEvent> events) noexcept;
     // Frames in a bar at the tempo and time now.
     [[nodiscard]] double barFrames() const;
 
@@ -296,6 +304,11 @@ private:
     std::unique_ptr<QMediaDevices> m_mediaDevices;
     MidiInput m_midi;
     MidiQueue m_injected; // main thread -> audio thread
+    // Audio thread -> main thread: what the player played, once the learned
+    // controls are out (the history's feed, takePlayedKeys).
+    MidiQueue m_playedOut;
+    std::atomic<std::size_t> m_playedOutLost{0}; // not queued (it was full), since last taken
+    PlayedKeyFeed m_playedFeed{kMostPlayedKeys}; // (main thread)
     ScheduledNotes m_scheduled; // main thread -> audio thread: notes on their beat
     GraphExchange m_exchange;
     std::vector<PluginInfo> m_plugins;

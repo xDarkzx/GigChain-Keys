@@ -36,6 +36,15 @@ constexpr std::size_t kMaxTails = 8;
 // The slowest tempo taken (the fastest is core::limits::kMaxTempo).
 constexpr double kMinTempo = 20.0;
 
+// The steady clock, as MIDI input times its events (ns).
+int64_t steadyNowNs() noexcept
+{
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+// The history's queue holds as many as its feed keeps between takes.
+static_assert(MidiQueue::capacity() == static_cast<int>(IEngine::kMostPlayedKeys));
+
 // The user's plugin folders that can be looked in: each once, cleaned. One
 // that is missing, or a whole drive (every program on it would be read as a
 // plugin), is left out and logged.
@@ -996,6 +1005,16 @@ void RealEngine::setMasterMute(bool mute)
 
 void RealEngine::injectNote(int midiChannel, int note, int velocity)
 {
+    queueNote(midiChannel, note, velocity, false);
+}
+
+void RealEngine::playKey(int midiChannel, int note, int velocity)
+{
+    queueNote(midiChannel, note, velocity, true);
+}
+
+void RealEngine::queueNote(int midiChannel, int note, int velocity, bool fromPlayer)
+{
     if (midiChannel < 1 || midiChannel > 16 || note < 0 || note > 127 || velocity < 0 || velocity > 127) {
         qCWarning(lcEngine) << "Note ignored: channel" << midiChannel << "(1-16), note" << note << "(0-127), velocity"
                             << velocity << "(0-127)";
@@ -1003,12 +1022,9 @@ void RealEngine::injectNote(int midiChannel, int note, int velocity)
     }
     const auto status = static_cast<uint8_t>((velocity > 0 ? 0x90 : 0x80) | (midiChannel - 1));
     if (velocity > 0) m_midi.recordPress(note, velocity); // (played from the screen: timed like the keyboard)
-    if (!m_injected.push(MidiEvent{.status = status,
-                                   .data1 = static_cast<uint8_t>(note),
-                                   .data2 = static_cast<uint8_t>(velocity),
-                                   .sampleOffset = 0})) {
-        m_droppedInjected.fetch_add(1, std::memory_order_relaxed);
-    }
+    const MidiEvent event{.status = status, .data1 = static_cast<uint8_t>(note), .data2 = static_cast<uint8_t>(velocity),
+                          .sampleOffset = 0, .fromPlayer = fromPlayer, .timeNs = steadyNowNs()};
+    if (!m_injected.push(event)) m_droppedInjected.fetch_add(1, std::memory_order_relaxed);
 }
 
 void RealEngine::injectController(int midiChannel, int controller, int value)
@@ -1036,14 +1052,19 @@ core::Result<void> RealEngine::injectMidi(const QString& keyboard, const QByteAr
         return tl::unexpected(shaped.error());
     }
     if (!*shaped) return {}; // filtered out, as the keyboard's settings say: nothing to play
-    if (!m_injected.push(**shaped)) {
+    // As a keyboard's: the player's, timed as it came (the history keeps it
+    // once the audio thread has taken the learned controls out).
+    MidiEvent& played = **shaped;
+    played.fromPlayer = !played.controlsOnly;
+    played.timeNs = steadyNowNs();
+    if (!m_injected.push(played)) {
         const QString message = u"Not played in: the queue of played-in messages is full (%1 bytes as %2)"_s.arg(
             QString::fromLatin1(bytes.toHex(' ')), keyboard.isEmpty() ? u"no particular keyboard"_s : keyboard);
         qCWarning(lcEngine).noquote() << message;
         return core::fail(core::ErrorCode::InvalidData, message);
     }
-    if (const MidiEvent& queued = **shaped; !queued.controlsOnly && (queued.status & 0xF0) == 0x90 && queued.data2 > 0) {
-        m_midi.recordPress(queued.data1, queued.data2); // (queued: timed as a keyboard's key)
+    if (!played.controlsOnly && (played.status & 0xF0) == 0x90 && played.data2 > 0) {
+        m_midi.recordPress(played.data1, played.data2); // (queued: timed as a keyboard's key)
     }
     return {};
 }
@@ -1491,6 +1512,26 @@ std::size_t RealEngine::takeControlMessages(std::size_t count) noexcept
         if (!consumed && !event.controlsOnly) *kept++ = event;
     }
     return static_cast<std::size_t>(kept - events.begin());
+}
+
+void RealEngine::sendPlayed(std::span<const MidiEvent> events) noexcept
+{
+    constexpr uint8_t kSustain = 64;
+    for (const MidiEvent& event : events) {
+        const int type = event.status & 0xF0;
+        const bool forHistory = type == 0x90 || type == 0x80 || (type == 0xB0 && event.data1 == kSustain);
+        if (!event.fromPlayer || !forHistory) continue;
+        if (!m_playedOut.push(event)) m_playedOutLost.fetch_add(1, std::memory_order_relaxed);
+    }
+}
+
+std::vector<PlayedKey> RealEngine::takePlayedKeys()
+{
+    GC_ONLY_MAIN_THREAD(); // (the history queue's one consumer)
+    MidiEvent event;
+    while (m_playedOut.pop(event)) m_playedFeed.add(event);
+    m_playedFeed.lost(m_playedOutLost.exchange(0, std::memory_order_relaxed));
+    return m_playedFeed.take();
 }
 
 void RealEngine::setControlTriggers(const ControlTriggers& triggers)
@@ -2489,6 +2530,7 @@ void RealEngine::render(AudioBlock out, const AudioInputs& inputs) noexcept
     MidiEvent injected;
     while (count < m_events.size() && m_injected.pop(injected)) m_events.at(count++) = injected; // room checked
     count = takeControlMessages(count);
+    sendPlayed(std::span<const MidiEvent>(m_events.data(), count)); // (a learned control is never history)
     m_keyboard.apply(std::span<const MidiEvent>(m_events.data(), count));
     // The whole rig's transpose: a note pressed takes the one in force, its
     // release and pressure the same (changed while held: nothing hangs).
