@@ -45,6 +45,153 @@
     </message>
 </context>
 <context>
+    <name>AiAskDialog</name>
+    <message>
+        <source>An AI app wants to connect</source>
+        <translation>AI アプリが接続を求めています</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1&lt;/b&gt;, an AI app on this computer, asks to connect to %2. If you didn&apos;t just ask your AI to connect, press Deny.</source>
+        <translation>このコンピューターの AI アプリ &lt;b&gt;%1&lt;/b&gt; が %2 への接続を求めています。AI に接続を頼んだ覚えがなければ、「拒否」を押してください。</translation>
+    </message>
+    <message>
+        <source>What may it do?</source>
+        <translation>何を許可しますか？</translation>
+    </message>
+    <message>
+        <source>Watch: see the setlist, the sounds and the meters</source>
+        <translation>見る: セットリスト、サウンド、メーターを見る</translation>
+    </message>
+    <message>
+        <source>Suggest: watch, and suggest changes you apply with a click</source>
+        <translation>提案: 見て、ワンクリックで適用できる変更を提案する</translation>
+    </message>
+    <message>
+        <source>Change: watch, and make changes (while a song plays, only small level and knob moves)</source>
+        <translation>変更: 見て、変更する (曲の演奏中は、レベルとノブの小さな動きだけ)</translation>
+    </message>
+    <message>
+        <source>You can change this, or remove it, any time in AI control. Every change it makes can be undone.</source>
+        <translation>これは AI コントロールでいつでも変更・削除できます。AI が行った変更はすべて元に戻せます。</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>拒否</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>許可</translation>
+    </message>
+</context>
+<context>
+    <name>AiControlDialog</name>
+    <message>
+        <source>AI control</source>
+        <translation>AI コントロール</translation>
+    </message>
+    <message>
+        <source>The MCP server is on: AI apps on this computer can ask to connect. Nothing reaches the internet, and nothing gets in without your Allow.</source>
+        <translation>MCP サーバーはオンです: このコンピューターの AI アプリが接続を求めることができます。インターネットには何も出ず、あなたの「許可」なしには何も入りません。</translation>
+    </message>
+    <message>
+        <source>The MCP server is off. Tick Enable MCP server in Settings &gt; General to let AI apps ask to connect.</source>
+        <translation>MCP サーバーはオフです。AI アプリが接続を求められるようにするには、設定 &gt; 一般 で「MCP サーバーを有効にする」にチェックを入れてください。</translation>
+    </message>
+    <message>
+        <source>Stop all AI</source>
+        <translation>すべての AI を停止</translation>
+    </message>
+    <message>
+        <source>Cuts every AI app off at once and switches the MCP server off</source>
+        <translation>すべての AI アプリを一度に切断し、MCP サーバーをオフにします</translation>
+    </message>
+    <message>
+        <source>Settings…</source>
+        <translation>設定…</translation>
+    </message>
+    <message>
+        <source>AI apps let in</source>
+        <translation>許可した AI アプリ</translation>
+    </message>
+    <message>
+        <source>None yet.</source>
+        <translation>まだありません。</translation>
+    </message>
+    <message>
+        <source>%1 (connected)</source>
+        <translation>%1 (接続中)</translation>
+    </message>
+    <message>
+        <source>%1 (last seen %2)</source>
+        <translation>%1 (最終確認 %2)</translation>
+    </message>
+    <message>
+        <source>Watch</source>
+        <translation>見る</translation>
+    </message>
+    <message>
+        <source>Suggest</source>
+        <translation>提案</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>変更</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>Its key stops working: to come back, it has to ask again</source>
+        <translation>そのキーは使えなくなります: 戻るには、もう一度求める必要があります</translation>
+    </message>
+    <message>
+        <source>Suggestions</source>
+        <translation>提案</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>適用</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>却下</translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation>アクティビティ</translation>
+    </message>
+    <message>
+        <source>Nothing yet. Every change an AI makes shows here, and can be undone like your own (%1).</source>
+        <translation>まだ何もありません。AI の変更はすべてここに表示され、自分の変更と同じように元に戻せます (%1)。</translation>
+    </message>
+    <message>
+        <source>Connecting an AI app</source>
+        <translation>AI アプリの接続</translation>
+    </message>
+    <message>
+        <source>Add this to your AI app&apos;s MCP settings (Claude Desktop: Settings &gt; Developer &gt; Edit Config). The AI app starts %1&apos;s bridge itself; when the AI first uses it, you are asked to allow it here.</source>
+        <translation>これを AI アプリの MCP 設定に追加してください (Claude Desktop: Settings &gt; Developer &gt; Edit Config)。AI アプリが %1 のブリッジを自動で起動します。AI が初めて使うとき、ここで許可を求められます。</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>コピー</translation>
+    </message>
+    <message>
+        <source>How it works</source>
+        <translation>仕組み</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+</context>
+<context>
     <name>Audio</name>
     <message>
         <source>This session&apos;s realtime priority limit is 0, so the audio (and Wine plugins above all) can drop out more often. Fix: sudo usermod -aG pipewire $USER (-aG audio if no pipewire group), then log in again</source>
@@ -3441,6 +3588,18 @@ Type or paste them in the Chart tab.</source>
         <translation>チューニング：440 Hz ではないピアノや録音と合わせて弾けます。%1 自身のインストゥルメント（Piano Pro、Saw Stack Pro、Pads Pro、SoundFont プレーヤー）を調律します。VST プラグインには独自のチューニングがあります。トランスポーズ：すべてのキーボードが、各チャンネルのトランスポーズに加えて一緒に移動し、曲の途中でもすぐ効きます。オンの間はツールバーに表示されます。</translation>
     </message>
     <message>
+        <source>AI control</source>
+        <translation>AI コントロール</translation>
+    </message>
+    <message>
+        <source>Enable MCP server</source>
+        <translation>MCP サーバーを有効にする</translation>
+    </message>
+    <message>
+        <source>Lets AI apps on this computer (Claude Desktop, Cursor and others that speak MCP) ask to watch your rig, suggest changes or make them. Each one needs your Allow first, and nothing is opened to the network. Off unless you tick it. The robot button in the top bar shows what they do, and stops them all.</source>
+        <translation>このコンピューターの AI アプリ (Claude Desktop、Cursor など MCP に対応したもの) が、リグを見たり、変更を提案したり、変更したりすることを求められるようにします。どのアプリも最初にあなたの「許可」が必要で、ネットワークには何も開きません。チェックしない限りオフです。上部バーのロボットボタンで、何をしているかを確認でき、すべて停止できます。</translation>
+    </message>
+    <message>
         <source>Audio output</source>
         <translation>オーディオ出力</translation>
     </message>
@@ -4718,6 +4877,14 @@ Type or paste them in the Chart tab.</source>
         <translation>MIDI</translation>
     </message>
     <message>
+        <source>AI control: an AI app is connected. Click to see what it does, or to stop it</source>
+        <translation>AI コントロール: AI アプリが接続中です。クリックすると、何をしているかを確認したり、停止したりできます</translation>
+    </message>
+    <message>
+        <source>AI control: AI apps may ask to be let in. Click to see them</source>
+        <translation>AI コントロール: AI アプリが接続を求めることができます。クリックして確認</translation>
+    </message>
+    <message>
         <source>Show or hide the keyboard: the keys light up as you play</source>
         <translation>鍵盤の表示／非表示：弾くと鍵盤が光ります</translation>
     </message>
@@ -5109,6 +5276,61 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>%1 (%2 songs)</source>
         <translation>%1（%2 曲）</translation>
+    </message>
+</context>
+<context>
+    <name>gigchain::ui::AiControl</name>
+    <message>
+        <source>Another copy of %1 is already letting AI apps in</source>
+        <translation>別の %1 がすでに AI アプリを受け入れています</translation>
+    </message>
+    <message>
+        <source>The MCP server could not start: %1</source>
+        <translation>MCP サーバーを開始できませんでした: %1</translation>
+    </message>
+    <message>
+        <source>Left before it was let in</source>
+        <translation>許可される前に去りました</translation>
+    </message>
+    <message>
+        <source>Let in</source>
+        <translation>許可しました</translation>
+    </message>
+    <message>
+        <source>Not let in</source>
+        <translation>許可しませんでした</translation>
+    </message>
+    <message>
+        <source>Removed</source>
+        <translation>削除しました</translation>
+    </message>
+    <message>
+        <source>You</source>
+        <translation>あなた</translation>
+    </message>
+    <message>
+        <source>Stopped all AI</source>
+        <translation>すべての AI を停止しました</translation>
+    </message>
+    <message>
+        <source>You (from %1)</source>
+        <translation>あなた (%1 から)</translation>
+    </message>
+    <message>
+        <source>The suggestion stopped at change %1 of %2: %3</source>
+        <translation>提案は %2 件中 %1 件目の変更で止まりました: %3</translation>
+    </message>
+    <message>
+        <source>Refused: %1</source>
+        <translation>拒否: %1</translation>
+    </message>
+    <message>
+        <source>Refused while live: %1</source>
+        <translation>演奏中のため拒否: %1</translation>
+    </message>
+    <message>
+        <source>Suggested: %1</source>
+        <translation>提案: %1</translation>
     </message>
 </context>
 <context>

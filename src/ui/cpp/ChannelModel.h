@@ -68,6 +68,11 @@ public:
     [[nodiscard]] int rowCount(const QModelIndex& parent = {}) const override;
     [[nodiscard]] QVariant data(const QModelIndex& index, int role) const override;
     [[nodiscard]] QHash<int, QByteArray> roleNames() const override;
+    // A row's meter as last read (AI control reads it; the engine's is not taken twice).
+    [[nodiscard]] engine::LevelReading level(int row) const
+    {
+        return row >= 0 && row < static_cast<int>(m_levels.size()) ? m_levels.at(static_cast<std::size_t>(row)) : engine::LevelReading{};
+    }
 
 public slots:
     // Reads the engine's meters for every row (the UI calls this ~30 Hz).

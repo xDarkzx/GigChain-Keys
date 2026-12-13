@@ -20,6 +20,7 @@ ToolBar {
     property SettingsController settings: null // the whole rig's transpose (its badge)
     required property bool keyboardOpen
     required property LoopController loops
+    property AiControl aiControl: null // AI control (its button, shown while the MCP server is on)
 
     signal toggleKeyboard()
     signal loopControlsRequested()
@@ -36,6 +37,7 @@ ToolBar {
     signal saveRequested()
     signal saveAsRequested()
     signal settingsRequested()
+    signal aiControlRequested()
     signal helpRequested(string topic) // "": the page for what is on screen
     signal aboutRequested()
     signal supportRequested()
@@ -750,6 +752,16 @@ ToolBar {
 
         StageDivider { vertical: true; Layout.fillHeight: true; Layout.topMargin: 8; Layout.bottomMargin: 8 }
 
+        // AI control: shown while the MCP server is on; lit while an AI app is connected.
+        StageButton {
+            objectName: "aiControlButton"
+            visible: bar.aiControl !== null && bar.aiControl.enabled
+            iconSource: "icons/robot.svg"
+            checked: bar.aiControl !== null && bar.aiControl.connectedCount > 0
+            tip: checked ? qsTr("AI control: an AI app is connected. Click to see what it does, or to stop it")
+                         : qsTr("AI control: AI apps may ask to be let in. Click to see them")
+            onClicked: bar.aiControlRequested()
+        }
         StageButton {
             objectName: "keyboardButton"
             visible: !bar.practiceMode // (Practice has its own)

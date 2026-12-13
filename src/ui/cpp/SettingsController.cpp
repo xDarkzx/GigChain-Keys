@@ -119,6 +119,8 @@ const QString kMiddleCKey = u"midi/middleCOctave"_s;
 const QString kDropoutWarningsKey = u"audio/dropoutWarnings"_s;
 // Audio: the screen kept on while the sound runs (#92: a MIDI keyboard is no activity to the system).
 const QString kKeepScreenOnKey = u"audio/keepScreenOn"_s;
+// General: AI control's MCP server (off unless the player ticks it).
+const QString kMcpServerKey = u"AiControl/enabled"_s;
 // Autosave every N minutes (0: never); the choices offered.
 const QString kAutosaveKey = u"General/autosaveMinutes"_s;
 constexpr int kDefaultAutosave = 5;
@@ -297,6 +299,7 @@ void SettingsController::load()
     m_autosaveMinutes = savedAutosave(m_settings);
     m_dropoutWarnings = m_settings.value(kDropoutWarningsKey, true).toBool();
     m_keepScreenOn = keepScreenOn(m_settings);
+    m_mcpServer = mcpServer(m_settings);
     m_silencePrevious = m_settings.value(kSilencePreviousKey, false).toBool();
     m_limiterOn = m_settings.value(kLimiterKey, true).toBool();
     m_limiterCeilingDb = savedCeiling(m_settings);
@@ -605,6 +608,24 @@ void SettingsController::setKeepScreenOn(bool on)
 bool SettingsController::keepScreenOn(const QSettings& settings)
 {
     return settings.value(kKeepScreenOnKey, true).toBool();
+}
+
+void SettingsController::setMcpServer(bool on)
+{
+    if (m_mcpServer == on) return;
+    m_mcpServer = on;
+    emit changed();
+}
+
+bool SettingsController::mcpServer(const QSettings& settings)
+{
+    return settings.value(kMcpServerKey, false).toBool();
+}
+
+void SettingsController::switchMcpServerOff()
+{
+    m_settings.setValue(kMcpServerKey, false);
+    setMcpServer(false);
 }
 
 void SettingsController::setAutosaveMinutes(int minutes)
@@ -1057,6 +1078,7 @@ void SettingsController::resetToDefaults()
     m_autosaveMinutes = kDefaultAutosave;
     m_dropoutWarnings = true;
     m_keepScreenOn = true;
+    m_mcpServer = false;
     m_silencePrevious = false;
     setMiddleCOctave(4);
     setGlobalTranspose(0); // (live, as the transpose always is)
@@ -1158,6 +1180,8 @@ bool SettingsController::apply()
     m_settings.setValue(kDropoutWarningsKey, m_dropoutWarnings);
     m_settings.setValue(kKeepScreenOnKey, m_keepScreenOn);
     emit keepScreenOnApplied(m_keepScreenOn);
+    m_settings.setValue(kMcpServerKey, m_mcpServer);
+    emit mcpServerApplied(m_mcpServer);
     m_engine.setSilencePreviousPatch(m_silencePrevious);
     m_settings.setValue(kSilencePreviousKey, m_silencePrevious);
     setGlobalTranspose(m_globalTranspose); // (applied and kept at once anyway)

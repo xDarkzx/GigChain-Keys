@@ -45,6 +45,153 @@
     </message>
 </context>
 <context>
+    <name>AiAskDialog</name>
+    <message>
+        <source>An AI app wants to connect</source>
+        <translation>ИИ-приложение хочет подключиться</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1&lt;/b&gt;, an AI app on this computer, asks to connect to %2. If you didn&apos;t just ask your AI to connect, press Deny.</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt;, ИИ-приложение на этом компьютере, просит подключиться к %2. Если вы только что не просили свой ИИ подключиться, нажмите «Запретить».</translation>
+    </message>
+    <message>
+        <source>What may it do?</source>
+        <translation>Что ему можно делать?</translation>
+    </message>
+    <message>
+        <source>Watch: see the setlist, the sounds and the meters</source>
+        <translation>Смотреть: видеть сет-лист, звуки и индикаторы уровня</translation>
+    </message>
+    <message>
+        <source>Suggest: watch, and suggest changes you apply with a click</source>
+        <translation>Предлагать: смотреть и предлагать изменения, которые вы применяете одним щелчком</translation>
+    </message>
+    <message>
+        <source>Change: watch, and make changes (while a song plays, only small level and knob moves)</source>
+        <translation>Изменять: смотреть и вносить изменения (пока играет песня, только небольшие сдвиги уровней и ручек)</translation>
+    </message>
+    <message>
+        <source>You can change this, or remove it, any time in AI control. Every change it makes can be undone.</source>
+        <translation>Это можно изменить или удалить его в любое время в окне «Управление ИИ». Любое его изменение можно отменить.</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>Запретить</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>Разрешить</translation>
+    </message>
+</context>
+<context>
+    <name>AiControlDialog</name>
+    <message>
+        <source>AI control</source>
+        <translation>Управление ИИ</translation>
+    </message>
+    <message>
+        <source>The MCP server is on: AI apps on this computer can ask to connect. Nothing reaches the internet, and nothing gets in without your Allow.</source>
+        <translation>MCP-сервер включён: ИИ-приложения на этом компьютере могут попросить подключиться. Ничего не уходит в интернет, и ничто не входит без вашего «Разрешить».</translation>
+    </message>
+    <message>
+        <source>The MCP server is off. Tick Enable MCP server in Settings &gt; General to let AI apps ask to connect.</source>
+        <translation>MCP-сервер выключен. Отметьте «Включить MCP-сервер» в Настройки &gt; Общие, чтобы ИИ-приложения могли попросить подключиться.</translation>
+    </message>
+    <message>
+        <source>Stop all AI</source>
+        <translation>Остановить весь ИИ</translation>
+    </message>
+    <message>
+        <source>Cuts every AI app off at once and switches the MCP server off</source>
+        <translation>Сразу отключает все ИИ-приложения и выключает MCP-сервер</translation>
+    </message>
+    <message>
+        <source>Settings…</source>
+        <translation>Настройки…</translation>
+    </message>
+    <message>
+        <source>AI apps let in</source>
+        <translation>Разрешённые ИИ-приложения</translation>
+    </message>
+    <message>
+        <source>None yet.</source>
+        <translation>Пока нет.</translation>
+    </message>
+    <message>
+        <source>%1 (connected)</source>
+        <translation>%1 (подключено)</translation>
+    </message>
+    <message>
+        <source>%1 (last seen %2)</source>
+        <translation>%1 (последний раз %2)</translation>
+    </message>
+    <message>
+        <source>Watch</source>
+        <translation>Смотреть</translation>
+    </message>
+    <message>
+        <source>Suggest</source>
+        <translation>Предлагать</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Изменять</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Its key stops working: to come back, it has to ask again</source>
+        <translation>Его ключ перестаёт работать: чтобы вернуться, ему придётся попросить снова</translation>
+    </message>
+    <message>
+        <source>Suggestions</source>
+        <translation>Предложения</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Применить</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>Отклонить</translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation>Действия</translation>
+    </message>
+    <message>
+        <source>Nothing yet. Every change an AI makes shows here, and can be undone like your own (%1).</source>
+        <translation>Пока ничего. Каждое изменение ИИ появляется здесь, и его можно отменить, как ваше собственное (%1).</translation>
+    </message>
+    <message>
+        <source>Connecting an AI app</source>
+        <translation>Подключение ИИ-приложения</translation>
+    </message>
+    <message>
+        <source>Add this to your AI app&apos;s MCP settings (Claude Desktop: Settings &gt; Developer &gt; Edit Config). The AI app starts %1&apos;s bridge itself; when the AI first uses it, you are asked to allow it here.</source>
+        <translation>Добавьте это в настройки MCP вашего ИИ-приложения (Claude Desktop: Settings &gt; Developer &gt; Edit Config). ИИ-приложение само запускает мост %1; когда ИИ впервые им воспользуется, здесь вас спросят, разрешить ли.</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Копировать</translation>
+    </message>
+    <message>
+        <source>How it works</source>
+        <translation>Как это работает</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+</context>
+<context>
     <name>Audio</name>
     <message>
         <source>This session&apos;s realtime priority limit is 0, so the audio (and Wine plugins above all) can drop out more often. Fix: sudo usermod -aG pipewire $USER (-aG audio if no pipewire group), then log in again</source>
@@ -3436,6 +3583,18 @@ Type or paste them in the Chart tab.</source>
         <translation>Строй: играйте в унисон с фортепиано или записью, которые не в 440 Гц. Он перестраивает собственные инструменты %1 (Piano Pro, Saw Stack Pro, Pads Pro, плеер SoundFont); у VST-плагинов свой строй. Транспонирование: все клавиатуры сдвигаются вместе, поверх транспонирования каждого канала, и это действует сразу, даже посреди песни. Панель инструментов показывает это, пока оно включено.</translation>
     </message>
     <message>
+        <source>AI control</source>
+        <translation>Управление ИИ</translation>
+    </message>
+    <message>
+        <source>Enable MCP server</source>
+        <translation>Включить MCP-сервер</translation>
+    </message>
+    <message>
+        <source>Lets AI apps on this computer (Claude Desktop, Cursor and others that speak MCP) ask to watch your rig, suggest changes or make them. Each one needs your Allow first, and nothing is opened to the network. Off unless you tick it. The robot button in the top bar shows what they do, and stops them all.</source>
+        <translation>Позволяет ИИ-приложениям на этом компьютере (Claude Desktop, Cursor и другим, работающим по MCP) просить доступ, чтобы следить за вашим сетапом, предлагать изменения или вносить их. Каждому сначала нужно ваше «Разрешить», и ничего не открывается в сеть. Выключено, пока вы не отметите. Кнопка с роботом на верхней панели показывает, что они делают, и останавливает их всех.</translation>
+    </message>
+    <message>
         <source>Audio output</source>
         <translation>Аудиовыход</translation>
     </message>
@@ -4713,6 +4872,14 @@ Type or paste them in the Chart tab.</source>
         <translation>MIDI</translation>
     </message>
     <message>
+        <source>AI control: an AI app is connected. Click to see what it does, or to stop it</source>
+        <translation>Управление ИИ: подключено ИИ-приложение. Щёлкните, чтобы увидеть, что оно делает, или остановить его</translation>
+    </message>
+    <message>
+        <source>AI control: AI apps may ask to be let in. Click to see them</source>
+        <translation>Управление ИИ: ИИ-приложения могут попросить доступ. Щёлкните, чтобы их увидеть</translation>
+    </message>
+    <message>
         <source>Show or hide the keyboard: the keys light up as you play</source>
         <translation>Показать или скрыть клавиатуру: клавиши подсвечиваются при игре</translation>
     </message>
@@ -5103,6 +5270,61 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>%1 (%2 songs)</source>
         <translation>%1 (песен: %2)</translation>
+    </message>
+</context>
+<context>
+    <name>gigchain::ui::AiControl</name>
+    <message>
+        <source>Another copy of %1 is already letting AI apps in</source>
+        <translation>Другая копия %1 уже пускает ИИ-приложения</translation>
+    </message>
+    <message>
+        <source>The MCP server could not start: %1</source>
+        <translation>Не удалось запустить MCP-сервер: %1</translation>
+    </message>
+    <message>
+        <source>Left before it was let in</source>
+        <translation>Ушло, не дождавшись разрешения</translation>
+    </message>
+    <message>
+        <source>Let in</source>
+        <translation>Разрешено</translation>
+    </message>
+    <message>
+        <source>Not let in</source>
+        <translation>Не разрешено</translation>
+    </message>
+    <message>
+        <source>Removed</source>
+        <translation>Удалено</translation>
+    </message>
+    <message>
+        <source>You</source>
+        <translation>Вы</translation>
+    </message>
+    <message>
+        <source>Stopped all AI</source>
+        <translation>Весь ИИ остановлен</translation>
+    </message>
+    <message>
+        <source>You (from %1)</source>
+        <translation>Вы (от %1)</translation>
+    </message>
+    <message>
+        <source>The suggestion stopped at change %1 of %2: %3</source>
+        <translation>Предложение остановлено на изменении %1 из %2: %3</translation>
+    </message>
+    <message>
+        <source>Refused: %1</source>
+        <translation>Отказано: %1</translation>
+    </message>
+    <message>
+        <source>Refused while live: %1</source>
+        <translation>Отказано во время игры: %1</translation>
+    </message>
+    <message>
+        <source>Suggested: %1</source>
+        <translation>Предложено: %1</translation>
     </message>
 </context>
 <context>
