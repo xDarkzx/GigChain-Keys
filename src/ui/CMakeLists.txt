@@ -4,6 +4,9 @@ qt_add_library(gigchain_ui STATIC)
 qt_add_qml_module(gigchain_ui
     URI GigChain.Ui
     VERSION 1.0
+    # (Its qmldir and type information in a folder named as its URI, as Qt's
+    # tooling looks for them; the app loads the module from its resources.)
+    OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/GigChain/Ui
     SOURCES
         cpp/DocumentController.h cpp/DocumentController.cpp
         cpp/SetlistModel.h cpp/SetlistModel.cpp

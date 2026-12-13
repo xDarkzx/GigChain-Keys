@@ -494,9 +494,9 @@ void LoopStation::record(int slot, const float* left, const float* right, int fr
         if (recordsBase(seg.state) && s.current->base) {
             const auto at = static_cast<std::size_t>(seg.index);
             const std::size_t room = s.current->base->left.size() - std::min(at, s.current->base->left.size());
-            const std::size_t fits = std::min(size, room); // (the plan keeps within it)
-            std::ranges::copy(inLeft.subspan(from, fits), s.current->base->left.begin() + static_cast<std::ptrdiff_t>(at));
-            std::ranges::copy(inRight.subspan(from, fits), s.current->base->right.begin() + static_cast<std::ptrdiff_t>(at));
+            const std::size_t copied = std::min(size, room); // (the plan keeps within it)
+            std::ranges::copy(inLeft.subspan(from, copied), s.current->base->left.begin() + static_cast<std::ptrdiff_t>(at));
+            std::ranges::copy(inRight.subspan(from, copied), s.current->base->right.begin() + static_cast<std::ptrdiff_t>(at));
         } else if (seg.state == LoopState::Overdubbing && s.length > 0 && std::cmp_less(seg.layers, s.current->layers.size())) {
             LoopTake& layer = *s.current->layers.at(static_cast<std::size_t>(seg.layers));
             int64_t p = seg.index;
