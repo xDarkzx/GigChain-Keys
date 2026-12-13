@@ -287,7 +287,8 @@ public:
 
     // ---- Song sections (the chart's Intro, Verse, Chorus...)
     // The current song's sections, in order. Each channel of the patch takes
-    // new notes only in the sections it plays in (it rings on in the others);
+    // new notes only in the sections it plays in (it rings on in the others,
+    // and its plugins hear the song stopped there: a sequencer stops);
     // empty = the song has none: every channel plays. Sections worked out for
     // another patch than the one playing count as none.
     virtual void setSongSections(const SongSections& sections) = 0;

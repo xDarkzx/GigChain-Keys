@@ -291,6 +291,25 @@ private slots:
         QVERIFY(!again.reopenLastSetlist());
     }
 
+    // #131: reopened on the song and strip the player was on: on unless
+    // switched off, taken on OK, on again with the defaults.
+    void pickingUpWhereTheyLeftOffIsOnUnlessSwitchedOff()
+    {
+        SettingsController settings(*m_engine, *m_doc, *m_settings);
+        settings.load();
+        QVERIFY(settings.resumePlace());
+        settings.setResumePlace(false);
+        QVERIFY(!m_settings->contains(DocumentController::resumePlaceKey())); // nothing before OK
+        QVERIFY(settings.apply());
+        QVERIFY(!m_settings->value(DocumentController::resumePlaceKey(), true).toBool());
+
+        SettingsController again(*m_engine, *m_doc, *m_settings);
+        again.load();
+        QVERIFY(!again.resumePlace());
+        again.resetToDefaults();
+        QVERIFY(again.resumePlace());
+    }
+
     // The screen stays on while the sound runs (#92): on until switched off,
     // taken on OK (the switch then follows at once).
     void keepingTheScreenOnIsOnUntilSwitchedOff()

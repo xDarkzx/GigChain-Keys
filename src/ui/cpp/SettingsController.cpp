@@ -293,6 +293,7 @@ void SettingsController::load()
     m_error.clear();
     m_reopenLast = m_settings.value(DocumentController::reopenLastSetlistKey(), false).toBool();
     m_startInPerform = m_settings.value(kStartInPerformKey, false).toBool();
+    m_resumePlace = m_settings.value(DocumentController::resumePlaceKey(), true).toBool();
     m_language = m_settings.value(Language::kSettingKey).toString();
     m_tuningHz = savedTuning(m_settings);
     m_globalTranspose = m_engine.globalTranspose();
@@ -661,6 +662,13 @@ void SettingsController::setStartInPerformMode(bool perform)
 {
     if (m_startInPerform == perform) return;
     m_startInPerform = perform;
+    emit changed();
+}
+
+void SettingsController::setResumePlace(bool resume)
+{
+    if (m_resumePlace == resume) return;
+    m_resumePlace = resume;
     emit changed();
 }
 
@@ -1073,6 +1081,7 @@ void SettingsController::resetToDefaults()
     m_midiTouched = true;
     m_reopenLast = false;
     m_startInPerform = false;
+    m_resumePlace = true;
     m_language.clear(); // the computer's
     m_tuningHz = kDefaultTuningHz;
     m_autosaveMinutes = kDefaultAutosave;
@@ -1171,6 +1180,7 @@ bool SettingsController::apply()
 
     m_settings.setValue(DocumentController::reopenLastSetlistKey(), m_reopenLast);
     m_settings.setValue(kStartInPerformKey, m_startInPerform);
+    m_settings.setValue(DocumentController::resumePlaceKey(), m_resumePlace);
     m_settings.setValue(Language::kSettingKey, m_language); // ("" kept too: the installer leaves a choice alone)
     m_engine.setTuning(m_tuningHz);
     m_settings.setValue(kTuningKey, m_tuningHz);

@@ -1,6 +1,7 @@
 #include "PluginEditorHost.h"
 
 #include "FreezeWatchdog.h"
+#include "PluginWindows.h"
 
 #include "gigchain/core/Checks.h"
 #include "gigchain/platform/Windows.h"
@@ -162,6 +163,8 @@ void PluginEditorHost::rebuild()
     }
     m_editor = std::move(editor);
     m_hostWindow = host->winId();
+    m_pressWatched = host;
+    host->installEventFilter(this);
     m_eraseFilter = platform::makeNoFlickerFilter(pluginWindow->winId());
     if (m_eraseFilter) QCoreApplication::instance()->installNativeEventFilter(m_eraseFilter.get());
     m_editor->updateGeometry(); // VstView::updateViewGeometry
@@ -185,6 +188,8 @@ void PluginEditorHost::teardown()
     disconnect(m_screenConnection);
     disconnect(m_exposedConnection);
     m_hostWindow = 0;
+    if (m_pressWatched) m_pressWatched->removeEventFilter(this);
+    m_pressWatched = nullptr;
     if (m_eraseFilter) {
         QCoreApplication::instance()->removeNativeEventFilter(m_eraseFilter.get());
         m_eraseFilter.reset();
@@ -198,8 +203,26 @@ void PluginEditorHost::teardown()
         m_window->deleteLater();
         m_window = nullptr;
     }
+    PluginWindows::instance()->setShown(this, false);
     m_windowSize = {};
     setEditorSize({});
+}
+
+bool PluginEditorHost::eventFilter(QObject* watched, QEvent* event)
+{
+    if (m_pressWatched && watched == m_pressWatched.data()) {
+        switch (event->type()) {
+        case QEvent::MouseButtonPress:
+        case QEvent::MouseButtonDblClick:
+        case QEvent::TouchBegin:
+        case QEvent::TabletPress:
+            platform::takeKeyboardFromInside(*m_pressWatched);
+            break;
+        default:
+            break;
+        }
+    }
+    return QQuickItem::eventFilter(watched, event); // (never kept from the app: it handles the press as before)
 }
 
 QSize PluginEditorHost::fit(QSize wanted)
@@ -262,6 +285,7 @@ void PluginEditorHost::updateVisibility()
     } else {
         m_window->hide();
     }
+    PluginWindows::instance()->setShown(this, m_window->isVisible()); // (menus open above it while shown, #128)
 }
 
 } // namespace gigchain::ui

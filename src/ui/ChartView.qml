@@ -310,6 +310,7 @@ Item {
                 // A note to the player ("Capo 2", "play softly"), centred.
                 // Editing, right-click: make it a section, or take it out.
                 Text {
+                    id: note
                     objectName: "chartNote"
                     width: lineLoader.width
                     horizontalAlignment: Text.AlignHCenter
@@ -324,11 +325,23 @@ Item {
                         acceptedButtons: Qt.RightButton
                         onTapped: noteMenu.popup()
                     }
-                    // ✕ at its right end while the mouse is over it, as every line has.
+                    // A finger held still on it (no right button on a touch screen, #120).
+                    LongPress {
+                        enabled: chart.editable && chart.doc !== null
+                        onHeld: noteMenu.popup()
+                    }
+                    // ✕ at its right end while the mouse is over it, as every line has;
+                    // a finger cannot hover, so its tap shows (or hides) it (#120).
                     HoverHandler { id: noteHover; enabled: chart.liveEdit && chart.doc !== null }
+                    property bool fingerShown: false
+                    TapHandler {
+                        enabled: noteHover.enabled
+                        acceptedDevices: PointerDevice.TouchScreen | PointerDevice.Stylus
+                        onTapped: note.fingerShown = !note.fingerShown
+                    }
                     Rectangle {
                         objectName: "deleteNoteButton"
-                        visible: noteHover.hovered
+                        visible: noteHover.hovered || note.fingerShown
                         anchors.right: parent.right
                         anchors.rightMargin: 2
                         anchors.verticalCenter: parent.verticalCenter
@@ -354,6 +367,7 @@ Item {
                     }
                     StageMenu {
                         id: noteMenu
+                        objectName: "chartNoteMenu"
                         StageMenuItem {
                             objectName: "chartNoteToSection"
                             text: qsTr("Make it a section")

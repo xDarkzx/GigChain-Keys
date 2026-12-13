@@ -10,6 +10,9 @@ Menu {
     margins: 8
     overlap: 2
     padding: 4
+    // Over a plugin's window (a native window, drawn above the app's): a
+    // window of its own, so none of it is hidden behind the plugin (#128).
+    popupType: PluginWindows.anyShown ? Popup.Window : Popup.Item
 
     background: Item {
         implicitWidth: 220

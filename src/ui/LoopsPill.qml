@@ -60,6 +60,8 @@ Rectangle {
         objectName: "loopsList"
         y: pill.height + 4
         padding: 8
+        // Over a plugin's window: a window of its own, as the menus (#128).
+        popupType: PluginWindows.anyShown ? Popup.Window : Popup.Item
         background: Rectangle {
             color: Theme.menuBackground
             border.color: Theme.outline

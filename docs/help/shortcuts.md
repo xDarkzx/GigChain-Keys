@@ -92,6 +92,10 @@ read-only on stage.
 | Double-click a section title | Rename it |
 | Double-click the top bar | Maximise or restore the window |
 
+On a touch screen, **hold a finger still** where you would right-click: the
+same menu opens. On stage (Perform) a held finger on a song or a panel pad
+still picks it, as a tap does.
+
 ## From your keyboard or pedals
 
 Songs, sounds, panic, tap tempo, the backing track and the looper can all be

@@ -84,6 +84,8 @@ ComboBox {
         implicitHeight: Math.min(contentItem.implicitHeight + 8, 320)
         padding: 4
         margins: 8
+        // Over a plugin's window: a window of its own, as the menus (#128).
+        popupType: PluginWindows.anyShown ? Popup.Window : Popup.Item
         contentItem: ListView {
             clip: true
             implicitHeight: contentHeight

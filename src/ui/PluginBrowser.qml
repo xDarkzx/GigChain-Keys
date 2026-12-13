@@ -151,6 +151,7 @@ Item {
                 }
                 StageMenu {
                     id: cardMenu
+                    objectName: "pluginCardMenu"
                     StageMenuItem {
                         text: card.favorite ? qsTr("Remove from favourites") : qsTr("Add to favourites")
                         onTriggered: browser.pluginModel.setFavorite(card.pluginId, !card.favorite)

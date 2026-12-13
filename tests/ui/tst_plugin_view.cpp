@@ -4,6 +4,7 @@
 #include "DocumentController.h"
 #include "EditorService.h"
 #include "PluginEditorHost.h"
+#include "PluginWindows.h"
 
 #include "gigchain/engine/RealEngineFactory.h"
 
@@ -17,6 +18,7 @@
 #include <windows.h>
 
 #include <array>
+#include <bit>
 #include <cmath>
 #include <memory>
 
@@ -252,6 +254,43 @@ private slots:
         const Measured m = measure(*m_window);
         qInfo().noquote() << "sized after opening:" << describe(m);
         verifyFitsWhole(m, QSize(1300, 900));
+    }
+
+    // A plugin that takes the keyboard into its own window when it opens
+    // (Spitfire's, Surge XT, Vital): a press anywhere on the app outside it
+    // gives the keyboard back to the app, so a channel's name (#126), a tempo
+    // or a search typed there goes where the player is typing.
+    void aPressOnTheAppTakesTheKeyboardBackFromThePlugin()
+    {
+        const auto main = std::bit_cast<HWND>(m_window->winId());
+        const HWND ours = GetWindow(main, GW_CHILD);
+        QVERIFY(ours != nullptr);
+        const HWND plugin = GetWindow(ours, GW_CHILD);
+        QVERIFY(plugin != nullptr);
+        SetFocus(plugin); // (what such a plugin does)
+        QVERIFY2(GetFocus() == plugin, "the plugin could not take the keyboard: the test's premise is not met");
+        // The app, outside the plugin (the area is 1300x900 at the top left of 1400x1000).
+        QTest::mouseClick(m_window.get(), Qt::LeftButton, {}, QPoint(1350, 950));
+        QCOMPARE(GetFocus(), main);
+    }
+
+    // #128: the app's menus know when a plugin's window is shown (they then
+    // open as windows of their own, above it): shown, hidden (a dialog up),
+    // shown again, and the view gone.
+    void theMenusKnowWhenThePluginsWindowIsShown()
+    {
+        const ui::PluginWindows& windows = *ui::PluginWindows::instance();
+        QVERIFY(measure(*m_window).pluginVisible);
+        QVERIFY(windows.anyShown());
+        m_host->setSuspended(true);
+        QVERIFY(!measure(*m_window).pluginVisible);
+        QVERIFY(!windows.anyShown());
+        m_host->setSuspended(false);
+        QTRY_VERIFY(measure(*m_window).pluginVisible);
+        QVERIFY(windows.anyShown());
+        delete m_host; // (the Instrument tab's view gone, its window with it)
+        m_host = nullptr;
+        QVERIFY(!windows.anyShown());
     }
 };
 

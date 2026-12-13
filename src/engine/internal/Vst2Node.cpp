@@ -2,6 +2,7 @@
 
 #include "EngineLog.h"
 #include "Vst2Abi.h"
+#include "Vst2Clock.h"
 
 #include "gigchain/core/Branding.h"
 #include "gigchain/core/Checks.h"
@@ -107,6 +108,7 @@ struct Vst2Node::Impl
     std::array<vst2::MidiEvent, kMaxEvents> midi{};
     EventList eventList;
     vst2::TimeInfo time{};
+    bool playing = true; // what it was told the last block: the song playing, or stopped (TimeInfo)
     std::bitset<std::size_t{16} * 128> heldNotes; // channel * 128 + note
     std::bitset<16> sustained;                    // channels whose sustain pedal is down
     std::atomic<bool> holding{false};             // heldNotes or sustained, for any thread
@@ -168,17 +170,8 @@ struct Vst2Node::Impl
 
     void setTime(const TimeInfo& now)
     {
-        time = vst2::TimeInfo{};
-        time.samplePos = static_cast<double>(now.samplePosition);
-        time.sampleRate = now.sampleRate;
-        time.ppqPos = now.ppqPosition;
-        time.tempo = now.tempo;
-        time.barStartPos = now.barStartPpq;
-        time.timeSigNumerator = now.timeSigNumerator;
-        time.timeSigDenominator = now.timeSigDenominator;
-        // A live rig's clock always runs (TimeInfo).
-        time.flags = vst2::timeFlag::kTransportPlaying | vst2::timeFlag::kPpqPosValid | vst2::timeFlag::kTempoValid
-                     | vst2::timeFlag::kBarsValid | vst2::timeFlag::kTimeSigValid;
+        time = vst2Time(now, playing);
+        playing = now.playing;
     }
 
     // Audio thread: one message for the plugin this block (counted when there is no room).

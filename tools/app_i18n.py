@@ -102,8 +102,13 @@ def read(code: str) -> TsFile:
 
 
 def _esc(text: str) -> str:
-    return (text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    text = (text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
             .replace('"', "&quot;").replace("'", "&apos;"))
+    # As lupdate: a control character, or a space beyond ASCII (French's
+    # no-break space before « : », a thin space, the ideographic space), as
+    # &#x..; (else the two would write the same file two ways and fight).
+    return "".join(f"&#x{ord(c):x};" if (ord(c) < 0x20 and c not in "\n\t") or (ord(c) > 0x7f and c.isspace()) else c
+                   for c in text)
 
 
 def serialise(ts: TsFile) -> str:

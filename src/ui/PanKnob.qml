@@ -9,6 +9,9 @@ Dial {
 
     property real pan: 0
     signal panMoved(real value)
+    // A finger held still on it (a touch screen has no right button, #120);
+    // `at` is on the knob. One that slides turns it, as ever.
+    signal held(point at)
 
     from: -1
     to: 1
@@ -61,6 +64,9 @@ Dial {
         }
         onDoubleClicked: knob.moveTo(0)
         onWheel: (wheel) => knob.moveTo(knob.value + (wheel.angleDelta.y > 0 ? 0.04 : -0.04))
+        // (Here, not on the knob: this area takes the press, and the knob's own
+        // handlers never see it.)
+        LongPress { onHeld: (at) => knob.held(drag.mapToItem(knob, at.x, at.y)) }
     }
 
     ToolTip.visible: drag.containsMouse || drag.pressed

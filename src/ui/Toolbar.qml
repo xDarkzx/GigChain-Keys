@@ -630,6 +630,9 @@ ToolBar {
                     acceptedButtons: Qt.RightButton
                     onTapped: clickMenu.popup(clickButton, 0, clickButton.height)
                 }
+                // Held (a finger has no right button, #120): the menu, and the
+                // click is then not switched, as the loop buttons do.
+                onPressAndHold: clickMenu.popup(clickButton, 0, clickButton.height)
                 StageMenu {
                     id: clickMenu
                     objectName: "clickMenu"

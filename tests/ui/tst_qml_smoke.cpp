@@ -1,6 +1,7 @@
 // Loads the real Main.qml with the demo engine and fails on any QML warning.
 #include "Language.h"
 #include "Notifications.h"
+#include "PluginWindows.h"
 #include "Session.h"
 #include "StartupProgress.h"
 
@@ -14,6 +15,7 @@
 
 #include <QClipboard>
 #include <QElapsedTimer>
+#include <QDir>
 #include <QStandardPaths>
 #include <QRegularExpression>
 #include <QFile>
@@ -29,6 +31,7 @@
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QSettings>
+#include <QStyleHints>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QtQml/qqmlextensionplugin.h>
@@ -44,6 +47,7 @@
 #include <functional>
 #include <memory>
 #include <numbers>
+#include <optional>
 
 Q_IMPORT_QML_PLUGIN(GigChain_UiPlugin)
 
@@ -330,6 +334,53 @@ class TestQmlSmoke : public QObject
         QTest::qWait(30);
         QTest::touchEvent(window(), m_finger).release(0, at);
         QTest::qWait(30);
+    }
+    // A finger held still on `target` (at `where` in it; its middle if not given)
+    // past a long press, then lifted (#120).
+    void fingerHold(const QQuickItem* target, std::optional<QPointF> where = std::nullopt)
+    {
+        const QPoint point = target->mapToScene(where.value_or(QPointF(target->width() / 2, target->height() / 2))).toPoint();
+        QTest::touchEvent(window(), m_finger).press(0, point);
+        QTest::qWait(QGuiApplication::styleHints()->mousePressAndHoldInterval() + 400);
+        QTest::touchEvent(window(), m_finger).release(0, point);
+        QTest::qWait(50);
+    }
+    // Every menu open, by its name ("?" for one without), in order. A menu
+    // belongs to the item it is declared in (a Repeater's delegate has no
+    // QObject parent, so the items are walked, not the objects).
+    // The menus open now (each belongs to an item of the window, wherever it is drawn).
+    [[nodiscard]] QObjectList shownMenus() const
+    {
+        QObjectList open;
+        const std::function<void(QQuickItem*)> walk = [&](QQuickItem* item) {
+            for (QObject* child : item->children()) {
+                if (child->inherits("QQuickMenu") && child->property("visible").toBool()) open << child;
+            }
+            for (QQuickItem* child : item->childItems()) walk(child);
+        };
+        walk(window()->contentItem());
+        return open;
+    }
+    [[nodiscard]] QStringList openMenus() const
+    {
+        QStringList open;
+        for (const QObject* menu : shownMenus()) open << (menu->objectName().isEmpty() ? u"?"_s : menu->objectName());
+        open.sort();
+        return open;
+    }
+    // Every open menu closed. (Closed as such, not with Escape: a menu in a
+    // window of its own, over a plugin's, has no keyboard on the offscreen
+    // platform the tests run on.)
+    void closeMenus()
+    {
+        for (QObject* menu : shownMenus()) QVERIFY(QMetaObject::invokeMethod(menu, "close"));
+        QTRY_VERIFY(openMenus().isEmpty());
+    }
+    // The windows shown (the main one, and any a click opened).
+    [[nodiscard]] static int windowsShown()
+    {
+        const QWindowList all = QGuiApplication::topLevelWindows();
+        return static_cast<int>(std::ranges::count_if(all, &QWindow::isVisible));
     }
 
     // Clicks a value box, types, presses Enter.
@@ -1437,6 +1488,86 @@ private slots:
         QCOMPARE(doc.currentPatch()->channels.at(0).name, u"Warm Piano"_s);
         QCOMPARE(doc.selectedInstrumentSongs(), 2);
         settle();
+    }
+
+    // #127: a strip's Save as group… keeps the sound's instruments (those
+    // ticked) in the library; the mixer's Group slot adds them to another
+    // song's sound, and can take the group out of the library again.
+    void aGroupIsSavedFromAStripAndAddedFromTheMixer()
+    {
+        QDir(ui::DocumentController::instrumentGroupsFolder()).removeRecursively();
+        ui::DocumentController& doc = m_session->document();
+        QVERIFY(doc.addChannel(u"fake.grand-piano"_s, u"Grand Piano"_s));
+        QVERIFY(doc.addChannel(u"fake.analog-pad"_s, u"Analog Pad"_s));
+        QVERIFY(doc.setChannelName(1, u"Cellos"_s));
+        QVERIFY(doc.addSong());
+        QVERIFY(doc.selectPatch(0, 0));
+        settle();
+        QQuickWindow* w = window();
+        w->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(w));
+        QObject* root = m_qml->rootObjects().value(0);
+
+        // The strip's menu: Save as group…, every strip ticked to begin with.
+        QQuickItem* first = nullptr;
+        auto* strips = w->findChild<QObject*>(u"mixerStrips"_s);
+        QVERIFY(strips != nullptr);
+        QVERIFY(QMetaObject::invokeMethod(strips, "itemAtIndex", Q_RETURN_ARG(QQuickItem*, first), Q_ARG(int, 0)));
+        QVERIFY(first != nullptr);
+        QTest::mouseClick(w, Qt::RightButton, {}, first->mapToScene(QPointF(first->width() / 2, 14)).toPoint());
+        // (The strip builds its menu as its own child the first time it opens.)
+        QTRY_VERIFY(!first->findChildren<QObject*>(u"saveAsGroup"_s).isEmpty());
+        QVERIFY(QMetaObject::invokeMethod(first->findChildren<QObject*>(u"saveAsGroup"_s).front(), "triggered"));
+        auto* dialog = root->findChild<QObject*>(u"saveGroupDialog"_s);
+        QVERIFY(dialog != nullptr);
+        QTRY_VERIFY(dialog->property("visible").toBool());
+        QCOMPARE(dialog->property("picked").toList().size(), 2);
+        auto* save = dialog->findChild<QObject*>(u"saveGroup"_s);
+        QVERIFY(save != nullptr);
+        QVERIFY(!save->property("enabled").toBool()); // (no name yet)
+        // Only the cellos: the piano unticked.
+        auto* content = qobject_cast<QQuickItem*>(dialog->property("contentItem").value<QObject*>());
+        QVERIFY(content != nullptr);
+        QList<QQuickItem*> picks = findAll(content, u"groupChannel"_s); // (a Repeater's rows: in the visual tree)
+        QCOMPARE(picks.size(), 2);
+        std::ranges::sort(picks, [](QQuickItem* a, QQuickItem* b) { return a->property("index").toInt() < b->property("index").toInt(); });
+        QCOMPARE(picks.back()->property("text").toString(), u"Cellos"_s);
+        QVERIFY(picks.front()->setProperty("checked", false));
+        QVERIFY(QMetaObject::invokeMethod(picks.front(), "toggled"));
+        QVERIFY(dialog->findChild<QObject*>(u"groupName"_s)->setProperty("text", u"Strings"_s));
+        QTRY_VERIFY(save->property("enabled").toBool());
+        QVERIFY(QMetaObject::invokeMethod(save, "clicked"));
+        QTRY_VERIFY(!dialog->property("visible").toBool());
+        QCOMPARE(doc.instrumentGroups(), QStringList{u"Strings"_s});
+
+        // Another song: its mixer's Group slot lists it; chosen, the cellos come in.
+        QVERIFY(doc.selectPatch(1, 0));
+        settle();
+        click(u"addGroupChannels"_s);
+        const auto entry = [root](const QString& name) -> QObject* {
+            const QList<QObject*> found = root->findChildren<QObject*>(name);
+            return found.isEmpty() ? nullptr : found.front();
+        };
+        QTRY_VERIFY(entry(u"groupToAdd"_s) != nullptr);
+        QCOMPARE(entry(u"groupToAdd"_s)->property("text").toString(), u"Strings"_s);
+        QVERIFY(QMetaObject::invokeMethod(entry(u"groupToAdd"_s), "triggered"));
+        QTRY_COMPARE(doc.currentPatch()->channels.size(), std::size_t{1});
+        QCOMPARE(doc.currentPatch()->channels.at(0).name, u"Cellos"_s);
+        const auto& cellos = doc.currentPatch()->channels.at(0).instrument;
+        if (!cellos) QFAIL("the group's cellos came without their instrument");
+        QCOMPARE(cellos->pluginId, u"fake.analog-pad"_s);
+        auto* menu = root->findChild<QObject*>(u"addGroupMenu"_s);
+        QVERIFY(menu != nullptr);
+        QTRY_VERIFY(!menu->property("visible").toBool()); // (closed by the choice)
+
+        // Taken out of the library from the same menu.
+        click(u"addGroupChannels"_s);
+        QTRY_VERIFY(menu->property("visible").toBool());
+        QVERIFY(QMetaObject::invokeMethod(entry(u"groupToRemove"_s), "triggered"));
+        QTRY_VERIFY(doc.instrumentGroups().isEmpty());
+        QTest::keyClick(w, Qt::Key_Escape);
+        QTRY_VERIFY(!menu->property("visible").toBool());
+        QVERIFY2(m_warnings.isEmpty(), qPrintable(m_warnings.join(u'\n')));
     }
 
     // A−/A+ in the Perform view change the chart's size, kept for next time.
@@ -7167,6 +7298,334 @@ Window {
         QVERIFY(chart != nullptr);
         QTRY_VERIFY(!findAll(chart, u"chartChordNext"_s).isEmpty()); // the first chord, outlined
         QVERIFY(findAll(chart, u"chartChordCurrent"_s).isEmpty()); // nothing lit before Play
+    }
+
+    // #120: on a touch screen a finger held still opens what a right-click
+    // opens, and only that: the strip's menu (Remove Channel), an effect's,
+    // the faders' and the pan's MIDI learn. A slow mouse click stays a click.
+    void aFingerHeldOnTheMixerOpensWhatARightClickDoes()
+    {
+        ui::DocumentController& doc = m_session->document();
+        QVERIFY(doc.addChannel(u"demo.piano"_s, u"Piano"_s));
+        QVERIFY(doc.addEffect(0, u"fake.reverb"_s, u"Reverb"_s));
+        QVERIFY(doc.addChannel(u"demo.piano"_s, u"Piano 2"_s));
+        doc.setSelectedChannel(0);
+        QQuickWindow* w = window();
+        w->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(w));
+        settle();
+        QQuickItem* first = strip(0);
+        QVERIFY(first != nullptr);
+        const auto inFirst = [first](const QString& name) { return first->findChild<QQuickItem*>(name); };
+
+        // The strip itself (its colour bar, top middle): its menu, nothing chosen besides.
+        fingerHold(first, QPointF(first->width() / 2, 14));
+        QTRY_COMPARE(openMenus(), QStringList{u"channelMenu"_s});
+        QTest::qWait(100); // (nothing opens late over it)
+        QCOMPARE(openMenus(), QStringList{u"channelMenu"_s});
+        closeMenus();
+
+        // An effect: its menu, its window not opened.
+        QQuickItem* effect = findItem(first, u"effectSlot"_s); // (a list's delegate: in the visual tree only)
+        QVERIFY(effect != nullptr && effect->isVisible());
+        const int windows = windowsShown();
+        fingerHold(effect);
+        QTRY_COMPARE(openMenus(), QStringList{u"effectMenu"_s});
+        QCOMPARE(windowsShown(), windows);
+        closeMenus();
+
+        // The fader, the pan, the master's fader: their MIDI learn.
+        fingerHold(inFirst(u"channelFader"_s));
+        QTRY_COMPARE(openMenus(), QStringList{u"volumeKnobMenu"_s});
+        closeMenus();
+        fingerHold(inFirst(u"panKnob"_s));
+        QTRY_COMPARE(openMenus(), QStringList{u"panKnobMenu"_s});
+        closeMenus();
+        QQuickItem* master = item(u"masterFader"_s);
+        QVERIFY(master != nullptr && master->isVisible());
+        fingerHold(master);
+        QTRY_COMPARE(openMenus(), QStringList{u"masterKnobMenu"_s});
+        closeMenus();
+
+        // The mouse as ever: a slow left click on the other strip chooses it, no menu.
+        QQuickItem* second = strip(1);
+        QVERIFY(second != nullptr);
+        const QPoint pressAt = second->mapToScene(QPointF(second->width() / 2, 14)).toPoint();
+        QTest::mousePress(w, Qt::LeftButton, {}, pressAt);
+        QTest::qWait(QGuiApplication::styleHints()->mousePressAndHoldInterval() + 400);
+        QTest::mouseRelease(w, Qt::LeftButton, {}, pressAt);
+        QTRY_COMPARE(doc.selectedChannel(), 1);
+        QCOMPARE(openMenus(), QStringList{});
+        settle();
+    }
+
+    // #120: a finger tap on a strip keeps its ✕ (a finger cannot hover) until
+    // another strip is chosen; a second tap on it removes the channel. With
+    // a mouse the ✕ shows only while over the strip, as before.
+    void aFingerTapKeepsTheStripsRemoveButton()
+    {
+        ui::DocumentController& doc = m_session->document();
+        QVERIFY(doc.addChannel(u"demo.piano"_s, u"Piano"_s));
+        QVERIFY(doc.addChannel(u"demo.piano"_s, u"Piano 2"_s));
+        QQuickWindow* w = window();
+        w->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(w));
+        settle();
+        const auto removeOf = [this](int channel) { return strip(channel)->findChild<QQuickItem*>(u"removeChannelButton"_s); };
+        QVERIFY(removeOf(0) != nullptr);
+        QTest::mouseMove(w, QPoint(1, w->height() - 2)); // (the mouse away from the strips)
+        QTRY_VERIFY(!removeOf(0)->isVisible());
+        // The mouse: shown over the strip, gone when it leaves, a click or not.
+        QTest::mouseClick(w, Qt::LeftButton, {}, strip(0)->mapToScene(QPointF(strip(0)->width() / 2, 14)).toPoint());
+        QTRY_VERIFY(removeOf(0)->isVisible());
+        QTest::mouseMove(w, QPoint(1, w->height() - 2));
+        QTRY_VERIFY(!removeOf(0)->isVisible());
+        // A finger on the strip (its colour bar): kept after the tap.
+        const auto tapStrip = [this, w](int channel) {
+            const QPoint tap = strip(channel)->mapToScene(QPointF(strip(channel)->width() / 2, 14)).toPoint();
+            QTest::touchEvent(w, m_finger).press(0, tap);
+            QTest::touchEvent(w, m_finger).release(0, tap);
+        };
+        tapStrip(1);
+        QTRY_COMPARE(doc.selectedChannel(), 1);
+        QTest::qWait(100);
+        QVERIFY(removeOf(1)->isVisible());
+        QVERIFY(!removeOf(0)->isVisible());
+        // Another strip chosen: gone from this one.
+        doc.setSelectedChannel(0);
+        QTRY_VERIFY(!removeOf(1)->isVisible());
+        tapStrip(1);
+        QTRY_VERIFY(removeOf(1)->isVisible());
+        // The second tap, on the ✕: the channel goes.
+        fingerTap(removeOf(1));
+        QTRY_COMPARE(static_cast<int>(doc.currentPatch()->channels.size()), 1);
+        settle();
+    }
+
+    // #120 on the chart: a finger held on a chord, a line, a section's title
+    // or a note opens its own menu alone (as a right-click), never the
+    // chord's box or the title's editing; a finger tap shows a note's ✕.
+    void aFingerHeldOnTheChartOpensWhatARightClickDoes()
+    {
+        QObject* root = m_qml->rootObjects().value(0);
+        QVERIFY(root->setProperty("editMixerOpen", false));
+        QVERIFY(root->setProperty("editKeyboardOpen", false));
+        ui::DocumentController& doc = m_session->document();
+        QVERIFY(doc.setSongChart(0, u"{comment: Intro}\n[Am] [C] [G]\n{comment: Verse}\n[F]Sing it [G]loud\n{comment: play softly}\n"_s));
+        settle();
+        QQuickWindow* w = window();
+        QQuickItem* scene = w->contentItem();
+        const auto held = [&](QQuickItem* target, std::optional<QPointF> where = std::nullopt) {
+            QVERIFY(target != nullptr);
+            scrollIntoView(target);
+            settle();
+            fingerHold(target, where);
+        };
+        held(findItem(scene, u"chartRowChord"_s));
+        QTRY_COMPARE(openMenus(), QStringList{u"rowChordMenu"_s});
+        QTest::qWait(100);
+        QCOMPARE(openMenus(), QStringList{u"rowChordMenu"_s});
+        closeMenus();
+        const QList<QQuickItem*> lyricChords = findAll(scene, u"chartChordChip"_s);
+        const auto shownChord = std::ranges::find_if(lyricChords, &QQuickItem::isVisible);
+        QVERIFY(shownChord != lyricChords.end());
+        held(*shownChord);
+        QTRY_COMPARE(openMenus(), QStringList{u"lyricChordMenu"_s});
+        QTest::qWait(100);
+        QCOMPARE(openMenus(), QStringList{u"lyricChordMenu"_s});
+        closeMenus();
+        QQuickItem* row = findItem(scene, u"chartChordRow"_s);
+        QVERIFY(row != nullptr);
+        held(row->parentItem(), QPointF(8, row->parentItem()->height() / 2));
+        QTRY_COMPARE(openMenus(), QStringList{u"lineMenu"_s});
+        closeMenus();
+        QQuickItem* title = findItem(scene, u"sectionTitle"_s);
+        held(title);
+        QTRY_COMPARE(openMenus(), QStringList{u"sectionMenu"_s});
+        QVERIFY(findItem(scene, u"sectionTitleInput"_s) == nullptr || !findItem(scene, u"sectionTitleInput"_s)->isVisible());
+        closeMenus();
+        QQuickItem* note = findItem(scene, u"chartNote"_s);
+        held(note);
+        QTRY_COMPARE(openMenus(), QStringList{u"chartNoteMenu"_s});
+        closeMenus();
+        // The note's ✕: no hover with a finger, so a tap shows it.
+        QQuickItem* noteDelete = findItem(note, u"deleteNoteButton"_s);
+        QVERIFY(noteDelete != nullptr);
+        QTest::mouseMove(w, QPoint(1, w->height() - 2));
+        QTRY_VERIFY(!noteDelete->isVisible());
+        fingerTap(note);
+        QTRY_VERIFY(noteDelete->isVisible());
+        settle();
+    }
+
+    // #120 elsewhere: a finger held on a song in the setlist, a sound on the
+    // panel, a plugin in the browser, a part of the flow or the click button
+    // opens its menu, and does not also pick the song or the sound, or switch
+    // the click.
+    void aFingerHeldOnListsAndButtonsOpensTheirMenus()
+    {
+        ui::DocumentController& doc = m_session->document();
+        QVERIFY(doc.addSong());
+        QVERIFY(doc.addPatch(0));
+        QVERIFY(doc.selectPatch(0, 0)); // (the first song, its first sound)
+        QVERIFY(doc.setSongChart(0, u"{comment: Verse}\n[Am]a [F]b\n{comment: Chorus}\n[C]c [G]d\n"_s));
+        window()->resize(1440, 1040); // (room for the panel, as a full-HD screen)
+        QQuickWindow* w = window();
+        w->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(w));
+        settle();
+        QQuickItem* scene = w->contentItem();
+
+        const QQuickItem* song = shown(u"setlistRow"_s).value(1);
+        QVERIFY(song != nullptr);
+        fingerHold(song);
+        QTRY_COMPARE(openMenus(), QStringList{u"setlistRowMenu"_s});
+        QCOMPARE(doc.cursor().song, 0); // (nothing picked by the finger's release)
+        QCOMPARE(doc.cursor().patch, 0);
+        closeMenus();
+
+        QQuickItem* sound = item(u"panelSound1"_s);
+        QVERIFY(sound != nullptr && sound->isVisible());
+        fingerHold(sound);
+        QTRY_COMPARE(openMenus(), QStringList{u"panelButtonMenu"_s});
+        QCOMPARE(doc.cursor().patch, 0);
+        closeMenus();
+
+        auto* sideTabs = m_qml->rootObjects().value(0)->findChild<QObject*>(u"sidePanelTabs"_s);
+        QVERIFY(sideTabs != nullptr);
+        QVERIFY(sideTabs->setProperty("currentIndex", 1)); // (the Instruments tab)
+        settle();
+        const QQuickItem* plugin = shownOne(u"cardName"_s);
+        QVERIFY(plugin != nullptr);
+        fingerHold(plugin);
+        QTRY_COMPARE(openMenus(), QStringList{u"pluginCardMenu"_s});
+        closeMenus();
+        QVERIFY(sideTabs->setProperty("currentIndex", 0));
+        settle();
+
+        QQuickItem* part = findAll(findItem(scene, u"flowBar"_s), u"flowPart"_s).value(1);
+        QVERIFY(part != nullptr && part->isVisible());
+        fingerHold(part);
+        QTRY_COMPARE(openMenus(), QStringList{u"flowPartMenu"_s});
+        closeMenus();
+
+        const bool clickWasOn = m_engine->clickOn();
+        fingerHold(item(u"clickButton"_s));
+        QTRY_COMPARE(openMenus(), QStringList{u"clickMenu"_s});
+        QCOMPARE(m_engine->clickOn(), clickWasOn);
+        closeMenus();
+        settle();
+    }
+
+    // #128: while a plugin's own window is shown (a native window, above all
+    // the app draws in its window), a menu opens as a window of its own, so
+    // nothing of it is behind the plugin; with none shown, inside the app's
+    // window as ever (as the videos and pictures take it).
+    void aMenuOpensAboveAPluginsWindow()
+    {
+        ui::DocumentController& doc = m_session->document();
+        QVERIFY(doc.addChannel(u"demo.piano"_s, u"Piano"_s));
+        QQuickWindow* w = window();
+        w->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(w));
+        settle();
+        // The strip's menu opened (a right-click): the window it is drawn in.
+        const auto openIn = [&](QQuickWindow*& in) {
+            in = nullptr;
+            QQuickItem* first = strip(0);
+            QTest::mouseClick(w, Qt::RightButton, {}, first->mapToScene(QPointF(first->width() / 2, 14)).toPoint());
+            QTRY_COMPARE_WITH_TIMEOUT(openMenus(), QStringList{u"channelMenu"_s}, 3000);
+            for (QObject* menu : first->findChildren<QObject*>()) {
+                if (!menu->inherits("QQuickMenu") || !menu->property("visible").toBool()) continue;
+                auto* content = qobject_cast<QQuickItem*>(menu->property("contentItem").value<QObject*>());
+                if (content != nullptr) in = content->window();
+            }
+            closeMenus();
+        };
+        QQuickWindow* in = nullptr;
+        openIn(in);
+        if (QTest::currentTestFailed()) return;
+        QCOMPARE(in, w); // (no plugin's window: in the app's own)
+        const QObject shownPlugin;
+        ui::PluginWindows::instance()->setShown(&shownPlugin, true);
+        // (The one QML reads: told by C++, never one of its own.)
+        QCOMPARE(m_qml->singletonInstance<ui::PluginWindows*>("GigChain.Ui", "PluginWindows"), ui::PluginWindows::instance());
+        openIn(in);
+        ui::PluginWindows::instance()->setShown(&shownPlugin, false);
+        if (QTest::currentTestFailed()) return;
+        QVERIFY(in != nullptr);
+        QVERIFY2(in != w, "the menu opened inside the app's window, under the plugin's");
+        openIn(in);
+        if (QTest::currentTestFailed()) return;
+        QCOMPARE(in, w);
+        settle();
+    }
+
+    // #129: while a divider is held, the plugin's window (a native window: a
+    // finger dragged over it is lost to it) is hidden, as for a dialog; let go,
+    // it is back. Both dividers it sits between: the mixer's and the side panel's.
+    void aDividerHeldHidesThePluginsWindow()
+    {
+        ui::DocumentController& doc = m_session->document();
+        QVERIFY(doc.addChannel(u"demo.piano"_s, u"Piano"_s));
+        QQuickWindow* w = window();
+        auto* tabs = w->findChild<QObject*>(u"mainTabs"_s);
+        QVERIFY(tabs != nullptr && tabs->setProperty("currentIndex", 1)); // the Instrument tab (its plugin shown)
+        settle();
+        QQuickItem* host = item(u"pluginEditorHost"_s);
+        QVERIFY(host != nullptr);
+        QQuickItem* area = item(u"mainArea"_s);
+        QQuickItem* side = item(u"sidePanel"_s);
+        QVERIFY(area != nullptr && side != nullptr && side->isVisible());
+        const QPoint mixerDivider = area->mapToScene(QPointF(area->width() / 2, area->height() + 4)).toPoint();
+        const QPoint sideDivider = side->mapToScene(QPointF(side->width() + 4, side->height() / 2)).toPoint();
+        for (const QPoint divider : {mixerDivider, sideDivider}) {
+            QVERIFY(!host->property("suspended").toBool());
+            QTest::touchEvent(w, m_finger).press(0, divider);
+            QTest::touchEvent(w, m_finger).move(0, divider + QPoint(12, 12));
+            QTest::touchEvent(w, m_finger).move(0, divider + QPoint(30, 30));
+            QTRY_VERIFY2(host->property("suspended").toBool(), qPrintable(u"held at %1,%2: the plugin's window still shown"_s.arg(divider.x()).arg(divider.y())));
+            QTest::touchEvent(w, m_finger).release(0, divider + QPoint(30, 30));
+            QTRY_VERIFY(!host->property("suspended").toBool());
+        }
+        QVERIFY(tabs->setProperty("currentIndex", 0));
+        settle();
+    }
+
+    // #130: a divider is caught by a finger beside it, not only on its thin
+    // grip (drawn as ever, its room in the layout as ever); the window's own
+    // buttons each answer across the bar's height and the room between them.
+    void dividersAndWindowButtonsAreBigEnoughForAFinger()
+    {
+        QQuickWindow* w = window();
+        settle();
+        QQuickItem* area = item(u"mainArea"_s);
+        QVERIFY(area != nullptr);
+        const double before = area->height();
+        // 6 px under the 9 px grip: in the mixer's empty margin, a fingertip's miss.
+        const QPoint miss = area->mapToScene(QPointF(area->width() / 2, area->height() + 9 + 6)).toPoint();
+        QTest::touchEvent(w, m_finger).press(0, miss);
+        for (int step = 1; step <= 6; ++step) QTest::touchEvent(w, m_finger).move(0, miss - QPoint(0, step * 10));
+        QTest::touchEvent(w, m_finger).release(0, miss - QPoint(0, 60));
+        QTRY_VERIFY2(area->height() < before - 40, qPrintable(u"the area is %1 high, was %2: the divider was not caught"_s.arg(area->height()).arg(before)));
+        const QList<QQuickItem*> grips = findAll(w->contentItem(), u"splitGrip"_s);
+        QVERIFY(!grips.isEmpty());
+        for (const QQuickItem* grip : grips) QVERIFY(grip->width() <= 9 || grip->height() <= 9); // (drawn as thin as ever)
+
+        // The window's buttons: each answers a fingertip (Theme.touchTarget high,
+        // the room up to its neighbours wide), none over another.
+        QRectF previous;
+        for (const QString& name : {u"windowMinimise"_s, u"windowZoom"_s, u"windowClose"_s}) {
+            QQuickItem* light = item(name);
+            QVERIFY(light != nullptr && light->isVisible());
+            QCOMPARE(light->width(), 13.0); // (drawn as ever)
+            auto* reach = light->findChild<QQuickItem*>(u"lightReach"_s);
+            QVERIFY2(reach != nullptr, qPrintable(name));
+            const QRectF r = reach->mapRectToScene(QRectF(0, 0, reach->width(), reach->height()));
+            QVERIFY2(r.height() >= 44 && r.width() >= 26, qPrintable(u"%1 answers %2x%3"_s.arg(name).arg(r.width()).arg(r.height())));
+            QVERIFY2(!r.intersects(previous), qPrintable(name + u" overlaps its neighbour"_s));
+            previous = r;
+        }
     }
 };
 

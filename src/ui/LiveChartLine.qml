@@ -213,6 +213,18 @@ Item {
         acceptedButtons: Qt.RightButton
         onTapped: Qt.callLater(live.lineMenuUnlessChord)
     }
+    // A finger held still (no right button on a touch screen, #120): the
+    // menu of the chord under it, or the line's. One hold for the whole line,
+    // not one in each chord: a long chart has hundreds of them.
+    LongPress {
+        onHeld: {
+            if (live.pressedChord !== null) live.showMenu(live.pressedChord.menu, live.pressedChord.settings())
+            else live.showMenu(lineMenu, {})
+        }
+    }
+    // The chord pressed now, as its own tap handler says ({menu, settings()}),
+    // or null: what a finger held on the line opens.
+    property var pressedChord: null
     Component {
         id: lineMenu
         StageMenu {
@@ -446,6 +458,11 @@ Item {
                             live.openRequested(live.chartLine)
                             rowChip.rename()
                         }
+                        // While pressed, the line's hold opens this chord's menu (#120).
+                        onPressedChanged: live.pressedChord = pressed ? { menu: rowChordMenu, settings: () => ({
+                            chord: { index: rowSlot.modelData.index, name: rowSlot.modelData.name,
+                                     bars: rowSlot.modelData.bars !== undefined ? rowSlot.modelData.bars : 0 },
+                            chip: rowChip }) } : null
                     }
                     TapHandler {
                         acceptedButtons: Qt.RightButton
@@ -672,6 +689,10 @@ Item {
                                             live.openRequested(live.chartLine)
                                             cell.editChord(slot.modelData.index, slot.modelData.name)
                                         }
+                                        // While pressed, the line's hold opens this chord's menu (#120).
+                                        onPressedChanged: live.pressedChord = pressed ? { menu: lyricChordMenu, settings: () => ({
+                                            chord: { index: slot.modelData.index, name: slot.modelData.name },
+                                            cell: cell }) } : null
                                     }
                                     TapHandler {
                                         acceptedButtons: Qt.RightButton

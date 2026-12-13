@@ -127,6 +127,8 @@ linuxdeploy-x86_64.AppImage --appdir "$APPDIR" \
     --desktop-file "$WORK/$PACKAGE.desktop" --icon-file "$WORK/$PACKAGE.png" \
     --exclude-library 'libasound.so*' --exclude-library 'libpulse*.so*' --exclude-library 'libpipewire*.so*' \
     --exclude-library 'libjack.so*' --exclude-library 'libGL*.so*' --exclude-library 'libEGL*.so*' \
+    --exclude-library 'libglib-2.0.so*' --exclude-library 'libgobject-2.0.so*' --exclude-library 'libgio-2.0.so*' \
+    --exclude-library 'libgmodule-2.0.so*' --exclude-library 'libgthread-2.0.so*' \
     --plugin qt
 mkdir -p "$APPDIR/usr/share/mime/packages"
 cp "$WORK/$PACKAGE.xml" "$APPDIR/usr/share/mime/packages/"
@@ -151,6 +153,39 @@ for lib in 'libpulse*.so*' 'libasound.so*' 'libpipewire*.so*' 'libjack.so*' 'lib
     'libsndfile.so*' 'libFLAC.so*' 'libogg.so*' 'libopus.so*' 'libvorbis.so*' 'libvorbisenc.so*' \
     'libasyncns.so*' 'libapparmor.so*' 'libdbus-1.so*' 'libsystemd.so*'; do
     find "$APPDIR/usr/lib" -maxdepth 1 -name "$lib" -print -delete
+done
+# GLib is the player's own too (#122): Qt loads it at start, and a plugin
+# built on the player's newer GLib (sfizz: through GTK's pango and cairo)
+# then brings the player's libgobject, which needs what the build machine's
+# older libglib lacks ("undefined symbol: g_dir_unref"), and does not load.
+# One GLib in the process, the player's: GLib 2.x only ever adds. (The Qt
+# plugin brings it in spite of --exclude-library, as Pulse above.)
+for lib in 'libglib-2.0.so*' 'libgobject-2.0.so*' 'libgio-2.0.so*' 'libgmodule-2.0.so*' 'libgthread-2.0.so*'; do
+    find "$APPDIR/usr/lib" -maxdepth 1 -name "$lib" -print -delete
+done
+# What only GLib brought in goes with it, the build machine's copies: each
+# kept while any other program or library in the package still loads it.
+needed_in_package() { # (a library's file name) -> whether another program or library here loads it
+    local file deps
+    while IFS= read -r -d '' file; do
+        [ "$(basename "$file")" = "$1" ] && continue
+        [[ "$(file -b "$file")" == ELF* ]] || continue
+        # (Read whole, then searched: a pipe into grep -q could end objdump early,
+        # and pipefail would take its broken pipe for "not loaded".)
+        deps=$(objdump -p "$file" | awk '$1 == "NEEDED" { print $2 }')
+        grep -qxF "$1" <<<"$deps" && return 0
+    done < <(find "$APPDIR/usr" -type f \( -perm -u+x -o -name '*.so*' \) -print0)
+    return 1
+}
+removed=1
+while [ "$removed" = 1 ]; do # (again while one goes: libmount went, then libblkid may)
+    removed=0
+    for lib in libpcre.so.3 libpcre2-8.so.0 libmount.so.1 libblkid.so.1 libselinux.so.1 libffi.so.8; do
+        [ -e "$APPDIR/usr/lib/$lib" ] || continue
+        needed_in_package "$lib" && continue
+        rm -v "$APPDIR/usr/lib/$lib"
+        removed=1
+    done
 done
 
 # ------------------------------------------------------------ checks
@@ -180,7 +215,9 @@ ls "$APPDIR"/usr/plugins/multimedia/*ffmpeg* >/dev/null 2>&1 || problems+=("miss
 while IFS= read -r -d '' file; do
     problems+=("the build machine's copy of a system library: ${file#"$APPDIR/"}")
 done < <(find "$APPDIR/usr" \( -name 'libpulse*.so*' -o -name 'libasound.so*' -o -name 'libpipewire*.so*' -o -name 'libjack.so*' \
-    -o -name 'libGL*.so*' -o -name 'libEGL*.so*' -o -name 'libdbus-1.so*' -o -name 'libsystemd.so*' \) -print0)
+    -o -name 'libGL*.so*' -o -name 'libEGL*.so*' -o -name 'libdbus-1.so*' -o -name 'libsystemd.so*' \
+    -o -name 'libglib-2.0.so*' -o -name 'libgobject-2.0.so*' -o -name 'libgio-2.0.so*' -o -name 'libgmodule-2.0.so*' \
+    -o -name 'libgthread-2.0.so*' \) -print0)
 # The scanner starts with only the package's libraries: it answers a missing
 # plugin with its usage error (exit 2), not a missing library.
 set +e
@@ -249,7 +286,7 @@ Installed-Size: $SIZE
 Section: sound
 Priority: optional
 Homepage: $WEBSITE
-Depends: libc6 (>= 2.35), libasound2, libpulse0, libjack-jackd2-0 | libjack-0.125, libgl1, libegl1, libfontconfig1, libfreetype6, libx11-6, libx11-xcb1, libxcb1, libxcb-cursor0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-randr0, libxcb-render-util0, libxcb-shape0, libxcb-xinerama0, libxcb-xkb1, libxkbcommon0, libxkbcommon-x11-0, libdbus-1-3
+Depends: libc6 (>= 2.35), libasound2, libpulse0, libjack-jackd2-0 | libjack-0.125, libgl1, libegl1, libfontconfig1, libfreetype6, libx11-6, libx11-xcb1, libxcb1, libxcb-cursor0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-randr0, libxcb-render-util0, libxcb-shape0, libxcb-xinerama0, libxcb-xkb1, libxkbcommon0, libxkbcommon-x11-0, libdbus-1-3, libglib2.0-0t64 | libglib2.0-0
 Recommends: pipewire-pulse | pulseaudio, pipewire-jack | pipewire-audio-client-libraries
 Suggests: jackd2
 Description: Live VST3 host for keyboard players

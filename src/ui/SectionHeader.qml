@@ -94,6 +94,11 @@ Column {
                 acceptedButtons: Qt.RightButton
                 onTapped: header.showMenu(sectionMenu, title, false)
             }
+            // A finger held still on it (no right button on a touch screen, #120).
+            LongPress {
+                enabled: header.editable && header.chartLine >= 0
+                onHeld: header.showMenu(sectionMenu, title, false)
+            }
             Component {
                 id: sectionMenu
                 StageMenu {

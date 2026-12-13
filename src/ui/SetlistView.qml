@@ -165,9 +165,10 @@ Item {
                     dragKey: row.isSong ? "song" : "patch"
                     label: row.name
                     payload: ({ kind: row.kind, songIndex: row.songIndex, patchIndex: row.patchIndex })
-                    onClicked: row.select()
+                    onChosen: row.select()
                     onDoubleClicked: row.startRename()
                     onRightClicked: if (view.editable) contextMenu.popup()
+                    holdIsRightClick: view.editable // (on stage a finger held on a song still picks it)
                 }
 
                 PayloadDropArea {
@@ -183,6 +184,7 @@ Item {
 
                 StageMenu {
                     id: contextMenu
+                    objectName: "setlistRowMenu"
                     StageMenuItem { text: qsTr("Rename"); onTriggered: row.startRename() }
                     StageMenuItem {
                         text: qsTr("Tempo…")

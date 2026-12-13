@@ -121,12 +121,13 @@ public:
     [[nodiscard]] bool solo() const { return m_solo.load(std::memory_order_relaxed); }
     // The song sections this strip plays in (bit n = section n; all by
     // default). Outside them it takes no new notes, but its held notes,
-    // pedals and knobs carry on, so it rings out.
+    // pedals and knobs carry on, so it rings out; its plugins hear the song
+    // stopped (TimeInfo::playing), so a sequencer following the clock stops.
     void setSections(uint64_t mask) { m_sections.store(mask, std::memory_order_relaxed); }
     [[nodiscard]] uint64_t sections() const { return m_sections.load(std::memory_order_relaxed); }
     // Whether it takes new notes outside any section (a song without
     // sections); false: a sound playing another of its channels. Held notes
-    // ring out as above.
+    // ring out and its plugins hear the song stopped, as above.
     void setUnsectioned(bool plays) { m_unsectioned.store(plays, std::memory_order_relaxed); }
     [[nodiscard]] bool unsectioned() const { return m_unsectioned.load(std::memory_order_relaxed); }
     // Whether the keyboard's knobs the app has not learned reach it: only the

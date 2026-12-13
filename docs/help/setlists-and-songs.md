@@ -14,7 +14,10 @@ backup.
   The dot before the name in the top bar means there are unsaved changes.
 - In **Settings > General**, **Open the last setlist I used** makes the app
   start straight into your setlist with every sound loaded: handy on a gig
-  night.
+  night. It opens on the song and instrument you were on when you closed it
+  (switch off **…on the song and instrument I was on** to start at the first
+  song instead). If that song was taken out of the setlist since, it starts
+  at the first song.
 
 ## Songs
 

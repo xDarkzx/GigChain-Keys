@@ -4,6 +4,8 @@
 
 #include <windows.h>
 
+#include <bit>
+
 namespace gigchain::platform {
 namespace {
 
@@ -64,6 +66,18 @@ void bringToFront(QWindow& window)
     // taskbar button, which is its rule, not an error.
     if (!SetForegroundWindow(hwnd)) qCInfo(lcPlatform) << "Windows kept keyboard focus where it was";
     window.requestActivate();
+}
+
+void takeKeyboardFromInside(QWindow& window)
+{
+    const auto hwnd = std::bit_cast<HWND>(window.winId()); // (a window id is an HWND on Windows)
+    // This thread's keyboard focus: another program's never shows here.
+    const HWND focus = GetFocus();
+    if (focus == nullptr || focus == hwnd || IsChild(hwnd, focus) == FALSE) return;
+    // (The window that had it is returned: none means it failed.)
+    if (SetFocus(hwnd) == nullptr) {
+        qCWarning(lcPlatform) << "Could not take the keyboard back from the plugin's window: SetFocus failed, error" << GetLastError();
+    }
 }
 
 std::unique_ptr<QAbstractNativeEventFilter> makeNoFlickerFilter(WId pluginWindow)

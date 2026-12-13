@@ -343,6 +343,10 @@
         <translation>Renommer…</translation>
     </message>
     <message>
+        <source>Save as group…</source>
+        <translation>Enregistrer comme groupe…</translation>
+    </message>
+    <message>
         <source>Unmute</source>
         <translation>Réactiver le son</translation>
     </message>
@@ -970,7 +974,7 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     <name>Engine</name>
     <message>
         <source>No MIDI output named &quot;%1&quot;: is the synth plugged in and on?</source>
-        <translation>Aucune sortie MIDI nommée « %1 » : le synthé est-il branché et allumé ?</translation>
+        <translation>Aucune sortie MIDI nommée «&#xa0;%1&#xa0;» : le synthé est-il branché et allumé ?</translation>
     </message>
     <message>
         <source>Could not open the MIDI output %1 (another program, or the MIDI clock, may be using it): %2</source>
@@ -1058,7 +1062,7 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     </message>
     <message>
         <source>No MIDI output named &quot;%1&quot; to send the clock to</source>
-        <translation>Aucune sortie MIDI nommée « %1 » où envoyer l’horloge</translation>
+        <translation>Aucune sortie MIDI nommée «&#xa0;%1&#xa0;» où envoyer l’horloge</translation>
     </message>
     <message>
         <source>Could not send the MIDI clock to %1: %2</source>
@@ -1102,7 +1106,7 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     </message>
     <message>
         <source>%1 holds several plugins in one file (a &quot;shell&quot;, as Waves&apos;): not supported yet</source>
-        <translation>%1 contient plusieurs plugins dans un seul fichier (un « shell », comme chez Waves) : pas encore pris en charge</translation>
+        <translation>%1 contient plusieurs plugins dans un seul fichier (un «&#xa0;shell&#xa0;», comme chez Waves) : pas encore pris en charge</translation>
     </message>
     <message>
         <source>%1 cannot process audio</source>
@@ -1282,7 +1286,7 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     </message>
     <message>
         <source>No audio output named &quot;%1&quot; (%2)</source>
-        <translation>Aucune sortie audio nommée « %1 » (%2)</translation>
+        <translation>Aucune sortie audio nommée «&#xa0;%1&#xa0;» (%2)</translation>
     </message>
     <message>
         <source>This computer has no default audio output</source>
@@ -1298,7 +1302,7 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     </message>
     <message>
         <source>No audio input named &quot;%1&quot; (%2)</source>
-        <translation>Aucune entrée audio nommée « %1 » (%2)</translation>
+        <translation>Aucune entrée audio nommée «&#xa0;%1&#xa0;» (%2)</translation>
     </message>
     <message>
         <source>Could not open %1 with the inputs of %2 (%3): %4</source>
@@ -1418,11 +1422,11 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     </message>
     <message>
         <source>Unknown setting &quot;%1&quot; at line %2</source>
-        <translation>Réglage inconnu « %1 » à la ligne %2</translation>
+        <translation>Réglage inconnu «&#xa0;%1&#xa0;» à la ligne %2</translation>
     </message>
     <message>
         <source>&quot;%1=%2&quot; at line %3 is not a value it can take</source>
-        <translation>« %1=%2 » à la ligne %3 n’est pas une valeur acceptée</translation>
+        <translation>«&#xa0;%1=%2&#xa0;» à la ligne %3 n’est pas une valeur acceptée</translation>
     </message>
     <message>
         <source>Piano not found: %1</source>
@@ -2510,6 +2514,18 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
         <translation>Instrument</translation>
     </message>
     <message>
+        <source>Group</source>
+        <translation>Groupe</translation>
+    </message>
+    <message>
+        <source>No groups yet: right-click an instrument and choose Save as group…</source>
+        <translation>Aucun groupe pour l’instant : faites un clic droit sur un instrument et choisissez Enregistrer comme groupe…</translation>
+    </message>
+    <message>
+        <source>Remove a group</source>
+        <translation>Supprimer un groupe</translation>
+    </message>
+    <message>
         <source>Audio input</source>
         <translation>Entrée audio</translation>
     </message>
@@ -3262,6 +3278,37 @@ Tapez-les ou collez-les dans l’onglet Grille.</translation>
     </message>
 </context>
 <context>
+    <name>SaveGroupDialog</name>
+    <message>
+        <source>Save as group</source>
+        <translation>Enregistrer comme groupe</translation>
+    </message>
+    <message>
+        <source>Keeps these instruments together, as they sound now, to add to any song: click Group at the end of the mixer.</source>
+        <translation>Garde ces instruments ensemble, tels qu’ils sonnent maintenant, pour les ajouter à n’importe quel morceau : cliquez sur Groupe au bout de la console.</translation>
+    </message>
+    <message>
+        <source>Name (Strings, say)</source>
+        <translation>Nom (Cordes, par exemple)</translation>
+    </message>
+    <message>
+        <source>Replaces the group %1</source>
+        <translation>Remplace le groupe %1</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>Remplacer</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+</context>
+<context>
     <name>SawStackPanel</name>
     <message>
         <source>THE STACK</source>
@@ -3532,6 +3579,10 @@ Tapez-les ou collez-les dans l’onglet Grille.</translation>
     <message>
         <source>…and go straight into Perform</source>
         <translation>…et passer directement en Live</translation>
+    </message>
+    <message>
+        <source>…on the song and instrument I was on</source>
+        <translation>…sur le morceau et l’instrument où j’étais</translation>
     </message>
     <message>
         <source>Language</source>
@@ -5506,6 +5557,42 @@ Tapez-les ou collez-les dans l’onglet Grille.</translation>
     <message>
         <source>%1 is too large for a chart</source>
         <translation>%1 est trop volumineux pour une grille</translation>
+    </message>
+    <message>
+        <source>%1 holds more than %2 groups of instruments: only the first %2 are listed</source>
+        <translation>%1 contient plus de %2 groupes d’instruments : seuls les %2 premiers sont affichés</translation>
+    </message>
+    <message>
+        <source>A group of instruments needs a name</source>
+        <translation>Un groupe d’instruments a besoin d’un nom</translation>
+    </message>
+    <message>
+        <source>Pick the instruments to keep in the group %1</source>
+        <translation>Choisissez les instruments à garder dans le groupe %1</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: instrument %2 is not one of this sound&apos;s (or is picked twice)</source>
+        <translation>Le groupe %1 n’a pas été enregistré : l’instrument %2 n’est pas un de ceux de ce son (ou est choisi deux fois)</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: %2</source>
+        <translation>Le groupe %1 n’a pas été enregistré : %2</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: the folder %2 could not be made</source>
+        <translation>Le groupe %1 n’a pas été enregistré : le dossier %2 n’a pas pu être créé</translation>
+    </message>
+    <message>
+        <source>Saved the group %1: add it to any sound with Group at the end of the mixer</source>
+        <translation>Groupe %1 enregistré : ajoutez-le à n’importe quel son avec Groupe au bout de la console</translation>
+    </message>
+    <message>
+        <source>There is no group of instruments called %1 (any more)</source>
+        <translation>Il n’y a (plus) aucun groupe d’instruments nommé %1</translation>
+    </message>
+    <message>
+        <source>The group %1 could not be taken out of the library: %2</source>
+        <translation>Le groupe %1 n’a pas pu être retiré de la bibliothèque : %2</translation>
     </message>
     <message>
         <source>That instrument does not exist</source>

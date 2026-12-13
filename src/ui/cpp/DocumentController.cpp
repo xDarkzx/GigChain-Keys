@@ -2,6 +2,7 @@
 #include "FreezeWatchdog.h"
 
 #include "gigchain/core/Branding.h"
+#include "gigchain/core/ChannelGroups.h"
 #include "gigchain/core/Chart.h"
 #include "gigchain/core/ChartEdit.h"
 #include "gigchain/core/Checks.h"
@@ -52,9 +53,24 @@ namespace gigchain::ui {
 namespace {
 
 constexpr auto kLastFileKey = "session/lastFile"_L1;
+// Where the player is (#131): the setlist file, its sound and strip (ids).
+constexpr auto kPlaceFileKey = "session/placeFile"_L1;
+constexpr auto kPlacePatchKey = "session/placePatch"_L1;
+constexpr auto kPlaceChannelKey = "session/placeChannel"_L1;
 const QString kRecentKey = u"session/recentFiles"_s;
 const QString kRecentDetailsKey = u"session/recentDetails"_s; // path -> {songs, opened}
 constexpr int kMaxRecent = 5; // setlists in File > Recent
+// The library's groups of instruments (#127): one file each.
+constexpr auto kGroupSuffix = ".gigchain-group"_L1;
+constexpr qsizetype kMaxGroupFiles = 500; // read at most (a folder filled by mistake)
+
+// A new group's file: named by its name (in any case) as a hash, so no name
+// can steer where it is written ("../", ":", a device name).
+QString newGroupFile(const QString& name)
+{
+    const QByteArray hash = QCryptographicHash::hash(name.toCaseFolded().toUtf8(), QCryptographicHash::Sha256).toHex().left(32);
+    return DocumentController::instrumentGroupsFolder() + u'/' + QString::fromLatin1(hash) + kGroupSuffix;
+}
 
 } // namespace
 
@@ -108,6 +124,7 @@ void DocumentController::setSelectedChannel(int index)
     const int clamped = (index >= 0 && index < count) ? index : -1;
     if (clamped == m_selectedChannel) return;
     m_selectedChannel = clamped;
+    rememberPlace();
     emit selectedChannelChanged();
     // The keyboard's knobs the app has not learned reach the selected channel
     // only (#108). One at a time: the selected instrument is also the one that
@@ -1033,6 +1050,157 @@ bool DocumentController::addChannel(const QString& pluginId, const QString& name
     if (!index) return report(index.error());
     commitChannels(*index);
     emit channelAdded(*index);
+    return true;
+}
+
+QString DocumentController::instrumentGroupsFolder()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + u"/groups"_s;
+}
+
+std::map<QString, QString> DocumentController::groupLibrary()
+{
+    GC_ONLY_MAIN_THREAD();
+    std::map<QString, QString> found; // file -> name
+    const QDir folder(instrumentGroupsFolder());
+    if (!folder.exists()) return found;
+    QFileInfoList files = folder.entryInfoList({u"*"_s + kGroupSuffix}, QDir::Files, QDir::Name);
+    if (files.size() > kMaxGroupFiles) {
+        if (m_groupProblemsSaid.insert(folder.absolutePath()).second) {
+            reportMessage(tr("%1 holds more than %2 groups of instruments: only the first %2 are listed")
+                              .arg(QDir::toNativeSeparators(folder.absolutePath()))
+                              .arg(kMaxGroupFiles),
+                          Notifications::Warning);
+        }
+        files.resize(kMaxGroupFiles);
+    }
+    std::map<QString, GroupName> known;
+    for (const QFileInfo& info : files) {
+        const QString path = info.absoluteFilePath();
+        const GroupName stamp{.modified = info.lastModified(), .size = info.size(), .name = {}};
+        if (const auto cached = m_groupNames.find(path);
+            cached != m_groupNames.end() && cached->second.modified == stamp.modified && cached->second.size == stamp.size) {
+            known.insert(*cached);
+            found.emplace(path, cached->second.name);
+            continue;
+        }
+        auto group = core::loadGroupFile(path);
+        if (!group) {
+            // Said once (not each time the menu opens); the others still listed.
+            if (m_groupProblemsSaid.insert(path).second) (void)report(group.error());
+            continue;
+        }
+        known.emplace(path, GroupName{.modified = stamp.modified, .size = stamp.size, .name = group->name});
+        found.emplace(path, group->name);
+    }
+    m_groupNames = std::move(known); // (files gone since: forgotten)
+    return found;
+}
+
+QString DocumentController::groupFileOf(const QString& name)
+{
+    for (const auto& [path, groupName] : groupLibrary()) {
+        if (groupName.compare(name, Qt::CaseInsensitive) == 0) return path;
+    }
+    return {};
+}
+
+bool DocumentController::saveInstrumentGroup(const QString& name, const QVariantList& channels)
+{
+    GC_ONLY_MAIN_THREAD();
+    const QString trimmed = name.trimmed();
+    if (trimmed.isEmpty()) return report(core::Error{core::ErrorCode::InvalidData, tr("A group of instruments needs a name")});
+    const core::Patch* patch = currentPatch();
+    if (patch == nullptr || channels.isEmpty()) {
+        return report(core::Error{core::ErrorCode::InvalidData, tr("Pick the instruments to keep in the group %1").arg(trimmed)});
+    }
+    std::vector<std::size_t> picked;
+    for (const QVariant& value : channels) {
+        bool isNumber = false;
+        const int index = value.toInt(&isNumber);
+        if (!isNumber || index < 0 || static_cast<std::size_t>(index) >= patch->channels.size()
+            || std::ranges::find(picked, static_cast<std::size_t>(index)) != picked.end()) {
+            return report(core::Error{core::ErrorCode::OutOfRange,
+                                      tr("The group %1 was not saved: instrument %2 is not one of this sound's (or is picked twice)")
+                                          .arg(trimmed, value.toString())});
+        }
+        picked.push_back(static_cast<std::size_t>(index));
+    }
+    // The plugins' settings as they play now. Only the current song is asked
+    // (a sound's plugins are its song's), and nothing is kept that the
+    // plugins could not give: the group would not sound as it does.
+    core::Setlist now;
+    now.songs.push_back(m_setlist.songs.at(static_cast<std::size_t>(m_cursor.song)));
+    if (const std::vector<QString> problems = m_engine.storePluginStates(now); !problems.empty()) {
+        return report(core::Error{core::ErrorCode::FileWriteFailed, tr("The group %1 was not saved: %2").arg(trimmed, problems.front())});
+    }
+    (void)engine::stampClassIds(now, m_engine.availablePlugins()); // (found on another computer too)
+    const core::Patch& playing = now.songs.front().patches.at(static_cast<std::size_t>(m_cursor.patch));
+    core::ChannelGroup group{.name = trimmed, .channels = {}};
+    for (const std::size_t index : picked) group.channels.push_back(playing.channels.at(index));
+
+    const QString folder = instrumentGroupsFolder();
+    if (!QDir().mkpath(folder)) {
+        return report(core::Error{core::ErrorCode::FileWriteFailed,
+                                  tr("The group %1 was not saved: the folder %2 could not be made").arg(trimmed, QDir::toNativeSeparators(folder))});
+    }
+    QString file = groupFileOf(trimmed); // the same name: replaced
+    if (file.isEmpty()) file = newGroupFile(trimmed);
+    if (auto saved = core::saveGroupFile(group, file); !saved) return report(saved.error());
+    m_groupProblemsSaid.erase(file);
+    qCInfo(lcUi).noquote() << "Saved the group of instruments" << trimmed << "(" << group.channels.size() << "instruments ) to" << file;
+    reportMessage(tr("Saved the group %1: add it to any sound with Group at the end of the mixer").arg(trimmed), Notifications::Info);
+    return true;
+}
+
+bool DocumentController::addInstrumentGroup(const QString& name)
+{
+    GC_ONLY_MAIN_THREAD();
+    const QString trimmed = name.trimmed();
+    const QString file = groupFileOf(trimmed);
+    if (file.isEmpty()) {
+        return report(core::Error{core::ErrorCode::FileNotFound, tr("There is no group of instruments called %1 (any more)").arg(trimmed)});
+    }
+    auto group = core::loadGroupFile(file);
+    if (!group) return report(group.error());
+    // As addChannel: the first instruments, with nothing open yet, start a setlist.
+    if (!m_hasSetlist) newSetlist();
+    if (m_setlist.songs.empty() && !addSong()) return false;
+    const auto first = core::addChannels(m_setlist, m_cursor, group->channels);
+    if (!first) return report(first.error());
+    // Saved on another computer, where a plugin sits in another folder: the
+    // same plugin (class id) installed here plays instead (#107).
+    for (const engine::RelocatedPlugin& moved : engine::relocateByClassId(m_setlist, m_engine.availablePlugins())) {
+        qCInfo(lcUi).noquote() << "Plugin" << moved.name << "is not at" << moved.from << "here: playing the same plugin from" << moved.to;
+    }
+    commitChannels(*first);
+    qCInfo(lcUi).noquote() << "Added the group of instruments" << group->name << "(" << group->channels.size() << "instruments)";
+    return true;
+}
+
+QStringList DocumentController::instrumentGroups()
+{
+    QStringList names;
+    for (const auto& entry : groupLibrary()) names << entry.second;
+    std::ranges::sort(names, [](const QString& a, const QString& b) { return QString::localeAwareCompare(a, b) < 0; });
+    return names;
+}
+
+bool DocumentController::removeInstrumentGroup(const QString& name)
+{
+    GC_ONLY_MAIN_THREAD();
+    const QString trimmed = name.trimmed();
+    const QString file = groupFileOf(trimmed);
+    if (file.isEmpty()) {
+        return report(core::Error{core::ErrorCode::FileNotFound, tr("There is no group of instruments called %1 (any more)").arg(trimmed)});
+    }
+    QFile removed(file);
+    if (!removed.remove()) {
+        return report(core::Error{core::ErrorCode::FileWriteFailed,
+                                  tr("The group %1 could not be taken out of the library: %2").arg(trimmed, removed.errorString())});
+    }
+    m_groupNames.erase(file);
+    qCInfo(lcUi).noquote() << "Removed the group of instruments" << trimmed << "(" << file << ")";
     return true;
 }
 
@@ -2674,12 +2842,29 @@ QString DocumentController::reopenLastSetlistKey()
     return u"session/reopenLastSetlist"_s;
 }
 
+QString DocumentController::resumePlaceKey()
+{
+    return u"session/resumePlace"_s;
+}
+
 void DocumentController::restoreLastSession()
 {
     if (!m_settings.value(reopenLastSetlistKey(), false).toBool()) return; // the start screen shows
     const QString path = m_settings.value(kLastFileKey).toString();
     if (path.isEmpty()) return;
-    (void)open(path); // a failure is reported through lastError and logged
+    // Read before opening: open() goes to the first sound, and remembers that.
+    const bool resume = m_settings.value(resumePlaceKey(), true).toBool() && m_settings.value(kPlaceFileKey).toString() == path;
+    const core::PatchId patch(m_settings.value(kPlacePatchKey).toString());
+    const core::ChannelId channel(m_settings.value(kPlaceChannelKey).toString());
+    if (!open(path)) return; // a failure is reported through lastError and logged
+    if (!resume || patch.isNull()) return;
+    const std::optional<core::Cursor> found = core::findPatch(m_setlist, patch);
+    if (!found) {
+        // Changed since (on another computer, say): its top, as before.
+        qCInfo(lcUi).noquote() << "The sound played last is not in" << path << "any more: starting at its first song";
+        return;
+    }
+    setCursor(*found, true, channel.isNull() ? std::nullopt : std::optional<core::ChannelId>(channel));
 }
 
 void DocumentController::clearError()
@@ -2718,6 +2903,7 @@ void DocumentController::setCursor(core::Cursor to, bool force, const std::optio
     QElapsedTimer timer;
     timer.start();
     resetSelectedChannel(keep);
+    rememberPlace();
     // The engine first: views react to these signals by asking the engine
     // about the new channels (e.g. for plugin editors).
     applyCurrentPatchToEngine();
@@ -2757,6 +2943,7 @@ void DocumentController::commitChannels(int select)
 {
     setDirty(true);
     m_selectedChannel = select;
+    rememberPlace();
     applyCurrentPatchToEngine(); // before the signals, as in setCursor
     emit channelsChanged();
     emit selectedChannelChanged();
@@ -2909,6 +3096,17 @@ void DocumentController::setFilePath(const QString& path)
     if (m_filePath == path) return;
     m_filePath = path;
     emit filePathChanged();
+    rememberPlace(); // (saved as another file: the place is that file's now)
+}
+
+void DocumentController::rememberPlace()
+{
+    if (!m_hasSetlist || m_filePath.isEmpty()) return; // no file to come back to
+    const core::Patch* patch = currentPatch();
+    const bool hasChannel = patch != nullptr && m_selectedChannel >= 0 && static_cast<std::size_t>(m_selectedChannel) < patch->channels.size();
+    m_settings.setValue(kPlaceFileKey, m_filePath);
+    m_settings.setValue(kPlacePatchKey, patch != nullptr ? patch->id.value() : QString());
+    m_settings.setValue(kPlaceChannelKey, hasChannel ? patch->channels.at(static_cast<std::size_t>(m_selectedChannel)).id.value() : QString());
 }
 
 } // namespace gigchain::ui

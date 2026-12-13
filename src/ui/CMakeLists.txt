@@ -37,6 +37,7 @@ qt_add_qml_module(gigchain_ui
         cpp/MixerLayout.h cpp/MixerLayout.cpp
         cpp/SustainPadsController.h cpp/SustainPadsController.cpp
         cpp/PluginEditorHost.h cpp/PluginEditorHost.cpp
+        cpp/PluginWindows.h cpp/PluginWindows.cpp
         cpp/PluginIcons.h cpp/PluginIcons.cpp
         cpp/OfficialArtwork.h cpp/OfficialArtwork.cpp
         cpp/Language.h cpp/Language.cpp
@@ -48,6 +49,7 @@ qt_add_qml_module(gigchain_ui
         SidePanel.qml
         SetlistView.qml
         DragSource.qml
+        LongPress.qml
         PayloadDropArea.qml
         PluginBrowser.qml
         PluginArea.qml
@@ -90,6 +92,7 @@ qt_add_qml_module(gigchain_ui
         NotificationWindow.qml
         ChannelZoneDialog.qml
         ExternalGearDialog.qml
+        SaveGroupDialog.qml
         StemsDialog.qml
         KnobDialog.qml
         KnobLearnMenu.qml

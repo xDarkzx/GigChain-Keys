@@ -97,6 +97,15 @@ private:
     float m_mul;
 };
 
+// Effect that passes its audio through and keeps the time it was last given.
+class ClockEffect final : public INode
+{
+public:
+    core::Result<void> prepare(double, int) override { return {}; }
+    void process(std::span<const MidiEvent>, AudioBlock, const TimeInfo& time) override { lastTime = time; }
+    TimeInfo lastTime;
+};
+
 MidiEvent noteOn(uint8_t note, uint8_t channel = 0) { return MidiEvent{static_cast<uint8_t>(0x90 | channel), note, 100, 0}; }
 
 // Any other message: a controller, a note-off.
@@ -916,6 +925,71 @@ private slots:
         QCOMPARE(node->received.size(), std::size_t{3}); // sustain, bend, the note-on with velocity 0 (a note-off)
         QCOMPARE(node->received.at(0).status, uint8_t{0xB0});
         QCOMPARE(out.left.at(0), 0.0F); // no note sounded
+    }
+
+    // #133: outside its sections a strip's plugins hear the song stopped, so
+    // a sequencer that follows the clock (a guitar riff) stops with its
+    // section; in them, playing. The tempo and position still reach them.
+    void aStripOutsideItsSectionHearsTheSongStopped()
+    {
+        auto verse = std::make_shared<HeldNoteNode>(0.25F);
+        auto chorus = std::make_shared<HeldNoteNode>(0.5F);
+        auto verseEffect = std::make_shared<ClockEffect>();
+        std::vector<StripSpec> specs;
+        specs.push_back(strip(verse));
+        specs.back().effects.push_back(verseEffect);
+        specs.push_back(strip(chorus));
+        RenderGraph graph(std::move(specs), 48000.0, kFrames);
+        graph.strip(0)->setSections(0b01); // section 0
+        graph.strip(1)->setSections(0b10); // section 1
+        const TimeInfo time{.tempo = 96.0, .sampleRate = 48000.0, .samplePosition = 4800, .ppqPosition = 0.4,
+                            .barStartPpq = 0.0, .timeSigNumerator = 4, .timeSigDenominator = 4};
+        Output out;
+        graph.render({}, out.block(), 1.0F, time, {}, SectionGate{.before = 0, .after = 0, .switchAt = 0});
+        QVERIFY(verse->lastTime.playing);
+        QVERIFY(verseEffect->lastTime.playing);
+        QVERIFY(!chorus->lastTime.playing);
+        QCOMPARE(chorus->lastTime.tempo, 96.0);
+        QCOMPARE(chorus->lastTime.ppqPosition, 0.4);
+
+        // The chorus comes in during this block: from it on, the verse is out.
+        graph.render({}, out.block(), 1.0F, time, {}, SectionGate{.before = 0, .after = 1, .switchAt = 32});
+        QVERIFY(!verse->lastTime.playing);
+        QVERIFY(!verseEffect->lastTime.playing);
+        QVERIFY(chorus->lastTime.playing);
+
+        // A song without sections: every strip plays, but one held back (a
+        // sound playing one of its channels at a time) hears it stopped.
+        graph.render({}, out.block(), 1.0F, time);
+        QVERIFY(verse->lastTime.playing);
+        QVERIFY(chorus->lastTime.playing);
+        graph.strip(1)->setUnsectioned(false);
+        graph.render({}, out.block(), 1.0F, time);
+        QVERIFY(verse->lastTime.playing);
+        QVERIFY(!chorus->lastTime.playing);
+    }
+
+    // A strip the new sound does not have rings out as a tail, and hears the
+    // song stopped: its sequencer does not play on into the next sound.
+    void aTailHearsTheSongStopped()
+    {
+        auto riff = std::make_shared<HeldNoteNode>(0.4F);
+        auto piano = std::make_shared<HeldNoteNode>(0.1F);
+        std::vector<StripSpec> first;
+        first.push_back(strip(riff));
+        RenderGraph before(std::move(first), 48000.0, kFrames);
+        Output out;
+        const std::array hold{noteOn(60)};
+        before.render(hold, out.block(), 1.0F);
+        QVERIFY(riff->lastTime.playing);
+
+        std::vector<StripSpec> second;
+        second.push_back(strip(piano));
+        RenderGraph after(std::move(second), 48000.0, kFrames, {}, before.strips());
+        QCOMPARE(after.tails().size(), std::size_t{1});
+        after.render({}, out.block(), 1.0F);
+        QVERIFY(!riff->lastTime.playing);
+        QVERIFY(piano->lastTime.playing);
     }
 
     // #108: a keyboard knob the app has not learned reaches only the selected

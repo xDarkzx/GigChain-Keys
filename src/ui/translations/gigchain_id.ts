@@ -345,6 +345,10 @@
         <translation>Ganti nama…</translation>
     </message>
     <message>
+        <source>Save as group…</source>
+        <translation>Simpan sebagai grup…</translation>
+    </message>
+    <message>
         <source>Unmute</source>
         <translation>Bunyikan lagi</translation>
     </message>
@@ -2533,6 +2537,18 @@ Taruh chord dalam [kurung siku] tepat sebelum kata tempat chord berganti.</trans
         <translation>Instrumen</translation>
     </message>
     <message>
+        <source>Group</source>
+        <translation>Grup</translation>
+    </message>
+    <message>
+        <source>No groups yet: right-click an instrument and choose Save as group…</source>
+        <translation>Belum ada grup: klik kanan sebuah instrumen lalu pilih Simpan sebagai grup…</translation>
+    </message>
+    <message>
+        <source>Remove a group</source>
+        <translation>Hapus grup</translation>
+    </message>
+    <message>
         <source>Audio input</source>
         <translation>Input audio</translation>
     </message>
@@ -3287,6 +3303,37 @@ Ketik atau tempel di tab Chart.</translation>
     </message>
 </context>
 <context>
+    <name>SaveGroupDialog</name>
+    <message>
+        <source>Save as group</source>
+        <translation>Simpan sebagai grup</translation>
+    </message>
+    <message>
+        <source>Keeps these instruments together, as they sound now, to add to any song: click Group at the end of the mixer.</source>
+        <translation>Menyimpan instrumen-instrumen ini bersama, seperti bunyinya sekarang, untuk ditambahkan ke lagu mana pun: klik Grup di ujung mixer.</translation>
+    </message>
+    <message>
+        <source>Name (Strings, say)</source>
+        <translation>Nama (misalnya Strings)</translation>
+    </message>
+    <message>
+        <source>Replaces the group %1</source>
+        <translation>Menggantikan grup %1</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Batal</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>Ganti</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Simpan</translation>
+    </message>
+</context>
+<context>
     <name>SawStackPanel</name>
     <message>
         <source>THE STACK</source>
@@ -3562,6 +3609,10 @@ Ketik atau tempel di tab Chart.</translation>
     <message>
         <source>…and go straight into Perform</source>
         <translation>…dan langsung ke Tampil</translation>
+    </message>
+    <message>
+        <source>…on the song and instrument I was on</source>
+        <translation>…di lagu dan instrumen terakhir yang saya pakai</translation>
     </message>
     <message>
         <source>Language</source>
@@ -5549,6 +5600,42 @@ Ketik atau tempel di tab Chart.</translation>
     <message>
         <source>%1 is too large for a chart</source>
         <translation>%1 terlalu besar untuk chart</translation>
+    </message>
+    <message>
+        <source>%1 holds more than %2 groups of instruments: only the first %2 are listed</source>
+        <translation>%1 berisi lebih dari %2 grup instrumen: hanya %2 yang pertama ditampilkan</translation>
+    </message>
+    <message>
+        <source>A group of instruments needs a name</source>
+        <translation>Grup instrumen perlu nama</translation>
+    </message>
+    <message>
+        <source>Pick the instruments to keep in the group %1</source>
+        <translation>Pilih instrumen yang disimpan di grup %1</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: instrument %2 is not one of this sound&apos;s (or is picked twice)</source>
+        <translation>Grup %1 tidak disimpan: instrumen %2 bukan milik suara ini (atau dipilih dua kali)</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: %2</source>
+        <translation>Grup %1 tidak disimpan: %2</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: the folder %2 could not be made</source>
+        <translation>Grup %1 tidak disimpan: folder %2 tidak dapat dibuat</translation>
+    </message>
+    <message>
+        <source>Saved the group %1: add it to any sound with Group at the end of the mixer</source>
+        <translation>Grup %1 disimpan: tambahkan ke suara mana pun dengan Grup di ujung mixer</translation>
+    </message>
+    <message>
+        <source>There is no group of instruments called %1 (any more)</source>
+        <translation>Tidak ada (lagi) grup instrumen bernama %1</translation>
+    </message>
+    <message>
+        <source>The group %1 could not be taken out of the library: %2</source>
+        <translation>Grup %1 tidak dapat dihapus dari pustaka: %2</translation>
     </message>
     <message>
         <source>That instrument does not exist</source>

@@ -10,6 +10,7 @@
 #include "gigchain/core/Validation.h"
 
 #include <algorithm>
+#include <iterator>
 #include <utility>
 
 using namespace Qt::StringLiterals;
@@ -569,6 +570,42 @@ Result<int> addChannel(Setlist& setlist, Cursor cursor, const PluginSlot& instru
     if (auto valid = validateChannel(channel, u"New channel"_s); !valid) return tl::unexpected(valid.error());
     patch->channels.push_back(std::move(channel));
     return static_cast<int>(patch->channels.size()) - 1;
+}
+
+Result<int> addChannels(Setlist& setlist, Cursor cursor, const std::vector<Channel>& channels)
+{
+    Patch* patch = patchAt(setlist, cursor);
+    if (patch == nullptr) return missing(u"Patch"_s);
+    if (channels.empty()) return fail(ErrorCode::InvalidData, u"There are no instruments to add"_s);
+    if (channels.size() > toIndex(limits::kMaxChannelsPerPatch) - patch->channels.size()) {
+        return fail(ErrorCode::LimitExceeded, u"A patch can hold at most %1 channels: %2 more do not fit (it has %3)"_s
+                                                  .arg(limits::kMaxChannelsPerPatch)
+                                                  .arg(channels.size())
+                                                  .arg(patch->channels.size()));
+    }
+    // Every copy made and checked before the sound changes.
+    std::vector<Channel> copies;
+    copies.reserve(channels.size());
+    const auto taken = [&](const QString& n) {
+        const auto same = [&n](const Channel& c) { return c.name.compare(n, Qt::CaseInsensitive) == 0; };
+        return std::ranges::any_of(patch->channels, same) || std::ranges::any_of(copies, same);
+    };
+    for (const Channel& channel : channels) {
+        Channel copy = withFreshIds(channel);
+        if (copy.instrument) copy.instrument->shareId.clear();
+        for (PluginSlot& effect : copy.effects) effect.shareId.clear();
+        const QString base = copy.name.trimmed();
+        QString name = base;
+        for (int number = 2; taken(name) && number <= 2 * limits::kMaxChannelsPerPatch + 1; ++number) {
+            name = u"%1 %2"_s.arg(base).arg(number);
+        }
+        copy.name = name.left(limits::kMaxNameLength);
+        if (auto valid = validateChannel(copy, u"Instrument %1"_s.arg(base)); !valid) return tl::unexpected(valid.error());
+        copies.push_back(std::move(copy));
+    }
+    const int first = static_cast<int>(patch->channels.size());
+    std::ranges::move(copies, std::back_inserter(patch->channels));
+    return first;
 }
 
 Result<int> addInputChannel(Setlist& setlist, Cursor cursor, const QString& name, int inputLeft, int inputRight)

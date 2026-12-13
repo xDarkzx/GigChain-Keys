@@ -43,6 +43,14 @@ void prepareGuiPlatform();
 // elsewhere the window manager may decline, which is its rule, not an error.
 void bringToFront(QWindow& window);
 
+// The keyboard back in `window` from a window inside it: a plugin's, which
+// took it when it opened (Spitfire's, Surge XT, Vital do), called when the
+// player presses on the app outside the plugin, so what they type goes to the
+// app (a channel's name, #126). Nothing when the keyboard is already the
+// app's or in another program: it is never taken from another app. Windows
+// only: not seen elsewhere, and not measured there.
+void takeKeyboardFromInside(QWindow& window);
+
 // Keeps a plugin's window (and its own windows inside it) from flickering
 // while moved or sized, where the system needs it (Windows: they are told
 // they are already erased); nullptr where nothing is needed. Install it with

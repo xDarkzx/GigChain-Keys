@@ -4,6 +4,7 @@
 #include "Handles.h"
 #include "PluginModules.h"
 #include "TestPlugins.h"
+#include "Vst3Clock.h"
 #include "Vst3Node.h"
 
 #include <QFile>
@@ -452,6 +453,32 @@ private slots:
         for (Steinberg::Vst::ParamID id = 0; id < 40; ++id) handler.performEdit(id, 0.5); // a preset, value by value
         QVERIFY(handler.takeSoundChanged(kBurst));
         QVERIFY(!handler.takeSoundChanged(kBurst)); // counted afresh
+    }
+
+    // #133: a plugin hears the song playing, or stopped (its strip is outside
+    // its section), and in both where the music is, so tempo-synced delays
+    // keep their time.
+    void aPluginHearsWhetherTheSongPlays()
+    {
+        using Steinberg::Vst::ProcessContext;
+        TimeInfo time{.tempo = 96.0, .sampleRate = kRate, .samplePosition = 4800, .ppqPosition = 0.4,
+                      .barStartPpq = 0.0, .timeSigNumerator = 3, .timeSigDenominator = 4};
+        constexpr auto kKnown = ProcessContext::kTempoValid | ProcessContext::kTimeSigValid |
+                                ProcessContext::kProjectTimeMusicValid | ProcessContext::kBarPositionValid |
+                                ProcessContext::kContTimeValid;
+        ProcessContext context{};
+        fillVst3Context(context, time);
+        QCOMPARE(context.state, static_cast<Steinberg::uint32>(ProcessContext::kPlaying | kKnown));
+        QCOMPARE(context.tempo, 96.0);
+        QCOMPARE(context.timeSigNumerator, 3);
+        QCOMPARE(context.projectTimeSamples, Steinberg::int64{4800});
+        QCOMPARE(context.projectTimeMusic, 0.4);
+
+        time.playing = false;
+        fillVst3Context(context, time);
+        QCOMPARE(context.state, static_cast<Steinberg::uint32>(kKnown));
+        QCOMPARE(context.tempo, 96.0);
+        QCOMPARE(context.projectTimeMusic, 0.4);
     }
 
     void instancesOfAPluginShareOneLibrary()

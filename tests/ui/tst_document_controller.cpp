@@ -616,6 +616,184 @@ private slots:
         QCOMPARE(second.setlist().songs.size(), std::size_t{2});
     }
 
+    // #131: reopened at the start, it is on the song, the sound and the strip
+    // the player was on, not the first; the setlist itself not changed by it.
+    void restoreLastSessionPicksUpWhereThePlayerWas()
+    {
+        QVERIFY(m_doc->addSong());
+        QVERIFY(m_doc->selectPatch(1, 0));
+        QVERIFY(m_doc->addChannel(u"spy/Piano.vst3"_s, u"Piano"_s));
+        QVERIFY(m_doc->addChannel(u"spy/Strings.vst3"_s, u"Strings"_s));
+        QVERIFY(m_doc->saveAs(path(u"gig.gigchain.json"_s)));
+        m_doc->setSelectedChannel(1); // playing the Strings
+        QVERIFY(!m_doc->isDirty());   // (where the player is: not an edit)
+        m_settings->setValue(DocumentController::reopenLastSetlistKey(), true);
+
+        DocumentController second(*m_engine, *m_settings);
+        second.restoreLastSession();
+        QCOMPARE(second.cursor().song, 1);
+        QCOMPARE(second.cursor().patch, 0);
+        QCOMPARE(second.selectedChannel(), 1);
+        QVERIFY(!second.isDirty());
+    }
+
+    // Not chosen: the first song, its first strip, as before.
+    void restoreStartsAtTheTopWhenChosen()
+    {
+        QVERIFY(m_doc->addSong());
+        QVERIFY(m_doc->selectPatch(1, 0));
+        QVERIFY(m_doc->addChannel(u"spy/Piano.vst3"_s, u"Piano"_s));
+        QVERIFY(m_doc->saveAs(path(u"gig.gigchain.json"_s)));
+        m_settings->setValue(DocumentController::reopenLastSetlistKey(), true);
+        m_settings->setValue(DocumentController::resumePlaceKey(), false);
+
+        DocumentController second(*m_engine, *m_settings);
+        second.restoreLastSession();
+        QCOMPARE(second.cursor().song, 0);
+        QCOMPARE(second.cursor().patch, 0);
+    }
+
+    // What it was on, gone from the file since (changed on another computer):
+    // the top, as before, said nowhere as a problem; never a wrong strip.
+    void aPlaceGoneFromTheSetlistStartsAtTheTop()
+    {
+        QVERIFY(m_doc->addSong());
+        QVERIFY(m_doc->selectPatch(1, 0));
+        QVERIFY(m_doc->addChannel(u"spy/Piano.vst3"_s, u"Piano"_s));
+        QVERIFY(m_doc->saveAs(path(u"gig.gigchain.json"_s)));
+        m_settings->setValue(DocumentController::reopenLastSetlistKey(), true);
+        {
+            // The same file on another computer (its own settings): its second song taken out.
+            QSettings elsewhere(path(u"elsewhere.ini"_s), QSettings::IniFormat);
+            DocumentController there(*m_engine, elsewhere);
+            QVERIFY(there.open(path(u"gig.gigchain.json"_s)));
+            QVERIFY(there.removeSong(1));
+            QVERIFY(there.saveAs(path(u"gig.gigchain.json"_s))); // (the same file: save() would move it to the new file type)
+        }
+        DocumentController second(*m_engine, *m_settings);
+        second.restoreLastSession();
+        QVERIFY2(second.lastError().isEmpty(), qPrintable(second.lastError()));
+        QCOMPARE(second.filePath(), path(u"gig.gigchain.json"_s));
+        QCOMPARE(second.setlist().songs.size(), std::size_t{1});
+        QCOMPARE(second.cursor().song, 0);
+        QCOMPARE(second.cursor().patch, 0);
+    }
+
+    // The place is the last setlist's: one opened at the start that was not
+    // the one played last starts at its top, even holding the same sounds.
+    void anotherSetlistsPlaceIsNotTaken()
+    {
+        QVERIFY(m_doc->addSong());
+        QVERIFY(m_doc->saveAs(path(u"gig.gigchain.json"_s)));
+        QVERIFY(m_doc->saveAs(path(u"copy.gigchain.json"_s))); // (the same songs and sounds, ids too)
+        QVERIFY(m_doc->selectPatch(1, 0));                       // the copy's second song
+        m_settings->setValue(u"session/lastFile"_s, path(u"gig.gigchain.json"_s));
+        m_settings->setValue(DocumentController::reopenLastSetlistKey(), true);
+
+        DocumentController second(*m_engine, *m_settings);
+        second.restoreLastSession();
+        QCOMPARE(second.filePath(), path(u"gig.gigchain.json"_s));
+        QCOMPARE(second.cursor().song, 0);
+    }
+
+    // #127: strips picked in one sound kept as a group in the app's library
+    // (with their plugins' settings as they play now), then added to a sound
+    // of another setlist as strips of its own.
+    void aSavedGroupIsAddedToAnySetlist()
+    {
+        QDir(DocumentController::instrumentGroupsFolder()).removeRecursively();
+        QVERIFY(m_doc->addChannel(u"spy/Violins.vst3"_s, u"Violins"_s));
+        QVERIFY(m_doc->addChannel(u"spy/Piano.vst3"_s, u"Piano"_s));
+        QVERIFY(m_doc->addChannel(u"spy/Cellos.vst3"_s, u"Cellos"_s));
+        QVERIFY(m_doc->setChannelKeyRange(2, 36, 60));
+        QVERIFY(m_doc->addEffect(2, u"spy/Reverb.vst3"_s, u"Spy Reverb"_s));
+        QVERIFY(m_doc->saveInstrumentGroup(u"Strings"_s, QVariantList{0, 2})); // not the piano
+        QCOMPARE(m_doc->instrumentGroups(), QStringList{u"Strings"_s});
+
+        m_doc->newSetlist(); // another setlist
+        QVERIFY(m_doc->addSong());
+        QVERIFY(m_doc->addChannel(u"spy/Piano.vst3"_s, u"Piano"_s));
+        const int applied = m_engine->applyCount;
+        QVERIFY(m_doc->addInstrumentGroup(u"Strings"_s));
+        const auto& channels = m_doc->currentPatch()->channels;
+        QCOMPARE(channels.size(), std::size_t{3});
+        QCOMPARE(channels.at(1).name, u"Violins"_s);
+        QCOMPARE(channels.at(2).name, u"Cellos"_s);
+        const auto& violins = channels.at(1).instrument;
+        if (!violins) QFAIL("the group's violins came without their instrument");
+        QCOMPARE(violins->state, QByteArray("spy settings: spy/Violins.vst3")); // as it played
+        QCOMPARE(channels.at(2).keyLow, 36);
+        QCOMPARE(channels.at(2).effects.size(), std::size_t{1});
+        QVERIFY(m_doc->isDirty());
+        QVERIFY(m_engine->applyCount > applied); // playing at once
+        QCOMPARE(m_engine->lastPatch.channels.size(), std::size_t{3});
+        QVERIFY(m_doc->undo()); // one step
+        QCOMPARE(m_doc->currentPatch()->channels.size(), std::size_t{1});
+
+        QVERIFY(m_doc->removeInstrumentGroup(u"strings"_s)); // (names match in any case)
+        QVERIFY(m_doc->instrumentGroups().isEmpty());
+        QVERIFY(!m_doc->addInstrumentGroup(u"Strings"_s));
+        QVERIFY(m_doc->lastError().contains(u"Strings"_s));
+    }
+
+    // Saved again under its name: the group is replaced, not doubled.
+    void savingAGroupUnderItsNameReplacesIt()
+    {
+        QDir(DocumentController::instrumentGroupsFolder()).removeRecursively();
+        QVERIFY(m_doc->addChannel(u"spy/Violins.vst3"_s, u"Violins"_s));
+        QVERIFY(m_doc->addChannel(u"spy/Cellos.vst3"_s, u"Cellos"_s));
+        QVERIFY(m_doc->saveInstrumentGroup(u"Strings"_s, QVariantList{0}));
+        QVERIFY(m_doc->saveInstrumentGroup(u"STRINGS "_s, QVariantList{0, 1}));
+        QCOMPARE(m_doc->instrumentGroups(), QStringList{u"STRINGS"_s});
+        m_doc->newSetlist();
+        QVERIFY(m_doc->addSong());
+        QVERIFY(m_doc->addInstrumentGroup(u"Strings"_s));
+        QCOMPARE(m_doc->currentPatch()->channels.size(), std::size_t{2});
+        QDir(DocumentController::instrumentGroupsFolder()).removeRecursively();
+    }
+
+    // Nothing kept that would not come back as it plays: no strips picked, a
+    // strip that is not there, no name, or a plugin whose settings could not
+    // be read; each said, the library untouched.
+    void aGroupThatCannotBeKeptAsItPlaysIsNotSaved()
+    {
+        QDir(DocumentController::instrumentGroupsFolder()).removeRecursively();
+        QVERIFY(m_doc->addChannel(u"spy/Violins.vst3"_s, u"Violins"_s));
+        QVERIFY(!m_doc->saveInstrumentGroup(u"Strings"_s, QVariantList{}));
+        QVERIFY(!m_doc->lastError().isEmpty());
+        m_doc->clearError();
+        QVERIFY(!m_doc->saveInstrumentGroup(u"Strings"_s, QVariantList{0, 4}));
+        QVERIFY(!m_doc->lastError().isEmpty());
+        m_doc->clearError();
+        QVERIFY(!m_doc->saveInstrumentGroup(u"Strings"_s, QVariantList{0, 0}));
+        m_doc->clearError();
+        QVERIFY(!m_doc->saveInstrumentGroup(u"  "_s, QVariantList{0}));
+        m_doc->clearError();
+        m_engine->storeProblems = {u"The settings of Violins could not be saved: busy"_s};
+        QVERIFY(!m_doc->saveInstrumentGroup(u"Strings"_s, QVariantList{0}));
+        QVERIFY(m_doc->lastError().contains(u"busy"_s));
+        QVERIFY(m_doc->instrumentGroups().isEmpty());
+    }
+
+    // A damaged file in the library is named, once, and the others still listed.
+    void aDamagedGroupFileIsSaidAndTheRestListed()
+    {
+        QDir(DocumentController::instrumentGroupsFolder()).removeRecursively();
+        QVERIFY(m_doc->addChannel(u"spy/Violins.vst3"_s, u"Violins"_s));
+        QVERIFY(m_doc->saveInstrumentGroup(u"Strings"_s, QVariantList{0}));
+        const QString damaged = DocumentController::instrumentGroupsFolder() + u"/damaged.gigchain-group"_s;
+        QFile file(damaged);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("{ not json");
+        file.close();
+        QCOMPARE(m_doc->instrumentGroups(), QStringList{u"Strings"_s});
+        QVERIFY(m_doc->lastError().contains(u"damaged.gigchain-group"_s));
+        m_doc->clearError();
+        QCOMPARE(m_doc->instrumentGroups(), QStringList{u"Strings"_s});
+        QVERIFY(m_doc->lastError().isEmpty()); // (said once, not each time the menu opens)
+        QDir(DocumentController::instrumentGroupsFolder()).removeRecursively();
+    }
+
     void restoreWithMissingFileReportsIt()
     {
         m_settings->setValue(u"session/lastFile"_s, path(u"gone.gigchain.json"_s));

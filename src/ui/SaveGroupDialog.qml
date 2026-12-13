@@ -1,0 +1,104 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+// Save as group (#127): instruments of this sound kept together in the app's
+// library (each with its plugin's settings, effects, zone and levels), to add
+// to any sound of any setlist with the mixer's Group slot.
+StageDialog {
+    id: dialog
+
+    required property DocumentController doc
+    required property ChannelModel channelModel
+    property var picked: [] // the sound's strips (indexes) to keep
+    property var existing: [] // the library's group names
+
+    readonly property string groupName: nameField.text.trim()
+    readonly property bool replaces: dialog.existing.some((n) => n.toLowerCase() === dialog.groupName.toLowerCase())
+
+    title: qsTr("Save as group")
+    width: 460
+    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+    // Every strip of the sound picked to begin with: untick the ones to leave out.
+    function begin() {
+        const all = []
+        for (let i = 0; i < dialog.channelModel.rowCount(); ++i) all.push(i)
+        dialog.picked = all
+        dialog.existing = dialog.doc.instrumentGroups()
+        nameField.text = ""
+        dialog.open()
+        nameField.forceActiveFocus()
+    }
+    function save() {
+        if (dialog.groupName === "" || dialog.picked.length === 0) return
+        const inOrder = dialog.picked.slice().sort((a, b) => a - b) // as in the mixer
+        if (dialog.doc.saveInstrumentGroup(dialog.groupName, inOrder)) dialog.close()
+    }
+
+    ColumnLayout {
+        width: parent.width
+        spacing: 10
+
+        Label {
+            Layout.fillWidth: true
+            Layout.margins: 20
+            Layout.bottomMargin: 0
+            text: qsTr("Keeps these instruments together, as they sound now, to add to any song: click Group "
+                       + "at the end of the mixer.")
+            color: Theme.textDim
+            wrapMode: Text.Wrap
+        }
+        StageTextField {
+            id: nameField
+            objectName: "groupName"
+            Layout.fillWidth: true
+            Layout.leftMargin: 20
+            Layout.rightMargin: 20
+            placeholderText: qsTr("Name (Strings, say)")
+            maximumLength: 200
+            onAccepted: dialog.save()
+        }
+        Label {
+            Layout.leftMargin: 20
+            visible: dialog.replaces
+            text: qsTr("Replaces the group %1").arg(dialog.groupName)
+            color: Theme.warning
+        }
+        Repeater {
+            model: dialog.channelModel
+            delegate: CheckBox {
+                id: pick
+                required property string name
+                required property int index
+                objectName: "groupChannel"
+                Layout.leftMargin: 14
+                text: pick.name
+                checked: dialog.picked.indexOf(pick.index) >= 0
+                onToggled: dialog.picked = pick.checked ? dialog.picked.concat([pick.index]) : dialog.picked.filter((i) => i !== pick.index)
+                focusPolicy: Qt.NoFocus
+            }
+        }
+
+        StageDivider { Layout.fillWidth: true; Layout.topMargin: 4 }
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.margins: 12
+            Layout.topMargin: 0
+            Item { Layout.fillWidth: true }
+            StageButton {
+                text: qsTr("Cancel")
+                onClicked: dialog.close()
+            }
+            StageButton {
+                objectName: "saveGroup"
+                text: dialog.replaces ? qsTr("Replace") : qsTr("Save")
+                tone: "accent"
+                enabled: dialog.groupName !== "" && dialog.picked.length > 0
+                onClicked: dialog.save()
+            }
+        }
+    }
+}

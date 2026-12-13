@@ -22,7 +22,12 @@ and leave the chorus as it is.
   click it to type the real length.
 
 **Click a section's title** to switch to it now: its instruments come in and
-the others fade out. Held notes and reverb tails ring on naturally.
+the others fade out. Held notes and reverb tails ring on naturally. The
+plugins of an instrument that is out of the section hear the song as stopped,
+so a plugin playing its own pattern in time (a guitar riff, a drum loop, a
+sequencer) stops with its section and starts again in time when it comes
+back. A plugin set to run on its own internal clock does not hear this: set it
+to follow the host.
 
 ## Let the song change by itself
 

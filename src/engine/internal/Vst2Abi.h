@@ -173,6 +173,7 @@ struct TimeInfo
     int32_t flags;
 };
 namespace timeFlag {
+inline constexpr int32_t kTransportChanged = 1 << 0; // playing started or stopped since the last block
 inline constexpr int32_t kTransportPlaying = 1 << 1;
 inline constexpr int32_t kPpqPosValid = 1 << 9;
 inline constexpr int32_t kTempoValid = 1 << 10;
