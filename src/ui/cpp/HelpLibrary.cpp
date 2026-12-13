@@ -42,6 +42,7 @@ constexpr std::array kTopics{
     Topic{.id = "looper", .group = QT_TRANSLATE_NOOP("Help", "On stage")},
     Topic{.id = "history", .group = QT_TRANSLATE_NOOP("Help", "On stage")},
     Topic{.id = "practice", .group = QT_TRANSLATE_NOOP("Help", "Practice")},
+    Topic{.id = "ai-control", .group = QT_TRANSLATE_NOOP("Help", "Reference")},
     Topic{.id = "shortcuts", .group = QT_TRANSLATE_NOOP("Help", "Reference")},
     Topic{.id = "troubleshooting", .group = QT_TRANSLATE_NOOP("Help", "Reference")},
 };
