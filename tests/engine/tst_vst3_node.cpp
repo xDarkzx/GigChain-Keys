@@ -17,6 +17,7 @@
 #endif
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <iterator>
 #include <numbers>
@@ -44,7 +45,7 @@ const TimeInfo kTime{.tempo = 120.0, .sampleRate = kRate, .samplePosition = 0, .
 float blockPeak(const std::vector<float>& left, const std::vector<float>& right)
 {
     float peak = 0.0F;
-    for (std::size_t i = 0; i < left.size(); ++i) peak = std::max({peak, std::abs(left[i]), std::abs(right[i])});
+    for (std::size_t i = 0; i < left.size(); ++i) peak = std::max({peak, std::abs(left.at(i)), std::abs(right.at(i))});
     return peak;
 }
 
@@ -75,7 +76,7 @@ private slots:
     void missingBundleIsAnError()
     {
         QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"Plugin not found: C:/nowhere/Nothing.vst3"_s));
-        const auto node = Vst3Node::load(u"C:/nowhere/Nothing.vst3"_s, kRate, kBlock);
+        const auto node = Vst3Node::open(u"C:/nowhere/Nothing.vst3"_s, kRate, kBlock);
         QVERIFY(!node);
         QVERIFY(node.error().code == core::ErrorCode::FileNotFound);
     }
@@ -84,7 +85,7 @@ private slots:
     {
         // Rejected before the Windows loader ever sees it, and logged.
         QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"is not a \\.vst3 plugin"_s));
-        const auto node = Vst3Node::load(QFINDTESTDATA("tst_vst3_node.cpp"), kRate, kBlock);
+        const auto node = Vst3Node::open(QFINDTESTDATA("tst_vst3_node.cpp"), kRate, kBlock);
         QVERIFY(!node);
         QVERIFY(node.error().code == core::ErrorCode::InvalidData);
         QVERIFY2(node.error().message.contains(u"not a .vst3"_s), qPrintable(node.error().message));
@@ -106,7 +107,7 @@ private slots:
         // The exact Windows loader reason is both returned and logged.
         QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"Corrupt\\.vst3.*LoadLibraryW failed"_s));
         const DWORD before = GetThreadErrorMode();
-        const auto node = Vst3Node::load(path, kRate, kBlock);
+        const auto node = Vst3Node::open(path, kRate, kBlock);
         QVERIFY(!node);
         QVERIFY(node.error().code == core::ErrorCode::InvalidData);
         QVERIFY2(node.error().message.contains(u"LoadLibraryW failed"_s), qPrintable(node.error().message));
@@ -114,7 +115,7 @@ private slots:
 #else
         // The loader's reason is both returned and logged (no dialogs here).
         QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"Corrupt\\.vst3"_s));
-        const auto node = Vst3Node::load(path, kRate, kBlock);
+        const auto node = Vst3Node::open(path, kRate, kBlock);
         QVERIFY(!node);
         QVERIFY(node.error().code == core::ErrorCode::InvalidData);
         QVERIFY2(node.error().message.contains(u"Corrupt.vst3"_s), qPrintable(node.error().message));
@@ -133,7 +134,7 @@ private slots:
     {
         QFETCH(QString, plugin);
         if (!QFileInfo::exists(plugin)) QSKIP("plugin not installed");
-        auto node = Vst3Node::load(plugin, kRate, kBlock);
+        auto node = Vst3Node::open(plugin, kRate, kBlock);
         QVERIFY2(node.has_value(), node ? "" : qPrintable(node.error().message));
         QVERIFY((*node)->prepare(kRate, kBlock).has_value()); // the first round opens what it keeps
         const auto before = test::handlesByType();
@@ -148,14 +149,14 @@ private slots:
     void instrumentPlaysANote()
     {
         if (!QFileInfo::exists(kInstrument)) QSKIP("The test instrument is not installed");
-        auto node = Vst3Node::load(kInstrument, kRate, kBlock);
+        auto node = Vst3Node::open(kInstrument, kRate, kBlock);
         QVERIFY2(node.has_value(), node ? "" : qPrintable(node.error().message));
         QVERIFY((*node)->isInstrument());
         QVERIFY(!(*node)->name().isEmpty());
 
         std::vector<float> left(kBlock);
         std::vector<float> right(kBlock);
-        const MidiEvent on[] = {MidiEvent{0x90, 60, 110, 0}};
+        const std::array on{MidiEvent{.status = 0x90, .data1 = 60, .data2 = 110, .sampleOffset = 0}};
         float loudest = 0.0F;
         for (int block = 0; block < 40; ++block) {
             (*node)->process(block == 0 ? std::span<const MidiEvent>(on) : std::span<const MidiEvent>(),
@@ -185,7 +186,7 @@ private slots:
         QSKIP("The test instrument here (Surge XT) has a default sound that does not follow velocity");
 #endif
         auto play = [](uint8_t velocity) {
-            auto node = Vst3Node::load(kInstrument, kRate, kBlock);
+            auto node = Vst3Node::open(kInstrument, kRate, kBlock);
             if (!node) return -1.0F;
             return loudestFrom(**node, 40, 0, [velocity](int block) {
                 return block == 0 ? std::vector<MidiEvent>{MidiEvent{.status = 0x90, .data1 = 60, .data2 = velocity}}
@@ -207,7 +208,7 @@ private slots:
         constexpr int kRelease = 10;     // key let go (~53 ms at 256 frames, 48 kHz)
         constexpr int kListenFrom = 120; // ~0.6 s after
         auto afterRelease = [](bool pedal) {
-            auto node = Vst3Node::load(kInstrument, kRate, kBlock);
+            auto node = Vst3Node::open(kInstrument, kRate, kBlock);
             if (!node) return -1.0F;
             return loudestFrom(**node, 160, kListenFrom, [pedal](int block) {
                 std::vector<MidiEvent> events;
@@ -233,7 +234,7 @@ private slots:
     {
         const QString analogLab = u"C:/Program Files/Common Files/VST3/Arturia/Analog Lab V.vst3"_s;
         if (!QFileInfo::exists(analogLab)) QSKIP("Arturia Analog Lab V is not installed");
-        auto node = Vst3Node::load(analogLab, kRate, kBlock);
+        auto node = Vst3Node::open(analogLab, kRate, kBlock);
         QVERIFY2(node.has_value(), node ? "" : qPrintable(node.error().message));
         std::vector<float> left(kBlock);
         std::vector<float> right(kBlock);
@@ -279,7 +280,7 @@ private slots:
         const QString proDs = u"C:/Program Files/Common Files/VST3/FabFilter/FabFilter Pro-DS.vst3"_s;
         if (!QFileInfo::exists(proDs)) QSKIP("FabFilter Pro-DS not installed");
         constexpr uint32_t kReported = 0x40000003;
-        auto node = Vst3Node::load(proDs, kRate, kBlock);
+        auto node = Vst3Node::open(proDs, kRate, kBlock);
         QVERIFY2(node.has_value(), node ? "" : qPrintable(node.error().message));
         (*node)->showParameterChanges();
         const double before = (*node)->parameterValue(kReported);
@@ -318,7 +319,7 @@ private slots:
             float after = -1.0F;
         };
         auto play = [&analogLab](int presses) {
-            auto node = Vst3Node::load(analogLab, kRate, kBlock);
+            auto node = Vst3Node::open(analogLab, kRate, kBlock);
             if (!node) return Heard{};
             std::vector<float> left(kBlock);
             std::vector<float> right(kBlock);
@@ -349,7 +350,7 @@ private slots:
     void theUniversalControllersReachTheInstrument()
     {
         if (!QFileInfo::exists(kInstrument)) QSKIP("The test instrument is not installed");
-        auto node = Vst3Node::load(kInstrument, kRate, kBlock);
+        auto node = Vst3Node::open(kInstrument, kRate, kBlock);
         QVERIFY(node.has_value());
         for (const int cc : {1, 2, 4, 7, 10, 11, 64}) {
             qInfo().noquote() << "CC" << cc << "moves parameter" << ((*node)->controllerParameter(0, cc) ? u"yes"_s : u"no"_s);
@@ -365,14 +366,14 @@ private slots:
     {
         // How a plugin is reloaded (e.g. at another window size) without losing its sound.
         if (!QFileInfo::exists(kInstrument)) QSKIP("The test instrument is not installed");
-        auto first = Vst3Node::load(kInstrument, kRate, kBlock);
+        auto first = Vst3Node::open(kInstrument, kRate, kBlock);
         QVERIFY(first.has_value());
         QCOMPARE((*first)->bundlePath(), kInstrument);
         const auto saved = (*first)->saveState();
         QVERIFY2(saved.has_value(), saved ? "" : qPrintable(saved.error().message));
         QVERIFY(!saved->component.isEmpty());
 
-        auto second = Vst3Node::load(kInstrument, kRate, kBlock);
+        auto second = Vst3Node::open(kInstrument, kRate, kBlock);
         QVERIFY(second.has_value());
         const auto restored = (*second)->restoreState(*saved);
         QVERIFY2(restored.has_value(), restored ? "" : qPrintable(restored.error().message));
@@ -384,7 +385,7 @@ private slots:
     void stateIsStoredCompactly()
     {
         if (!QFileInfo::exists(kInstrument)) QSKIP("The test instrument is not installed");
-        auto node = Vst3Node::load(kInstrument, kRate, kBlock);
+        auto node = Vst3Node::open(kInstrument, kRate, kBlock);
         QVERIFY(node.has_value());
         const auto saved = (*node)->saveState();
         QVERIFY(saved.has_value());
@@ -398,7 +399,7 @@ private slots:
 
     void differentControllerStateSurvivesEncoding()
     {
-        const Vst3Node::State state{QByteArray("component bytes"), QByteArray("controller bytes")};
+        const Vst3Node::State state{.component = QByteArray("component bytes"), .controller = QByteArray("controller bytes")};
         const auto decoded = Vst3Node::State::decode(state.encode());
         QVERIFY(decoded.has_value());
         QCOMPARE(decoded->component, state.component);
@@ -486,15 +487,15 @@ private slots:
         if (!QFileInfo::exists(kInstrument)) QSKIP("The test instrument is not installed");
         const std::size_t before = PluginModules::loadedCount();
         {
-            auto first = Vst3Node::load(kInstrument, kRate, kBlock);
-            auto second = Vst3Node::load(kInstrument, kRate, kBlock);
+            auto first = Vst3Node::open(kInstrument, kRate, kBlock);
+            auto second = Vst3Node::open(kInstrument, kRate, kBlock);
             QVERIFY(first.has_value() && second.has_value());
             QCOMPARE(PluginModules::loadedCount(), before + 1); // one library, two instances
 
             first->reset(); // one goes: the other still plays
             std::vector<float> left(kBlock), right(kBlock);
             float peak = 0.0F;
-            const MidiEvent on[] = {MidiEvent{0x90, 60, 110, 0}};
+            const std::array on{MidiEvent{.status = 0x90, .data1 = 60, .data2 = 110, .sampleOffset = 0}};
             for (int block = 0; block < 40; ++block) {
                 (*second)->process(block == 0 ? std::span<const MidiEvent>(on) : std::span<const MidiEvent>(),
                                    AudioBlock{.left = left.data(), .right = right.data(), .frames = kBlock}, kTime);
@@ -511,7 +512,7 @@ private slots:
         // setupProcessing ran before the buses were activated.
         const QString proDs = u"C:/Program Files/Common Files/VST3/FabFilter/FabFilter Pro-DS.vst3"_s;
         if (!QFileInfo::exists(proDs)) QSKIP("FabFilter Pro-DS not installed");
-        auto node = Vst3Node::load(proDs, kRate, kBlock);
+        auto node = Vst3Node::open(proDs, kRate, kBlock);
         QVERIFY2(node.has_value(), node ? "" : qPrintable(node.error().message));
         std::vector<float> left(kBlock, 0.1F);
         std::vector<float> right(kBlock, 0.1F);
@@ -522,7 +523,7 @@ private slots:
     void effectPassesAudioThrough()
     {
         if (!QFileInfo::exists(kEffect)) QSKIP("The test effect is not installed");
-        auto node = Vst3Node::load(kEffect, kRate, kBlock);
+        auto node = Vst3Node::open(kEffect, kRate, kBlock);
         QVERIFY2(node.has_value(), node ? "" : qPrintable(node.error().message));
         QVERIFY(!(*node)->isInstrument());
 
@@ -532,7 +533,7 @@ private slots:
         for (int block = 0; block < 20; ++block) {
             for (int i = 0; i < kBlock; ++i) {
                 const double t = static_cast<double>(block * kBlock + i) / kRate;
-                left[static_cast<std::size_t>(i)] = right[static_cast<std::size_t>(i)] =
+                left.at(static_cast<std::size_t>(i)) = right.at(static_cast<std::size_t>(i)) =
                     static_cast<float>(0.5 * std::sin(2.0 * std::numbers::pi * 440.0 * t));
             }
             (*node)->process({}, AudioBlock{.left = left.data(), .right = right.data(), .frames = kBlock}, kTime);

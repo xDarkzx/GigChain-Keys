@@ -36,7 +36,7 @@ public:
     // Main thread. Loads the first audio-processor class in the bundle and
     // leaves it active and ready to process at `sampleRate` / `maxBlock`.
     // Every failure is returned with its precise cause and logged.
-    static core::Result<std::shared_ptr<Vst3Node>> load(const QString& bundlePath, double sampleRate, int maxBlock);
+    static core::Result<std::shared_ptr<Vst3Node>> open(const QString& bundlePath, double sampleRate, int maxBlock);
 
     Vst3Node(Token, std::unique_ptr<Impl> impl);
     ~Vst3Node() override; // main thread

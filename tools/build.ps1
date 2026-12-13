@@ -10,9 +10,10 @@ $ErrorActionPreference = 'Stop'
 if (-not $env:VCPKG_ROOT) { $env:VCPKG_ROOT = Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) 'vcpkg' } # (next to the project)
 if (-not $env:QT_ROOT_DIR) { $env:QT_ROOT_DIR = 'C:\Qt\6.10.2\msvc2022_64' }
 
+$vsInstaller = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer"
 if (-not $env:VSCMD_VER) {
-    $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-    $vs = & $vswhere -latest -products * -property installationPath
+    $vs = & "$vsInstaller\vswhere.exe" -latest -products * -property installationPath
+    $env:PATH = "$vsInstaller;$env:PATH" # the dev shell looks for vswhere on PATH
     & "$vs\Common7\Tools\Launch-VsDevShell.ps1" -Arch amd64 -HostArch amd64 -SkipAutomaticLocation | Out-Null
 }
 

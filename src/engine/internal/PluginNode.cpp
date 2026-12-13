@@ -74,7 +74,7 @@ core::Result<std::shared_ptr<PluginNode>> PluginNode::load(const QString& plugin
         if (!node) return tl::unexpected(node.error());
         return std::shared_ptr<PluginNode>(std::move(*node));
     }
-    auto node = Vst3Node::load(pluginId, sampleRate, maxBlock);
+    auto node = Vst3Node::open(pluginId, sampleRate, maxBlock);
     if (!node) return tl::unexpected(node.error());
     return std::shared_ptr<PluginNode>(std::move(*node));
 }
