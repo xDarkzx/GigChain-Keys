@@ -538,7 +538,7 @@ core::Result<std::shared_ptr<Vst3Node>> Vst3Node::loadUnlogged(const QString& bu
     }
 }
 
-core::Result<std::shared_ptr<Vst3Node>> Vst3Node::load(const QString& bundlePath, double sampleRate, int maxBlock)
+core::Result<std::shared_ptr<Vst3Node>> Vst3Node::open(const QString& bundlePath, double sampleRate, int maxBlock)
 {
     GC_ONLY_MAIN_THREAD();
     auto node = loadUnlogged(bundlePath, sampleRate, maxBlock);

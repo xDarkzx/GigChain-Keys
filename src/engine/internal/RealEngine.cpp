@@ -2435,14 +2435,20 @@ void RealEngine::playBackingTrack(bool play)
 BackingTrackState RealEngine::backingTrack() const
 {
     const TrackSet* set = m_track.current();
-    const bool loaded = set != nullptr && set->paths == trackPaths() && set->frames() > 0;
-    const double rate = loaded ? set->sampleRate : 0.0;
+    bool loaded = false;
+    double rate = 0.0;
+    double frames = 0.0;
+    if (set != nullptr && set->paths == trackPaths() && set->frames() > 0) { // (the set is read only here)
+        loaded = true;
+        rate = set->sampleRate;
+        frames = static_cast<double>(set->frames());
+    }
     return BackingTrackState{.path = m_trackPath,
                              .loading = m_trackReader != nullptr,
                              .loaded = loaded,
                              .playing = loaded && m_trackPlaying.load(std::memory_order_relaxed),
                              .position = rate > 0.0 ? static_cast<double>(m_trackPosition.load(std::memory_order_relaxed)) / rate : 0.0,
-                             .length = rate > 0.0 ? static_cast<double>(set->frames()) / rate : 0.0};
+                             .length = rate > 0.0 ? frames / rate : 0.0};
 }
 
 core::Result<std::unique_ptr<IPluginEditor>> RealEngine::createEditorForPlugin(const QString& pluginId)

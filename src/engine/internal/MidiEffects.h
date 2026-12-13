@@ -36,7 +36,7 @@ class MidiEffects
 public:
     static constexpr std::size_t kMaxHeld = 32;
 
-    explicit MidiEffects(MidiEffectSettings settings = {}) : m_settings(settings) {}
+    explicit MidiEffects(const MidiEffectSettings& settings = {}) : m_settings(settings) {}
     [[nodiscard]] const MidiEffectSettings& settings() const noexcept { return m_settings; }
 
     // `in` (sorted by offset, the channel's own) into `out` (sorted, up to
