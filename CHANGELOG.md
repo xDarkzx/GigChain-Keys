@@ -8,6 +8,8 @@ Downloads for every version are on the
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-14 (alpha)
+
 ### Added
 
 - The top bar names the chord you play: hold keys and it shows *Cmaj7*,
@@ -39,6 +41,28 @@ Downloads for every version are on the
   can be bypassed, replaced, removed and opened in its own window, and keeps
   its settings with the sound. VST3 and VST2. See Help > Splits, layers and
   knobs > MIDI FX plugins.
+- **Save instruments as a group (#127).** Pick some of a sound's strips,
+  save them as a group with their plugins' settings, and add the group to
+  any sound later.
+- **Back where you left off (#131).** When the app reopens your last
+  setlist at start (Settings: "Open the last setlist I used" and "…on the
+  song and instrument I was on"), it goes back to the song, sound and instrument you were on.
+
+### Fixed
+
+- Touch screens: a tapped strip keeps its remove button, and a long press
+  opens the menu a right-click opens, there under your finger (#120). The
+  dividers and window buttons are big enough for a fingertip (#130), and
+  dragging a divider on the Instrument tab works (#129).
+- A double click on a strip's name renames it at once, even while a
+  plugin's window has the keyboard (#126).
+- Menus open above a plugin's window on the Instrument tab (#128).
+- Linux: plugins built on a newer GLib load again (#122).
+- A strip outside the playing song section stops its plugins' sequencers
+  that follow the host's clock, so a looping effect no longer keeps playing
+  (#133). A plugin set to its own internal clock still plays on.
+- The first instrument added to an empty setlist, and the song made for
+  it, undo in one step.
 
 ## [0.14.0] - 2026-12-07 (alpha)
 
