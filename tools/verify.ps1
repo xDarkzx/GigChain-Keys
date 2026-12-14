@@ -171,14 +171,11 @@ function Get-Tail([string]$file, [int]$count) { (Get-Content $file -Tail $count)
 # left alone (stopping it looked like a crash: exit -1, no report).
 Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith((Join-Path $root 'build\dev\'), [StringComparison]::OrdinalIgnoreCase) } |
     Stop-Process -Force
-# (Configured once: after that the build configures itself again whenever a
-# CMake file changed.)
-$devConfigured = Test-Path (Join-Path $root 'build\dev\CMakeCache.txt')
-if (-not $devConfigured) {
-    $devConfigure = Invoke-Logged 'configure-dev' 'cmake' @('--preset', 'dev')
-    $devConfigured = $devConfigure.Code -eq 0
-    if (-not $devConfigured) { Add-Check 'build (/W4 /WX)' $false ("cmake --preset dev failed:`n" + (Get-Tail $devConfigure.File 15)) }
-}
+# (Configured every time: the preset's values may have changed, and a
+# build alone keeps the old ones.)
+$devConfigure = Invoke-Logged 'configure-dev' 'cmake' @('--preset', 'dev')
+$devConfigured = $devConfigure.Code -eq 0
+if (-not $devConfigured) { Add-Check 'build (/W4 /WX)' $false ("cmake --preset dev failed:`n" + (Get-Tail $devConfigure.File 15)) }
 $devBuilt = $false
 if ($devConfigured) {
     $devBuild = Invoke-Logged 'build-dev' 'cmake' @('--build', '--preset', 'dev')
@@ -228,14 +225,21 @@ function Start-ClangTidy([string]$buildDir, $cppFiles) {
         for ($n = 0; $n -lt $files.Count; $n++) {
             while (@($runs | Where-Object { -not $_.Process.HasExited }).Count -ge $atOnce) { Start-Sleep -Milliseconds 200 }
             $out = Join-Path $tidyDir "$n.out"; $err = Join-Path $tidyDir "$n.err"
-            $process = Start-Process -FilePath $tidyExe -ArgumentList @('-p', $buildDir, '--quiet', $files[$n]) -NoNewWindow -PassThru `
-                -RedirectStandardOutput $out -RedirectStandardError $err
+            try {
+                $process = Start-Process -FilePath $tidyExe -ArgumentList @('-p', $buildDir, '--quiet', $files[$n]) -NoNewWindow -PassThru `
+                    -RedirectStandardOutput $out -RedirectStandardError $err -ErrorAction Stop
+            } catch {
+                # One that cannot start: none of the others would either; said, not waited for.
+                foreach ($run in $runs) { $run.Process.WaitForExit() }
+                [pscustomobject]@{ File = $files[$n]; Out = $null; Err = $null; Exit = $null; Failed = "clang-tidy could not start: $_" }
+                return
+            }
             [void]$process.Handle # (kept now: without it PowerShell 5.1 may lose the exit code)
             [void]$runs.Add([pscustomobject]@{ Process = $process; Out = $out; Err = $err; File = $files[$n] })
         }
         foreach ($run in $runs) {
             $run.Process.WaitForExit()
-            [pscustomobject]@{ File = $run.File; Out = $run.Out; Err = $run.Err; Exit = $run.Process.ExitCode }
+            [pscustomobject]@{ File = $run.File; Out = $run.Out; Err = $run.Err; Exit = $run.Process.ExitCode; Failed = $null }
         }
     }
 }
@@ -255,8 +259,7 @@ if ($cppFiles.Count -eq 0) {
     $tidyLog = Join-Path $outDir "$tidyName.log"
     $tidyText = foreach ($run in ($runs | Sort-Object File)) {
         "---- $($run.File): exit $($run.Exit)"
-        Get-Content $run.Out
-        Get-Content $run.Err
+        if ($run.Failed) { $run.Failed } else { Get-Content $run.Out; Get-Content $run.Err }
     }
     $tidyText | Out-File -FilePath $tidyLog -Encoding utf8
     Write-Log "---- $tidyName (clang-tidy -p $buildDir --quiet, one per file, $($runs.Count) of $($cppFiles.Count) file(s) ran)"
@@ -274,6 +277,10 @@ if ($cppFiles.Count -eq 0) {
         }
         if (Test-ChangedLine $file $at) { $new += $line } else { $old++ }
     }
+    # Every file analysed, or the check failed: one that never ran is never a pass.
+    $broken += @($runs | Where-Object { $_.Failed } | ForEach-Object { $_.Failed })
+    $analysed = @($runs | Where-Object { -not $_.Failed }).Count
+    if ($analysed -ne $cppFiles.Count) { $broken += "clang-tidy analysed $analysed of $($cppFiles.Count) file(s)" }
     $ok = $new.Count -eq 0 -and $broken.Count -eq 0
     Add-Check "clang-tidy$suffix" $ok ("{0} file(s); {1} finding(s) on changed lines, {2} error(s), {3} old finding(s) elsewhere{4}" -f
         $cppFiles.Count, $new.Count, $broken.Count, $old, $(if ($ok) { '' } else { "`n" + (@($broken + $new) | Select-Object -First 25) -join "`n" }))
@@ -339,8 +346,8 @@ if ($qmlFiles.Count -eq 0) {
 # ------------------------------------------------------------ 5. tests
 # The test functions of `file` (built as `exe`) a change touches: those
 # changed, and those calling a changed helper (to any depth). $null: all of
-# them (a new file; a change outside the test functions, the helpers and
-# the named constants, as the fixture, init/cleanup or an include).
+# them (a new file; a change outside the test functions and the helpers,
+# as a constant, the fixture, init/cleanup or an include).
 # (A function here: its signature, then `{` and `}` on their own lines, at
 # the start of the line or indented 4: a member of the test class.)
 function Get-TouchedTestFunctions([string]$file, [string]$exe) {
@@ -375,24 +382,18 @@ function Get-TouchedTestFunctions([string]$file, [string]$exe) {
     }
 
     $touched = New-Object 'System.Collections.Generic.HashSet[string]'
-    foreach ($at in (@($changedLines[$file]) + @($deletedAt[$file]))) {
-        if ($at -le $text.Count -and $text[$at - 1] -notmatch '\S') { continue } # (a blank line)
+    $places = @(@($changedLines[$file] | ForEach-Object { [pscustomobject]@{ At = $_; Deleted = $false } }) +
+        @($deletedAt[$file] | ForEach-Object { [pscustomobject]@{ At = $_; Deleted = $true } }))
+    foreach ($place in $places) {
+        $at = $place.At
+        # (A blank line added changes nothing; where lines were taken out
+        # counts even when the line before them is blank.)
+        if (-not $place.Deleted -and $at -le $text.Count -and $text[$at - 1] -notmatch '\S') { continue }
         $span = $spans | Where-Object { $at -ge $_.First -and $at -le $_.Last } | Select-Object -First 1
-        if ($null -eq $span) {
-            # Outside the functions: a constant of the file is touched by name
-            # (its statement, from the line it starts on: the first at the
-            # start of the line, after the comment it may be in); anything else
-            # (an include, the fixture's members) runs the whole file.
-            $s = $at
-            while ($s -lt $text.Count -and $text[$s - 1] -match '^\s*//') { $s++ }
-            while ($s -gt 1 -and $text[$s - 1] -notmatch '^\S') { $s-- }
-            if ($text[$s - 1] -match '^(?:(?:static|inline|constexpr|const)\s+)+[\w:]+(?:<[^>]*>)?[\s*&]+(\w+)\s*(?:\{|=|\[)') {
-                [void]$touched.Add($Matches[1]); continue
-            }
-            return $null
-        }
-        if (-not $span.Name -or $span.Name -match '^(init|cleanup)(TestCase)?$') { return $null }
-        [void]$touched.Add(($span.Name -replace '_data$', ''))
+        # Outside the functions (an include, a constant, which other constants
+        # may be made from, the fixture's members) or in init/cleanup: all of it.
+        if ($null -eq $span -or -not $span.Name -or $span.Name -match '^(init|cleanup)(TestCase)?$') { return $null }
+        [void]$touched.Add($span.Name)
     }
     do { # (what calls a touched function is touched too)
         $grew = $false
@@ -403,7 +404,7 @@ function Get-TouchedTestFunctions([string]$file, [string]$exe) {
             }
         }
     } while ($grew)
-    $run = @($slots | Where-Object { $touched.Contains($_) })
+    $run = @($slots | Where-Object { $touched.Contains($_) -or $touched.Contains("$($_)_data") }) # (a test's data is part of it)
     if ($run.Count -eq 0) { return $null }
     return , $run
 }
