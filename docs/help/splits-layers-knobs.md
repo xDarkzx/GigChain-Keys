@@ -109,6 +109,29 @@ In a channel's **Keyboard Zone**, under **MIDI effects**:
 
 Both together arpeggiate the chord. They are kept per sound, like the zone.
 
+## MIDI FX plugins
+
+A plugin that plays MIDI rather than sound (an arpeggiator, a guitar
+strummer, a chord plugin) goes in the channel's **MIDI FX** slots, above its
+instrument. Click the empty slot and pick it: most list under
+**Instruments**, some under **Effects**. (When the mixer is short, as on a
+1080p screen, there is no empty slot, so the fader keeps its room:
+right-click the channel and use **Add MIDI FX**.) Your keys go through it, and what it
+plays comes out of the channel's instrument (and its hardware synth, if it
+has one). Its own sound, if it has any, is not heard.
+
+- Up to four per channel. The keys go through them top to bottom, after the
+  chord and arpeggiator above, so each one plays what the one above it sent.
+- Click one to open its window. Its power dot or right-click **Bypass**
+  switches it off: the keys then pass it as they come. Right-click to
+  replace or remove it.
+- Its settings are saved with the sound, as an effect's are.
+- A plugin that plays no MIDI can't be a MIDI FX: the app says so when it
+  loads, and the channel plays your keys as they come.
+
+A setlist with MIDI FX is saved as a newer file, so older versions of the
+app refuse to open it rather than lose them.
+
 ## Velocity layers
 
 Two channels on the **same keys** with different **How hard (velocity

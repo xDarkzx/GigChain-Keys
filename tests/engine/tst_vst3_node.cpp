@@ -5,6 +5,7 @@
 #include "PluginModules.h"
 #include "TestPlugins.h"
 #include "Vst3Clock.h"
+#include "Vst3MidiOut.h"
 #include "Vst3Node.h"
 
 #include <QFile>
@@ -73,6 +74,60 @@ class TestVst3Node : public QObject
     Q_OBJECT
 
 private slots:
+    // #132: what a MIDI FX plugin sends out is the MIDI it stands for, on its
+    // channel and at its sample; what is no MIDI message is left out.
+    void aPluginsMidiOutIsMidi()
+    {
+        namespace Vst = Steinberg::Vst;
+        // (Built whole, by their names: the SDK's event is a union.)
+        const auto noteOn = [](float velocity) {
+            return Vst::Event{.sampleOffset = 17, .type = Vst::Event::kNoteOnEvent,
+                              .noteOn = {.channel = 2, .pitch = 64, .velocity = velocity, .noteId = -1}};
+        };
+        const auto cc = [](uint8_t controlNumber, int8_t channel, int8_t value, int8_t value2) {
+            return Vst::Event{.type = Vst::Event::kLegacyMIDICCOutEvent,
+                              .midiCCOut = {.controlNumber = controlNumber, .channel = channel, .value = value, .value2 = value2}};
+        };
+        // What it became (a status of 0: nothing, which no check below expects).
+        const auto midi = [](const Vst::Event& event) { return midiFromVst3(event).value_or(MidiEvent{}); };
+
+        QCOMPARE(int(midi(noteOn(0.5F)).status), 0x92);
+        QCOMPARE(int(midi(noteOn(0.5F)).data1), 64);
+        QCOMPARE(int(midi(noteOn(0.5F)).data2), 64); // 0.5 of 127
+        QCOMPARE(midi(noteOn(0.5F)).sampleOffset, 17);
+        QCOMPARE(int(midi(noteOn(0.0F)).data2), 1); // never a note-on at 0 (that is a note-off)
+
+        const Vst::Event off{.type = Vst::Event::kNoteOffEvent, .noteOff = {.channel = 2, .pitch = 64}};
+        QCOMPARE(int(midi(off).status), 0x82);
+        QCOMPARE(int(midi(off).data1), 64);
+
+        QCOMPARE(int(midi(cc(64, 0, 127, 0)).status), 0xB0); // the sustain pedal
+        QCOMPARE(int(midi(cc(64, 0, 127, 0)).data2), 127);
+        QCOMPARE(int(midi(cc(Vst::kPitchBend, 1, 5, 64)).status), 0xE1);
+        QCOMPARE(int(midi(cc(Vst::kPitchBend, 1, 5, 64)).data1), 5);
+        QCOMPARE(int(midi(cc(Vst::kPitchBend, 1, 5, 64)).data2), 64);
+        QCOMPARE(int(midi(cc(Vst::kAfterTouch, 0, 90, 0)).status), 0xD0);
+        QCOMPARE(int(midi(cc(Vst::kCtrlProgramChange, 0, 7, 0)).status), 0xC0);
+        QVERIFY(!midiFromVst3(cc(Vst::kCtrlQuarterFrame, 0, 1, 0)).has_value());
+        const Vst::Event expression{.type = Vst::Event::kNoteExpressionValueEvent};
+        QVERIFY(!midiFromVst3(expression).has_value());
+    }
+
+    // #132: an instrument sends no MIDI, so it cannot be a MIDI FX (and gives none).
+    void anInstrumentSendsNoMidi()
+    {
+        if (!QFileInfo::exists(kInstrument)) QSKIP("test instrument not installed");
+        auto node = Vst3Node::open(kInstrument, kRate, kBlock);
+        QVERIFY2(node.has_value(), node ? "" : qPrintable(node.error().message));
+        QVERIFY(!(*node)->sendsMidi());
+        std::vector<float> left(kBlock);
+        std::vector<float> right(kBlock);
+        const std::array keys{MidiEvent{.status = 0x90, .data1 = 60, .data2 = 100, .sampleOffset = 0}};
+        (*node)->process(keys, AudioBlock{.left = left.data(), .right = right.data(), .frames = kBlock}, kTime);
+        std::array<MidiEvent, 8> out{};
+        QCOMPARE((*node)->takeMidiOut(out).count, std::size_t{0});
+    }
+
     void missingBundleIsAnError()
     {
         QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"Plugin not found: C:/nowhere/Nothing.vst3"_s));

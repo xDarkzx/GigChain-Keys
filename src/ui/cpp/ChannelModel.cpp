@@ -96,6 +96,16 @@ QVariant ChannelModel::data(const QModelIndex& index, int role) const
     case MidiOutPortRole: return channel->midiOutPort;
     case MidiOutChannelRole: return channel->midiOutChannel;
     case KeyboardRole: return channel->keyboard;
+    case MidiPluginNamesRole: {
+        QStringList names;
+        for (const auto& midi : channel->midiPlugins) names << midi.displayName;
+        return names;
+    }
+    case MidiPluginBypassedRole: {
+        QVariantList bypassed;
+        for (const auto& midi : channel->midiPlugins) bypassed << midi.bypass;
+        return bypassed;
+    }
     case MappingCountRole: return static_cast<int>(channel->mappings.size());
     case PeakRole: return row < m_levels.size() ? m_levels.at(row).peak : 0.0F;
     case RmsRole: return row < m_levels.size() ? m_levels.at(row).rms : 0.0F;
@@ -145,7 +155,7 @@ QHash<int, QByteArray> ChannelModel::roleNames() const
         {VelocityLowRole, "velocityLow"}, {VelocityHighRole, "velocityHigh"}, {InputLeftRole, "inputLeft"},
         {InputRightRole, "inputRight"},   {MappingCountRole, "mappingCount"}, {OutputPairRole, "outputPair"},
         {AuxSendDbRole, "auxSendDb"}, {MidiOutPortRole, "midiOutPort"}, {MidiOutChannelRole, "midiOutChannel"},
-        {KeyboardRole, "keyboard"},
+        {KeyboardRole, "keyboard"}, {MidiPluginNamesRole, "midiPluginNames"}, {MidiPluginBypassedRole, "midiPluginBypassed"},
     };
 }
 

@@ -440,6 +440,10 @@
         <translation>Ajouter un effet</translation>
     </message>
     <message>
+        <source>Add MIDI FX</source>
+        <translation>Ajouter un MIDI FX</translation>
+    </message>
+    <message>
         <source>Replace Instrument</source>
         <translation>Remplacer l’instrument</translation>
     </message>
@@ -465,12 +469,30 @@
         <translation>Retirer l’effet</translation>
     </message>
     <message>
+        <source>Instruments</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>Instruments</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Effets</translation>
+    </message>
+    <message>
+        <source>Remove MIDI FX</source>
+        <translation>Retirer le MIDI FX</translation>
+    </message>
+    <message>
         <source>Drag to move this channel</source>
         <translation>Faites glisser pour déplacer cette tranche</translation>
     </message>
     <message>
         <source>Remove this channel</source>
         <translation>Retirer cette tranche</translation>
+    </message>
+    <message>
+        <source>MIDI FX</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>MIDI FX</translation>
     </message>
     <message>
         <source>INPUT</source>
@@ -1205,6 +1227,10 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
         <translation>%1 a refusé d’activer son entrée MIDI</translation>
     </message>
     <message>
+        <source>%1 refused to activate its MIDI output</source>
+        <translation>%1 a refusé d&apos;activer sa sortie MIDI</translation>
+    </message>
+    <message>
         <source>%1 does not support %2 Hz / %3-sample blocks</source>
         <translation>%1 ne prend pas en charge %2 Hz / des blocs de %3 échantillons</translation>
     </message>
@@ -1565,6 +1591,10 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
         <translation>Entrée MIDI déconnectée : %1</translation>
     </message>
     <message>
+        <source>%1 sends no MIDI, so it cannot be a MIDI FX: %2 plays its keys as they come</source>
+        <translation>%1 n&apos;envoie pas de MIDI, il ne peut donc pas être un MIDI FX : %2 joue tes touches telles quelles</translation>
+    </message>
+    <message>
         <source>The MIDI clock to %1 stopped: the output stopped working</source>
         <translation>L’horloge MIDI vers %1 s’est arrêtée : la sortie ne fonctionne plus</translation>
     </message>
@@ -1583,6 +1613,10 @@ Mettez un accord entre [crochets] juste avant le mot sur lequel il change.</tran
     <message>
         <source>%1 is not loaded (see the message about why)</source>
         <translation>%1 n’est pas chargé (voir le message qui explique pourquoi)</translation>
+    </message>
+    <message>
+        <source>That MIDI FX is no longer in this patch</source>
+        <translation>Ce MIDI FX n’est plus dans ce patch</translation>
     </message>
     <message>
         <source>The settings of %1 could not be saved: %2</source>
@@ -5774,6 +5808,10 @@ Tapez-les ou collez-les dans l’onglet Grille.</translation>
     <message>
         <source>That effect does not exist</source>
         <translation>Cet effet n’existe pas</translation>
+    </message>
+    <message>
+        <source>That MIDI FX does not exist</source>
+        <translation>Ce MIDI FX n&apos;existe pas</translation>
     </message>
     <message>
         <source>A channel cannot be set to ignore &quot;%1&quot;</source>

@@ -123,6 +123,11 @@ Result<void> removeChannel(Setlist& setlist, Cursor cursor, int channelIndex);
 Result<std::map<QString, QString>> moveChannel(Setlist& setlist, Cursor cursor, int from, int to);
 Result<void> addEffect(Setlist& setlist, Cursor cursor, int channelIndex, const PluginSlot& effect);
 Result<void> removeEffect(Setlist& setlist, Cursor cursor, int channelIndex, int effectIndex);
+// A channel's MIDI FX (#132): one more after those it has (the keys go
+// through them in order); one taken out by its place. LimitExceeded past
+// limits::kMaxMidiPluginsPerChannel.
+Result<void> addMidiPlugin(Setlist& setlist, Cursor cursor, int channelIndex, const PluginSlot& midi);
+Result<void> removeMidiPlugin(Setlist& setlist, Cursor cursor, int channelIndex, int midiIndex);
 
 // Applies `edit` to a copy of the channel and commits it only if the result
 // validates, so a bad value from the UI can never enter the model.

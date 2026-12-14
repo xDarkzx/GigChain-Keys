@@ -5,6 +5,7 @@
 #include "gigchain/platform/Process.h"
 #include "PluginModules.h"
 #include "Vst3Clock.h"
+#include "Vst3MidiOut.h"
 #include "Vst3RunLoop.h"
 #include "EditorSizing.h"
 #include "gigchain/core/Checks.h"
@@ -264,6 +265,9 @@ struct Vst3Node::Impl
     Vst::HostProcessData data;
     // (Room for a Note Off before each Note On too: a key pressed again while held, process().)
     Vst::EventList events{2 * kMaxStripEventsPerBlock};
+    // What it sends out, when it has a MIDI output (a MIDI FX, #132).
+    bool midiOut = false;
+    Vst::EventList outputEvents{kMaxStripEventsPerBlock};
     Vst::ParameterChanges parameterChanges;
     // Where the plugin says which parameters it moved itself this block (its own
     // MIDI mapping, a modulation, a snapshot): its window is told after (#60).
@@ -397,6 +401,12 @@ struct Vst3Node::Impl
             !succeeded(component->activateBus(Vst::kEvent, Vst::kInput, 0, true))) {
             return core::fail(core::ErrorCode::InvalidData, QCoreApplication::translate("Engine", "%1 refused to activate its MIDI input").arg(name));
         }
+        // Its MIDI output (an arpeggiator's, a strummer's): played as a MIDI FX (#132).
+        midiOut = component->getBusCount(Vst::kEvent, Vst::kOutput) > 0;
+        if (midiOut && !succeeded(component->activateBus(Vst::kEvent, Vst::kOutput, 0, true))) {
+            return core::fail(core::ErrorCode::InvalidData,
+                              QCoreApplication::translate("Engine", "%1 refused to activate its MIDI output").arg(name));
+        }
         Vst::ProcessSetup setup{.processMode = Vst::kRealtime,
                                 .symbolicSampleSize = Vst::kSample32,
                                 .maxSamplesPerBlock = block,
@@ -419,6 +429,7 @@ struct Vst3Node::Impl
                          .timeSigNumerator = 4,
                          .timeSigDenominator = 4}); // until the first block says otherwise
         data.inputEvents = &events;
+        data.outputEvents = midiOut ? &outputEvents : nullptr;
         data.inputParameterChanges = &parameterChanges;
         data.outputParameterChanges = &outputChanges;
         data.processContext = &context;
@@ -681,6 +692,7 @@ void Vst3Node::process(std::span<const MidiEvent> events, AudioBlock io, const T
     }
 
     impl.data.numSamples = static_cast<int32>(io.frames);
+    impl.outputEvents.clear(); // what it sends this block (takeMidiOut)
     if (impl.processor->process(impl.data) != kResultOk) {
         impl.processFailures.fetch_add(1, std::memory_order_relaxed);
     }
@@ -706,6 +718,31 @@ void Vst3Node::process(std::span<const MidiEvent> events, AudioBlock io, const T
         std::fill_n(io.left, frames, 0.0F);
         std::fill_n(io.right, frames, 0.0F);
     }
+}
+
+bool Vst3Node::sendsMidi() const noexcept
+{
+    return m_impl->midiOut;
+}
+
+MidiOutTaken Vst3Node::takeMidiOut(std::span<MidiEvent> into) noexcept
+{
+    Impl& impl = *m_impl;
+    MidiOutTaken taken;
+    const int32 count = impl.midiOut ? impl.outputEvents.getEventCount() : 0;
+    for (int32 i = 0; i < count; ++i) {
+        Vst::Event event{};
+        if (impl.outputEvents.getEvent(i, event) != kResultOk) continue;
+        const std::optional<MidiEvent> midi = midiFromVst3(event);
+        if (!midi) continue; // not a MIDI message (note expression, a chord's name)
+        if (taken.count == into.size()) {
+            ++taken.dropped;
+            continue;
+        }
+        into.subspan(taken.count++).front() = *midi; // (room checked above)
+    }
+    impl.outputEvents.clear(); // taken once
+    return taken;
 }
 
 std::vector<Vst3Node::Parameter> Vst3Node::parameters() const

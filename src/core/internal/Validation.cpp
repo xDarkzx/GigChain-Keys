@@ -98,6 +98,13 @@ Result<void> validateChannel(const Channel& channel, const QString& path)
     for (std::size_t i = 0; i < channel.effects.size(); ++i) {
         if (auto r = validateSlot(channel.effects.at(i), u"%1.effects[%2]"_s.arg(path).arg(i)); !r) return r;
     }
+    if (channel.midiPlugins.size() > static_cast<std::size_t>(limits::kMaxMidiPluginsPerChannel)) {
+        return fail(ErrorCode::LimitExceeded,
+                    u"%1 has more than %2 MIDI FX"_s.arg(path).arg(limits::kMaxMidiPluginsPerChannel));
+    }
+    for (std::size_t i = 0; i < channel.midiPlugins.size(); ++i) {
+        if (auto r = validateSlot(channel.midiPlugins.at(i), u"%1.midiPlugins[%2]"_s.arg(path).arg(i)); !r) return r;
+    }
     if (!std::isfinite(channel.volumeDb) || channel.volumeDb < limits::kMinVolumeDb ||
         channel.volumeDb > limits::kMaxVolumeDb) {
         return fail(ErrorCode::OutOfRange, u"%1.volumeDb must be between %2 and %3 dB"_s.arg(path)

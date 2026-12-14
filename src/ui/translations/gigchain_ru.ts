@@ -435,6 +435,10 @@
         <translation>Добавить эффект</translation>
     </message>
     <message>
+        <source>Add MIDI FX</source>
+        <translation>Добавить MIDI FX</translation>
+    </message>
+    <message>
         <source>Replace Instrument</source>
         <translation>Заменить инструмент</translation>
     </message>
@@ -459,12 +463,29 @@
         <translation>Удалить эффект</translation>
     </message>
     <message>
+        <source>Instruments</source>
+        <translation>Инструменты</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Эффекты</translation>
+    </message>
+    <message>
+        <source>Remove MIDI FX</source>
+        <translation>Удалить MIDI FX</translation>
+    </message>
+    <message>
         <source>Drag to move this channel</source>
         <translation>Перетащите, чтобы переместить этот канал</translation>
     </message>
     <message>
         <source>Remove this channel</source>
         <translation>Удалить этот канал</translation>
+    </message>
+    <message>
+        <source>MIDI FX</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>MIDI FX</translation>
     </message>
     <message>
         <source>INPUT</source>
@@ -1188,6 +1209,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>%1 отказался включить свой MIDI-вход</translation>
     </message>
     <message>
+        <source>%1 refused to activate its MIDI output</source>
+        <translation>%1 отказался включить свой MIDI-выход</translation>
+    </message>
+    <message>
         <source>%1 does not support %2 Hz / %3-sample blocks</source>
         <translation>%1 не поддерживает %2 Гц / блоки по %3 сэмплов</translation>
     </message>
@@ -1548,6 +1573,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>MIDI-вход отключён: %1</translation>
     </message>
     <message>
+        <source>%1 sends no MIDI, so it cannot be a MIDI FX: %2 plays its keys as they come</source>
+        <translation>%1 не отправляет MIDI, поэтому не может быть MIDI FX: %2 играет ваши клавиши как есть</translation>
+    </message>
+    <message>
         <source>The MIDI clock to %1 stopped: the output stopped working</source>
         <translation>MIDI-клок на %1 остановился: выход перестал работать</translation>
     </message>
@@ -1566,6 +1595,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
     <message>
         <source>%1 is not loaded (see the message about why)</source>
         <translation>%1 не загружен (причина — в сообщении об этом)</translation>
+    </message>
+    <message>
+        <source>That MIDI FX is no longer in this patch</source>
+        <translation>Этого MIDI FX больше нет в этом патче</translation>
     </message>
     <message>
         <source>The settings of %1 could not be saved: %2</source>
@@ -5709,6 +5742,10 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>That effect does not exist</source>
         <translation>Такого эффекта нет</translation>
+    </message>
+    <message>
+        <source>That MIDI FX does not exist</source>
+        <translation>Такого MIDI FX нет</translation>
     </message>
     <message>
         <source>A channel cannot be set to ignore &quot;%1&quot;</source>

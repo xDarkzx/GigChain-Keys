@@ -439,6 +439,10 @@
         <translation>エフェクトを追加</translation>
     </message>
     <message>
+        <source>Add MIDI FX</source>
+        <translation>MIDI FX を追加</translation>
+    </message>
+    <message>
         <source>Replace Instrument</source>
         <translation>インストゥルメントを置き換え</translation>
     </message>
@@ -463,12 +467,29 @@
         <translation>エフェクトを削除</translation>
     </message>
     <message>
+        <source>Instruments</source>
+        <translation>インストゥルメント</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>エフェクト</translation>
+    </message>
+    <message>
+        <source>Remove MIDI FX</source>
+        <translation>MIDI FX を削除</translation>
+    </message>
+    <message>
         <source>Drag to move this channel</source>
         <translation>ドラッグしてこのチャンネルを移動</translation>
     </message>
     <message>
         <source>Remove this channel</source>
         <translation>このチャンネルを削除</translation>
+    </message>
+    <message>
+        <source>MIDI FX</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>MIDI FX</translation>
     </message>
     <message>
         <source>INPUT</source>
@@ -1192,6 +1213,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>%1 が MIDI 入力の有効化を拒否しました</translation>
     </message>
     <message>
+        <source>%1 refused to activate its MIDI output</source>
+        <translation>%1 が MIDI 出力の有効化を拒否しました</translation>
+    </message>
+    <message>
         <source>%1 does not support %2 Hz / %3-sample blocks</source>
         <translation>%1 は %2 Hz / %3 サンプルのブロックに対応していません</translation>
     </message>
@@ -1552,6 +1577,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>MIDI 入力が切断されました：%1</translation>
     </message>
     <message>
+        <source>%1 sends no MIDI, so it cannot be a MIDI FX: %2 plays its keys as they come</source>
+        <translation>%1 は MIDI を送らないため MIDI FX にできません。%2 は鍵盤をそのまま鳴らします</translation>
+    </message>
+    <message>
         <source>The MIDI clock to %1 stopped: the output stopped working</source>
         <translation>%1 への MIDI クロックが止まりました：出力が動かなくなりました</translation>
     </message>
@@ -1570,6 +1599,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
     <message>
         <source>%1 is not loaded (see the message about why)</source>
         <translation>%1 は読み込まれていません（理由はそのメッセージを見てください）</translation>
+    </message>
+    <message>
+        <source>That MIDI FX is no longer in this patch</source>
+        <translation>その MIDI FX はもうこのパッチにありません</translation>
     </message>
     <message>
         <source>The settings of %1 could not be saved: %2</source>
@@ -5709,6 +5742,10 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>That effect does not exist</source>
         <translation>そのエフェクトは存在しません</translation>
+    </message>
+    <message>
+        <source>That MIDI FX does not exist</source>
+        <translation>その MIDI FX はありません</translation>
     </message>
     <message>
         <source>A channel cannot be set to ignore &quot;%1&quot;</source>

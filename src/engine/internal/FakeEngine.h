@@ -116,6 +116,10 @@ public:
     {
         return std::unique_ptr<IPluginEditor>(); // demo plugins have no editors
     }
+    core::Result<std::unique_ptr<IPluginEditor>> createMidiPluginEditor(const core::ChannelId&, int) override
+    {
+        return std::unique_ptr<IPluginEditor>();
+    }
     core::Result<std::unique_ptr<IPluginEditor>> createEditorForPlugin(const QString& pluginId) override;
 
     void setTempo(double bpm) override

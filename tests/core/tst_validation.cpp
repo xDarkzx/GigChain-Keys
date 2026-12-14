@@ -91,6 +91,14 @@ private slots:
                  const PluginSlot slot = effects.front();
                  effects.resize(limits::kMaxEffectsPerChannel + 1, slot);
              }}},
+            // #132: MIDI FX, in their own row, held to their own limit; each a real plugin.
+            {"too many MIDI FX", {ErrorCode::LimitExceeded, [](Setlist& s) {
+                 auto& midi = firstChannel(s).midiPlugins;
+                 midi.resize(limits::kMaxMidiPluginsPerChannel + 1, PluginSlot{.pluginId = QStringLiteral("fake.arp"), .displayName = QStringLiteral("Arp")});
+             }}},
+            {"MIDI FX without a plugin", {ErrorCode::InvalidData, [](Setlist& s) {
+                 firstChannel(s).midiPlugins.push_back(PluginSlot{.pluginId = {}, .displayName = QStringLiteral("Arp")});
+             }}},
             {"song without patches", {ErrorCode::InvalidData, [](Setlist& s) { s.songs.front().patches.clear(); }}},
             {"duplicate ids", {ErrorCode::InvalidData, [](Setlist& s) {
                  Song copy = s.songs.front();

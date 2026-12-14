@@ -4,6 +4,7 @@
 #include "PluginCatalog.h"
 #include "PluginNode.h"
 #include "Vst2Clock.h"
+#include "Vst2MidiOut.h"
 #include "Vst2Node.h"
 
 #include <QFileInfo>
@@ -54,6 +55,38 @@ class TestVst2Node : public QObject
     Q_OBJECT
 
 private slots:
+    // #132: what a VST2 MIDI FX sends the host while it plays is taken in
+    // order, at its sample; SysEx and clock are left out; past the room, counted.
+    void aPluginsMidiOutIsTaken()
+    {
+        const auto midi = [](uint8_t status, uint8_t data1, uint8_t data2, int32_t at) {
+            vst2::MidiEvent event{};
+            event.type = vst2::kMidiType;
+            event.byteSize = static_cast<int32_t>(sizeof(vst2::MidiEvent));
+            event.deltaFrames = at;
+            event.midiData = {static_cast<char>(status), static_cast<char>(data1), static_cast<char>(data2), 0};
+            return event;
+        };
+        vst2::MidiEvent note = midi(0x91, 67, 90, 12);
+        vst2::MidiEvent clock = midi(0xF8, 0, 0, 0);
+        vst2::Events list{.numEvents = 2, .reserved = 0, .events = {&note, &clock}};
+        std::array<MidiEvent, 2> into{};
+        std::size_t count = 0;
+        std::size_t dropped = 0;
+        takeVst2Events(list, into, count, dropped);
+        QCOMPARE(count, std::size_t{1});
+        QCOMPARE(int(into.at(0).status), 0x91);
+        QCOMPARE(int(into.at(0).data1), 67);
+        QCOMPARE(int(into.at(0).data2), 90);
+        QCOMPARE(into.at(0).sampleOffset, 12);
+        vst2::MidiEvent off = midi(0x81, 67, 0, 40);
+        list = vst2::Events{.numEvents = 2, .reserved = 0, .events = {&off, &note}};
+        takeVst2Events(list, into, count, dropped); // (a second call in the same block: after the first)
+        QCOMPARE(count, std::size_t{2});
+        QCOMPARE(int(into.at(1).status), 0x81);
+        QCOMPARE(dropped, std::size_t{1}); // no room for the last
+    }
+
     // A library that is not a VST2 plugin is refused with why, not run.
     void aLibraryThatIsNotAPluginIsRefused()
     {

@@ -5,6 +5,7 @@
 
 #include <QString>
 
+#include <cstdint>
 #include <map>
 #include <vector>
 
@@ -21,14 +22,19 @@ namespace gigchain::core {
 // Within one patch, the same plugin used twice is two instances.
 struct PluginUse
 {
+    // Where on its channel the slot is: never mistaken for one another, so a
+    // plugin used both ways is two instances.
+    enum class Place : uint8_t { Instrument, Effect, MidiFx };
     int channel = 0;
-    int effect = -1; // -1 = the channel's instrument, else its effect's position
+    Place place = Place::Instrument;
+    int index = -1; // its position among the channel's effects or MIDI FX (-1: the instrument)
     const PluginSlot* slot = nullptr;
     QString key;
 };
 
 // The patch's playing slots in order (each channel's instrument, then its
-// effects; a bypassed effect is not played and has no instance).
+// effects, then its MIDI FX; a bypassed effect or MIDI FX is not played and
+// has no instance).
 [[nodiscard]] std::vector<PluginUse> pluginUses(const SongId& song, const Patch& patch);
 
 // The songs (by index, in order) that play the instance with this key.

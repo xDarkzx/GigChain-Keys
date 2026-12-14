@@ -59,6 +59,8 @@ public:
         MidiOutPortRole,  // the hardware synth it plays ("" none)
         MidiOutChannelRole, // ... on this MIDI channel (1-16)
         KeyboardRole,       // the keyboard it listens to, by its MIDI input's name ("" every keyboard)
+        MidiPluginNamesRole,    // its MIDI FX (#132), in order
+        MidiPluginBypassedRole, // list of bools, parallel to midiPluginNames
     };
     Q_ENUM(Role)
 

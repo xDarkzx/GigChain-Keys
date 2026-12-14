@@ -196,7 +196,7 @@ private slots:
             for (const core::Song& song : m_doc->setlist().songs) {
                 if (std::ranges::none_of(song.patches, [patch](const core::Patch& p) { return p.id == patch->id; })) continue;
                 for (const core::PluginUse& use : core::pluginUses(song.id, *patch)) {
-                    if (use.effect < 0) keys[patch->channels.at(static_cast<std::size_t>(use.channel)).id.value()] = use.key;
+                    if (use.place == core::PluginUse::Place::Instrument) keys[patch->channels.at(static_cast<std::size_t>(use.channel)).id.value()] = use.key;
                 }
             }
             return keys;
@@ -969,6 +969,34 @@ private slots:
         QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"channel 7 is not in the current patch"_s));
         QVERIFY(!windows.open(7, 0, nullptr)); // no such channel
         QCOMPARE(m_engine->effectEditorRequests.size(), std::size_t{1});
+    }
+
+    // #132: a channel's MIDI FX are added, switched off and on, replaced and
+    // removed, each reaching the engine; one that is not there is said, and
+    // clicking one asks for its own window (not an effect's).
+    void aChannelsMidiFxAreEdited()
+    {
+        QVERIFY(m_doc->addChannel(u"spy/Piano.vst3"_s, u"Spy Piano"_s));
+        QVERIFY(m_doc->addMidiPlugin(0, u"spy/Arp.vst3"_s, u"Spy Arp"_s));
+        QCOMPARE(m_engine->lastPatch.channels.at(0).midiPlugins.size(), std::size_t{1});
+        QVERIFY(m_engine->lastPatch.channels.at(0).effects.empty());
+        QVERIFY(m_doc->setMidiPluginBypass(0, 0, true));
+        QVERIFY(m_engine->lastPatch.channels.at(0).midiPlugins.at(0).bypass);
+        QVERIFY(!m_doc->setMidiPluginBypass(0, 3, true)); // no such MIDI FX: reported
+        QVERIFY(m_doc->lastError().contains(u"MIDI FX"_s));
+        QVERIFY(m_doc->replaceMidiPlugin(0, 0, u"spy/Strum.vst3"_s, u"Spy Strum"_s));
+        QCOMPARE(m_engine->lastPatch.channels.at(0).midiPlugins.at(0).pluginId, u"spy/Strum.vst3"_s);
+        QVERIFY(!m_engine->lastPatch.channels.at(0).midiPlugins.at(0).bypass); // a new plugin plays
+
+        EffectWindows windows(*m_engine, *m_doc);
+        QVERIFY(!windows.openMidi(0, 0, nullptr)); // the spy's have no window: said
+        QCOMPARE(m_engine->midiPluginEditorRequests.size(), std::size_t{1});
+        QCOMPARE(m_engine->midiPluginEditorRequests.at(0).second, 0);
+        QVERIFY(m_engine->effectEditorRequests.empty());
+
+        QVERIFY(m_doc->removeMidiPlugin(0, 0));
+        QVERIFY(m_engine->lastPatch.channels.at(0).midiPlugins.empty());
+        QVERIFY(!m_doc->removeMidiPlugin(0, 0));
     }
 
     void masterEffectsBelongToTheRigNotTheSetlist()

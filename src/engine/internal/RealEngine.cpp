@@ -812,6 +812,7 @@ void RealEngine::applyPatch(const core::SongId& song, const core::Patch& patch)
     std::set<PluginNode*> used;
     m_currentInstruments.clear();
     m_currentEffects.clear();
+    m_currentMidiPlugins.clear();
     const std::vector<PlannedSlot> plan = planPatch(song, patch);
     std::vector<StripSpec> specs;
     specs.reserve(patch.channels.size());
@@ -865,15 +866,29 @@ void RealEngine::applyPatch(const core::SongId& song, const core::Patch& patch)
             auto node = nodeFor(planned.key, *planned.slot, true);
             if (!node) continue;
             used.insert(node.get());
-            if (planned.effect < 0) {
+            if (planned.place == core::PluginUse::Place::Instrument) {
                 m_currentInstruments[channel.id.value()] = node;
                 spec.instrument = std::move(node);
-            } else {
+            } else if (planned.place == core::PluginUse::Place::Effect) {
                 auto& effects = m_currentEffects[channel.id.value()];
                 effects.resize(channel.effects.size());
-                effects.at(static_cast<std::size_t>(planned.effect)) = node;
-                effectAt[planned.effect] = static_cast<int>(spec.effects.size());
+                effects.at(static_cast<std::size_t>(planned.index)) = node;
+                effectAt[planned.index] = static_cast<int>(spec.effects.size());
                 spec.effects.push_back(std::move(node));
+            } else {
+                // A MIDI FX (#132): only a plugin that sends MIDI out; another would play nothing.
+                auto& midi = m_currentMidiPlugins[channel.id.value()];
+                midi.resize(channel.midiPlugins.size());
+                midi.at(static_cast<std::size_t>(planned.index)) = node;
+                if (!node->sendsMidi()) {
+                    const QString problem = QCoreApplication::translate(
+                                                "Engine", "%1 sends no MIDI, so it cannot be a MIDI FX: %2 plays its keys as they come")
+                                                .arg(planned.slot->displayName, channel.name);
+                    qCWarning(lcEngine).noquote() << problem;
+                    m_pendingNotices.push_back(Notice::warning(problem));
+                    continue;
+                }
+                spec.midiPlugins.push_back(std::move(node));
             }
         }
         for (const core::ControlMapping& m : channel.mappings) {
@@ -1222,6 +1237,27 @@ core::Result<std::unique_ptr<IPluginEditor>> RealEngine::createEffectEditor(cons
                           QCoreApplication::translate("Engine", "%1 is not loaded (see the message about why)").arg(slot.displayName));
     }
     return PluginNode::createEditor(effects->second.at(static_cast<std::size_t>(effect)));
+}
+
+core::Result<std::unique_ptr<IPluginEditor>> RealEngine::createMidiPluginEditor(const core::ChannelId& id, int index)
+{
+    GC_ONLY_MAIN_THREAD();
+    const auto channel = std::ranges::find_if(m_patch.channels, [&id](const core::Channel& c) { return c.id == id; });
+    if (channel == m_patch.channels.end() || index < 0 || std::cmp_greater_equal(index, channel->midiPlugins.size())) {
+        return core::fail(core::ErrorCode::OutOfRange, QCoreApplication::translate("Engine", "That MIDI FX is no longer in this patch"));
+    }
+    const auto at = static_cast<std::size_t>(index);
+    const core::PluginSlot& slot = channel->midiPlugins.at(at);
+    if (slot.bypass) {
+        return core::fail(core::ErrorCode::InvalidData,
+                          QCoreApplication::translate("Engine", "%1 is switched off: switch it on to open its window").arg(slot.displayName));
+    }
+    const auto loaded = m_currentMidiPlugins.find(id.value());
+    if (loaded == m_currentMidiPlugins.end() || at >= loaded->second.size() || !loaded->second.at(at)) {
+        return core::fail(core::ErrorCode::InvalidData,
+                          QCoreApplication::translate("Engine", "%1 is not loaded (see the message about why)").arg(slot.displayName));
+    }
+    return PluginNode::createEditor(loaded->second.at(at));
 }
 
 std::vector<QString> RealEngine::busKeys(const EffectsBus& bus)
@@ -1752,10 +1788,11 @@ std::vector<QString> RealEngine::storeStates(core::Setlist& setlist, const std::
                 if (!bytes) continue;
                 core::Channel& channel = patch.channels.at(static_cast<std::size_t>(planned.channel));
                 // planPatch only plans an instrument slot for a channel with one.
-                GC_IF_FAILED(planned.effect >= 0 || channel.instrument.has_value()) { continue; }
-                core::PluginSlot& slot = planned.effect < 0
-                                             ? *channel.instrument
-                                             : channel.effects.at(static_cast<std::size_t>(planned.effect));
+                GC_IF_FAILED(planned.place != core::PluginUse::Place::Instrument || channel.instrument.has_value()) { continue; }
+                const auto at = static_cast<std::size_t>(planned.index);
+                core::PluginSlot& slot = planned.place == core::PluginUse::Place::Instrument ? *channel.instrument
+                                         : planned.place == core::PluginUse::Place::Effect   ? channel.effects.at(at)
+                                                                                             : channel.midiPlugins.at(at);
                 slot.state = *bytes;
             }
         }

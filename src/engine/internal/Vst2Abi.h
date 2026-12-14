@@ -86,6 +86,7 @@ inline constexpr int32_t kGetEffectName = 45;
 inline constexpr int32_t kGetVendorString = 47;
 inline constexpr int32_t kGetProductString = 48;
 inline constexpr int32_t kGetVendorVersion = 49;
+inline constexpr int32_t kCanDo = 51; // ptr: what is asked ("sendVstMidiEvent"); 1: it can
 inline constexpr int32_t kGetVstVersion = 58;
 inline constexpr int32_t kShellGetNextPlugin = 70;
 inline constexpr int32_t kStartProcess = 71;

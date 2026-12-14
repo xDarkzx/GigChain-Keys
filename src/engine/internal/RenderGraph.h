@@ -9,6 +9,7 @@
 #include "gigchain/core/KnobPickup.h"
 #include "gigchain/engine/EngineTypes.h"
 
+#include <array>
 #include <atomic>
 #include <bitset>
 #include <cstdint>
@@ -79,6 +80,10 @@ struct StripSpec
     // desk). A pair the device does not have plays in the mix.
     int outputPair = 0;
     MidiEffectSettings midiEffects; // its chord trigger and arpeggiator
+    // Its MIDI FX plugins (#132), in order, after the chord trigger and
+    // arpeggiator: what the last sends out plays the instrument and the
+    // hardware synth. Their own sound is not heard. Each sendsMidi().
+    std::vector<std::shared_ptr<INode>> midiPlugins;
     double sendDb = -96.0;          // its aux send (core::limits::kMinVolumeDb: none)
     std::shared_ptr<HardwareOut> hardware; // a hardware synth its keys go to (null: none)
     std::shared_ptr<StripLevels> levels;   // where its gains are now (null: its own; see carryOver)
@@ -140,7 +145,8 @@ public:
     void setLoopSlot(int slot) { m_loopSlot.store(slot, std::memory_order_relaxed); }
     [[nodiscard]] int loopSlot() const { return m_loopSlot.load(std::memory_order_relaxed); }
     [[nodiscard]] int outputPair() const noexcept { return m_outputPair; } // StripSpec::outputPair
-    [[nodiscard]] bool hasMidiEffects() const noexcept { return !m_effected.empty(); }
+    // Whether something of its own makes notes from its keys (a chord, an arpeggio, a MIDI FX plugin).
+    [[nodiscard]] bool hasMidiEffects() const noexcept { return !m_effected.empty() || !m_midiPlugins.empty(); }
     [[nodiscard]] const RouteSettings& route() const noexcept { return m_route; }
     // The hardware synth it plays (null: none), and whether a note it sent there is still held.
     [[nodiscard]] const std::shared_ptr<HardwareOut>& hardware() const noexcept { return m_hardware; }
@@ -148,7 +154,7 @@ public:
     // Peak since the last call (then reset), and the most recent block's RMS.
     LevelReading takeLevel();
 
-    // Main thread: the nodes this strip plays (instrument first).
+    // Main thread: the nodes this strip plays (instrument first, then its effects, then its MIDI FX).
     [[nodiscard]] std::vector<const INode*> nodes() const;
     [[nodiscard]] const INode* instrument() const noexcept { return m_instrument.get(); }
     [[nodiscard]] const std::vector<std::shared_ptr<INode>>& effects() const noexcept { return m_effects; }
@@ -203,8 +209,14 @@ private:
     std::vector<MidiEvent> m_routed;
     MidiEffects m_midiEffects;
     std::vector<MidiEvent> m_effected; // m_routed through the MIDI effects (only when it has some)
+    std::vector<std::shared_ptr<INode>> m_midiPlugins; // StripSpec::midiPlugins
+    // Only with MIDI FX plugins: what each sends out (two, each plugin
+    // reading the one the last wrote), and where their own sound goes (dropped).
+    std::array<std::vector<MidiEvent>, 2> m_midiPluginOut;
+    std::vector<float> m_midiPluginLeft;
+    std::vector<float> m_midiPluginRight;
     std::shared_ptr<HardwareOut> m_hardware;
-    // m_routed's first `count`, through the MIDI effects when it has any: what the instrument hears.
+    // m_routed's first `count`, through the MIDI effects and MIDI FX plugins when it has any: what the instrument hears.
     std::span<const MidiEvent> effected(std::size_t count, int frames, const TimeInfo& time) noexcept;
     std::atomic<uint64_t> m_droppedEvents{0};
     std::atomic<float> m_gain{1.0F};

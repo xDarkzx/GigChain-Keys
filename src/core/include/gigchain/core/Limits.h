@@ -14,6 +14,7 @@ inline constexpr int kMaxSongs = 500;
 inline constexpr int kMaxPatchesPerSong = 64;
 inline constexpr int kMaxChannelsPerPatch = 32;
 inline constexpr int kMaxEffectsPerChannel = 16;
+inline constexpr int kMaxMidiPluginsPerChannel = 4; // its MIDI FX (#132)
 inline constexpr int kMaxNameLength = 200;
 inline constexpr int kMaxIdLength = 64;
 inline constexpr int kMaxPluginIdLength = 512;

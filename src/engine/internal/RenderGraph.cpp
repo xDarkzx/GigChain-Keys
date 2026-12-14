@@ -63,10 +63,16 @@ ChannelStrip::ChannelStrip(StripSpec spec, int maxBlock)
       m_routed(static_cast<std::size_t>(kMaxStripEventsPerBlock)),
       m_midiEffects(spec.midiEffects),
       m_effected(spec.midiEffects.any() ? static_cast<std::size_t>(kMaxStripEventsPerBlock) : 0),
+      m_midiPlugins(std::move(spec.midiPlugins)),
       m_hardware(std::move(spec.hardware)),
       m_levels(spec.levels ? std::move(spec.levels) : std::make_shared<StripLevels>())
 {
     m_outputPair = std::max(spec.outputPair, 0);
+    if (!m_midiPlugins.empty()) { // (made here, never on the audio thread)
+        for (auto& out : m_midiPluginOut) out.resize(static_cast<std::size_t>(kMaxStripEventsPerBlock));
+        m_midiPluginLeft.resize(static_cast<std::size_t>(maxBlock));
+        m_midiPluginRight.resize(static_cast<std::size_t>(maxBlock));
+    }
     for (auto& now : m_mappedNow) now.store(-1.0F, std::memory_order_relaxed); // not known until refreshed
     refreshMappedValues();
     setVolumeDb(spec.volumeDb);
@@ -127,6 +133,7 @@ std::vector<const INode*> ChannelStrip::nodes() const
     std::vector<const INode*> all;
     if (m_instrument) all.push_back(m_instrument.get());
     std::ranges::transform(m_effects, std::back_inserter(all), [](const auto& effect) { return effect.get(); });
+    std::ranges::transform(m_midiPlugins, std::back_inserter(all), [](const auto& midi) { return midi.get(); });
     return all;
 }
 
@@ -160,6 +167,7 @@ CarryOver carryOver(const RenderGraph* previous, std::vector<StripSpec>& specs, 
     for (const StripSpec& spec : specs) {
         if (spec.instrument) playing.insert(spec.instrument.get());
         std::ranges::transform(spec.effects, std::inserter(playing, playing.end()), [](const auto& e) { return e.get(); });
+        std::ranges::transform(spec.midiPlugins, std::inserter(playing, playing.end()), [](const auto& m) { return m.get(); });
     }
     if (previous == nullptr) return carried;
 
@@ -227,10 +235,21 @@ CarryOver carryOver(const RenderGraph* previous, std::vector<StripSpec>& specs, 
 
 std::span<const MidiEvent> ChannelStrip::effected(std::size_t count, int frames, const TimeInfo& time) noexcept
 {
-    const std::span<const MidiEvent> routed(m_routed.data(), count);
-    if (m_effected.empty()) return routed; // no MIDI effects
-    const std::size_t made = m_midiEffects.process(routed, m_effected, frames, time);
-    return {m_effected.data(), made};
+    std::span<const MidiEvent> heard(m_routed.data(), count);
+    if (!m_effected.empty()) heard = {m_effected.data(), m_midiEffects.process(heard, m_effected, frames, time)};
+    // Its MIDI FX plugins (#132), in order: each plays what the one before sent
+    // out (into the other buffer); their own sound is dropped.
+    std::size_t into = 0;
+    for (const auto& plugin : m_midiPlugins) {
+        plugin->process(heard, AudioBlock{.left = m_midiPluginLeft.data(), .right = m_midiPluginRight.data(), .frames = frames},
+                        time);
+        std::vector<MidiEvent>& out = m_midiPluginOut.at(into);
+        const MidiOutTaken taken = plugin->takeMidiOut(out);
+        if (taken.dropped > 0) m_droppedEvents.fetch_add(taken.dropped, std::memory_order_relaxed);
+        heard = {out.data(), std::min(taken.count, out.size())};
+        into = 1 - into;
+    }
+    return heard;
 }
 
 INode* ChannelStrip::mappingTarget(const ParameterMapping& m) const noexcept

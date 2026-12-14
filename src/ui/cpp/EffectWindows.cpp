@@ -54,7 +54,18 @@ struct EffectWindows::Entry
     QPointer<QWindow> window;
     double ratio = 1.0;
     int bus = -1;          // a bus's effect (EffectWindows::Bus; channel unused), -1 = a channel's
+    bool midi = false;     // a channel's MIDI FX (#132; `effect`: its place among them)
 };
+
+namespace {
+
+// The slots an entry's place is among on its channel: its effects, or its MIDI FX.
+const std::vector<core::PluginSlot>& slotsOf(const core::Channel& channel, bool midi)
+{
+    return midi ? channel.midiPlugins : channel.effects;
+}
+
+} // namespace
 
 EffectWindows::EffectWindows(engine::IEngine& engine, DocumentController& document, QObject* parent)
     : QObject(parent), m_engine(engine), m_document(document)
@@ -98,7 +109,7 @@ bool EffectWindows::open(int channel, int effect, QWindow* owner)
     }
 
     for (const auto& entry : m_open) {
-        if (entry->channel == strip.id && entry->effect == effect && entry->pluginId == slot.pluginId) {
+        if (!entry->midi && entry->bus < 0 && entry->channel == strip.id && entry->effect == effect && entry->pluginId == slot.pluginId) {
             GC_IF_FAILED(entry->window) { break; } // an open entry always has its window
             entry->window->raise();
             entry->window->requestActivate();
@@ -129,6 +140,44 @@ bool EffectWindows::open(int channel, int effect, QWindow* owner)
     qCInfo(lcUi).noquote() << "Effect window" << slot.displayName << "on" << strip.name << "opened in" << timer.elapsed()
                            << "ms";
     return true;
+}
+
+bool EffectWindows::openMidi(int channel, int index, QWindow* owner)
+{
+    GC_ONLY_MAIN_THREAD();
+    const core::Channel* strip = channelAt(channel);
+    if (strip == nullptr || index < 0 || std::cmp_greater_equal(index, strip->midiPlugins.size())) {
+        // A click that arrived after the patch changed: nothing to open.
+        qCWarning(lcUi) << "No MIDI FX window: channel" << channel << "has no MIDI FX" << index;
+        return false;
+    }
+    const core::PluginSlot& slot = strip->midiPlugins.at(static_cast<std::size_t>(index));
+    for (const auto& entry : m_open) {
+        if (entry->midi && entry->channel == strip->id && entry->effect == index && entry->pluginId == slot.pluginId) {
+            GC_IF_FAILED(entry->window) { break; } // an open entry always has its window
+            entry->window->raise();
+            entry->window->requestActivate();
+            return true;
+        }
+    }
+    FreezeWatchdog::mark(u"opening the window of %1"_s.arg(slot.displayName));
+    auto created = m_engine.createMidiPluginEditor(strip->id, index);
+    if (!created) {
+        m_document.reportMessage(created.error().message); // logged where it failed, or a user matter
+        qCInfo(lcUi).noquote() << "No window for" << slot.displayName << ":" << created.error().message;
+        return false;
+    }
+    if (!*created) {
+        m_document.reportMessage(tr("%1 has no window of its own").arg(slot.displayName), Notifications::Info);
+        return false;
+    }
+    auto entry = std::make_unique<Entry>();
+    entry->channel = strip->id;
+    entry->effect = index;
+    entry->midi = true;
+    entry->pluginId = slot.pluginId;
+    entry->editor = std::move(*created);
+    return show(std::move(entry), u"%1 — %2"_s.arg(slot.displayName, strip->name), owner);
 }
 
 bool EffectWindows::openBus(Bus bus, int effect, const std::vector<core::PluginSlot>& busSlots, QWindow* owner)
@@ -292,9 +341,10 @@ void EffectWindows::sweep()
                 if (c.id == entry->channel) channel = &c;
             }
         }
-        const bool stillThere = channel != nullptr && std::cmp_less(entry->effect, channel->effects.size())
-                                && channel->effects.at(static_cast<std::size_t>(entry->effect)).pluginId == entry->pluginId
-                                && !channel->effects.at(static_cast<std::size_t>(entry->effect)).bypass;
+        const std::vector<core::PluginSlot>* places = channel != nullptr ? &slotsOf(*channel, entry->midi) : nullptr;
+        const bool stillThere = places != nullptr && std::cmp_less(entry->effect, places->size())
+                                && places->at(static_cast<std::size_t>(entry->effect)).pluginId == entry->pluginId
+                                && !places->at(static_cast<std::size_t>(entry->effect)).bypass;
         if (!stillThere) gone.push_back(entry.get());
     }
     for (Entry* entry : gone) close(*entry);

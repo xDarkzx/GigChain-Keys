@@ -1272,7 +1272,7 @@ QVariantList DocumentController::otherSongsInstruments() const
         if (current != nullptr && song.id == current->id) continue;
         for (std::size_t p = 0; p < song.patches.size(); ++p) {
             for (const core::PluginUse& use : core::pluginUses(song.id, song.patches.at(p))) {
-                if (use.effect >= 0 || !listed.insert(use.key).second) continue;
+                if (use.place != core::PluginUse::Place::Instrument || !listed.insert(use.key).second) continue;
                 list.append(QVariantMap{{u"song"_s, static_cast<int>(s)},
                                         {u"patch"_s, static_cast<int>(p)},
                                         {u"channel"_s, use.channel},
@@ -1341,7 +1341,9 @@ int DocumentController::selectedInstrumentSongs() const
     if (patch == nullptr || song == nullptr) return 0;
     const std::vector<core::PluginUse> uses = core::pluginUses(song->id, *patch);
     const auto selected = std::ranges::find_if(
-        uses, [this](const core::PluginUse& use) { return use.channel == m_selectedChannel && use.effect < 0; });
+        uses, [this](const core::PluginUse& use) {
+            return use.channel == m_selectedChannel && use.place == core::PluginUse::Place::Instrument;
+        });
     return selected != uses.end() ? static_cast<int>(core::songsUsing(m_setlist, selected->key).size()) : 0;
 }
 
@@ -1355,6 +1357,48 @@ bool DocumentController::setEffectBypass(int channel, int effect, bool bypass)
     });
     if (!r) return report(r.error());
     commitChannelField(channel, true); // the engine rebuilds the chain without (or with) it
+    return true;
+}
+
+bool DocumentController::addMidiPlugin(int channel, const QString& pluginId, const QString& name)
+{
+    if (auto r = core::addMidiPlugin(m_setlist, m_cursor, channel, core::PluginSlot{.pluginId = pluginId, .displayName = name}); !r) {
+        return report(r.error());
+    }
+    commitChannelField(channel, true);
+    return true;
+}
+
+bool DocumentController::removeMidiPlugin(int channel, int index)
+{
+    if (auto r = core::removeMidiPlugin(m_setlist, m_cursor, channel, index); !r) return report(r.error());
+    commitChannelField(channel, true);
+    return true;
+}
+
+bool DocumentController::setMidiPluginBypass(int channel, int index, bool bypass)
+{
+    if (!midiPluginExists(channel, index)) {
+        return report(core::Error{core::ErrorCode::OutOfRange, tr("That MIDI FX does not exist")});
+    }
+    auto r = core::updateChannel(m_setlist, m_cursor, channel, [index, bypass](core::Channel& c) {
+        c.midiPlugins.at(static_cast<std::size_t>(index)).bypass = bypass;
+    });
+    if (!r) return report(r.error());
+    commitChannelField(channel, true); // the engine rebuilds the strip without (or with) it
+    return true;
+}
+
+bool DocumentController::replaceMidiPlugin(int channel, int index, const QString& pluginId, const QString& name)
+{
+    if (!midiPluginExists(channel, index)) {
+        return report(core::Error{core::ErrorCode::OutOfRange, tr("That MIDI FX does not exist")});
+    }
+    auto r = core::updateChannel(m_setlist, m_cursor, channel, [&](core::Channel& c) {
+        c.midiPlugins.at(static_cast<std::size_t>(index)) = core::PluginSlot{.pluginId = pluginId, .displayName = name};
+    });
+    if (!r) return report(r.error());
+    commitChannelField(channel, true);
     return true;
 }
 
@@ -3018,6 +3062,13 @@ bool DocumentController::effectExists(int channel, int effect) const
     const core::Patch* patch = currentPatch();
     return patch != nullptr && channel >= 0 && static_cast<std::size_t>(channel) < patch->channels.size() && effect >= 0 &&
            static_cast<std::size_t>(effect) < patch->channels.at(static_cast<std::size_t>(channel)).effects.size();
+}
+
+bool DocumentController::midiPluginExists(int channel, int index) const
+{
+    const core::Patch* patch = currentPatch();
+    return patch != nullptr && channel >= 0 && std::cmp_less(channel, patch->channels.size()) && index >= 0 &&
+           std::cmp_less(index, patch->channels.at(static_cast<std::size_t>(channel)).midiPlugins.size());
 }
 
 void DocumentController::markPluginSettingsChanged()

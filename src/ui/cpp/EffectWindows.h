@@ -47,6 +47,8 @@ public:
     // the current patch, above `owner` (the main window). False when it has
     // no window; why is shown in the banner and logged.
     Q_INVOKABLE bool open(int channel, int effect, QWindow* owner);
+    // The same for MIDI FX `index` of channel `channel` (#132).
+    Q_INVOKABLE bool openMidi(int channel, int index, QWindow* owner);
     // The buses with effects of their own (outside the setlist).
     // (SustainPads: the instrument loaded into it; SustainPadsFx: its strip's effects.)
     enum class Bus : int { Master = 0, Aux = 1, SustainPads = 2, SustainPadsFx = 3 };

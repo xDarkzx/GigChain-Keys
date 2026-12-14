@@ -3,6 +3,7 @@
 #include "EngineLog.h"
 #include "Vst2Abi.h"
 #include "Vst2Clock.h"
+#include "Vst2MidiOut.h"
 
 #include "gigchain/core/Branding.h"
 #include "gigchain/core/Checks.h"
@@ -112,6 +113,14 @@ struct Vst2Node::Impl
     std::bitset<std::size_t{16} * 128> heldNotes; // channel * 128 + note
     std::bitset<16> sustained;                    // channels whose sustain pedal is down
     std::atomic<bool> holding{false};             // heldNotes or sustained, for any thread
+    // What it sends out while it plays (a MIDI FX, #132): this block's, in
+    // order (host::kProcessEvents), and what did not fit. `processing`: the
+    // audio thread is in its process() (what it sends then is this block's).
+    bool sendsMidi = false;
+    bool processing = false;
+    std::array<MidiEvent, kMaxStripEventsPerBlock> midiOut{};
+    std::size_t midiOutCount = 0;
+    std::size_t midiOutDropped = 0;
 
     std::atomic<bool> releaseRequested{false};
     std::atomic<uint64_t> droppedEvents{0};
@@ -207,6 +216,11 @@ intptr_t hostCallback(vst2::Effect* effect, int32_t opcode, int32_t index, intpt
     // (kCurrentId: 0, as no shell plugins are played yet; kIdle: nothing to do. Both: default.)
     case vst2::host::kGetTime:
         return impl != nullptr ? reinterpret_cast<intptr_t>(&impl->time) : 0; // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast): VST2 returns pointers as integers
+    // What it plays out (a MIDI FX, #132): taken while it plays, never from its window.
+    case vst2::host::kProcessEvents:
+        if (impl == nullptr || ptr == nullptr || !impl->processing) return 0;
+        takeVst2Events(*static_cast<const vst2::Events*>(ptr), impl->midiOut, impl->midiOutCount, impl->midiOutDropped);
+        return 1;
     case vst2::host::kGetSampleRate: return impl != nullptr ? static_cast<intptr_t>(impl->sampleRate) : 48000;
     case vst2::host::kGetBlockSize: return impl != nullptr ? impl->maxBlock : 512;
     // (inProcess() is this thread's flag, set by process(): not always false, as a static reading takes it.)
@@ -346,6 +360,9 @@ core::Result<std::shared_ptr<Vst2Node>> Vst2Node::loadUnlogged(const QString& pa
     if (impl->name.isEmpty()) impl->name = QFileInfo(path).completeBaseName();
     impl->instrument = (impl->effect->flags & vst2::flag::kIsSynth) != 0
                        || impl->call(vst2::op::kGetPlugCategory) == vst2::kCategorySynth;
+    // Whether it plays MIDI out (an arpeggiator, a strummer): it can be a MIDI FX (#132).
+    std::array<char, 32> sendMidi{"sendVstMidiEvent"};
+    impl->sendsMidi = impl->call(vst2::op::kCanDo, 0, 0, sendMidi.data()) > 0;
     impl->activate(sampleRate, maxBlock);
     return std::make_shared<Vst2Node>(Token{}, std::move(impl));
 }
@@ -409,6 +426,9 @@ void Vst2Node::process(std::span<const MidiEvent> events, AudioBlock io, const T
         return;
     }
     inProcess() = true;
+    impl.processing = true;
+    impl.midiOutCount = 0;
+    impl.midiOutDropped = 0;
     impl.setTime(time);
     impl.eventList.numEvents = 0;
     // Let go (the patch changed): every held note off, and on each channel
@@ -460,7 +480,24 @@ void Vst2Node::process(std::span<const MidiEvent> events, AudioBlock io, const T
         std::copy_n(impl.outputs.front().begin(), frames, io.left);
         std::copy_n((impl.outputs.size() > 1 ? impl.outputs.at(1) : impl.outputs.front()).begin(), frames, io.right);
     }
+    impl.processing = false;
     inProcess() = false;
+}
+
+bool Vst2Node::sendsMidi() const noexcept
+{
+    return m_impl->sendsMidi;
+}
+
+MidiOutTaken Vst2Node::takeMidiOut(std::span<MidiEvent> into) noexcept
+{
+    Impl& impl = *m_impl;
+    const std::size_t count = std::min(impl.midiOutCount, into.size());
+    std::copy_n(impl.midiOut.begin(), count, into.begin());
+    const MidiOutTaken taken{.count = count, .dropped = impl.midiOutDropped + (impl.midiOutCount - count)};
+    impl.midiOutCount = 0; // taken once
+    impl.midiOutDropped = 0;
+    return taken;
 }
 
 void Vst2Node::queueParameter(uint32_t id, double value, int32_t /*sampleOffset*/) noexcept

@@ -47,7 +47,8 @@ private slots:
         const auto loaded = loadSetlistFile(path);
         QVERIFY(loaded.has_value());
         QVERIFY(*loaded == original);
-        QVERIFY(readAll(path).contains(QByteArray("\"formatVersion\": ") + QByteArray::number(kSetlistFormatVersion)));
+        // (Without MIDI FX: the format older versions open too, #132.)
+        QVERIFY(readAll(path).contains(QByteArray("\"formatVersion\": ") + QByteArray::number(kSetlistFormatWithoutMidiFx)));
     }
 
     void missingFileIsReported()

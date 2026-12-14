@@ -452,6 +452,10 @@
         <translation>Effect जोड़ें</translation>
     </message>
     <message>
+        <source>Add MIDI FX</source>
+        <translation>MIDI FX जोड़ें</translation>
+    </message>
+    <message>
         <source>Replace Instrument</source>
         <translation>Instrument बदलें</translation>
     </message>
@@ -477,12 +481,29 @@
         <translation>Effect हटाएँ</translation>
     </message>
     <message>
+        <source>Instruments</source>
+        <translation>इंस्ट्रूमेंट</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>इफ़ेक्ट</translation>
+    </message>
+    <message>
+        <source>Remove MIDI FX</source>
+        <translation>MIDI FX हटाएँ</translation>
+    </message>
+    <message>
         <source>Drag to move this channel</source>
         <translation>इस channel को खिसकाने के लिए खींचें</translation>
     </message>
     <message>
         <source>Remove this channel</source>
         <translation>यह channel हटाएँ</translation>
+    </message>
+    <message>
+        <source>MIDI FX</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>MIDI FX</translation>
     </message>
     <message>
         <source>INPUT</source>
@@ -1238,6 +1259,10 @@ Chord को [brackets] में ठीक उस शब्द से पहल
         <translation>%1 ने अपना MIDI input चालू करने से मना कर दिया</translation>
     </message>
     <message>
+        <source>%1 refused to activate its MIDI output</source>
+        <translation>%1 ने अपना MIDI आउटपुट चालू करने से मना कर दिया</translation>
+    </message>
+    <message>
         <source>%1 does not support %2 Hz / %3-sample blocks</source>
         <translation>%1 %2 Hz / %3-sample blocks support नहीं करता</translation>
     </message>
@@ -1598,6 +1623,10 @@ Chord को [brackets] में ठीक उस शब्द से पहल
         <translation>MIDI input हटा: %1</translation>
     </message>
     <message>
+        <source>%1 sends no MIDI, so it cannot be a MIDI FX: %2 plays its keys as they come</source>
+        <translation>%1 MIDI नहीं भेजता, इसलिए यह MIDI FX नहीं बन सकता: %2 आपकी keys को जैसे आती हैं वैसे ही बजाता है</translation>
+    </message>
+    <message>
         <source>The MIDI clock to %1 stopped: the output stopped working</source>
         <translation>%1 पर MIDI clock रुक गया: output ने काम करना बंद कर दिया</translation>
     </message>
@@ -1616,6 +1645,10 @@ Chord को [brackets] में ठीक उस शब्द से पहल
     <message>
         <source>%1 is not loaded (see the message about why)</source>
         <translation>%1 load नहीं हुआ (वजह वाला message देखें)</translation>
+    </message>
+    <message>
+        <source>That MIDI FX is no longer in this patch</source>
+        <translation>वह MIDI FX अब इस patch में नहीं है</translation>
     </message>
     <message>
         <source>The settings of %1 could not be saved: %2</source>
@@ -5924,6 +5957,10 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>That effect does not exist</source>
         <translation>वह effect मौजूद नहीं है</translation>
+    </message>
+    <message>
+        <source>That MIDI FX does not exist</source>
+        <translation>वह MIDI FX मौजूद नहीं है</translation>
     </message>
     <message>
         <source>A channel cannot be set to ignore &quot;%1&quot;</source>
