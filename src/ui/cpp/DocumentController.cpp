@@ -1045,6 +1045,7 @@ bool DocumentController::addChannel(const QString& pluginId, const QString& name
     // The first instrument, with nothing open yet, starts a setlist; the
     // first of an empty setlist starts its first song.
     if (!m_hasSetlist) newSetlist();
+    const OneUndoStep oneStep(*this); // (after newSetlist, which clears the undo: the song made with it is one step)
     if (m_setlist.songs.empty() && !addSong()) return false;
     const auto index = core::addChannel(m_setlist, m_cursor, core::PluginSlot{.pluginId = pluginId, .displayName = name, .bypass = false, .state = {}});
     if (!index) return report(index.error());
@@ -1179,6 +1180,7 @@ bool DocumentController::addInstrumentGroup(const QString& name)
     if (!group) return report(group.error());
     // As addChannel: the first instruments, with nothing open yet, start a setlist.
     if (!m_hasSetlist) newSetlist();
+    const OneUndoStep oneStep(*this); // (after newSetlist, which clears the undo: the song made with it is one step)
     if (m_setlist.songs.empty() && !addSong()) return false;
     const auto first = core::addChannels(m_setlist, m_cursor, group->channels);
     if (!first) return report(first.error());
@@ -1580,6 +1582,7 @@ bool DocumentController::addInputChannel(int inputLeft, int inputRight)
 {
     // As for an instrument: the first one starts a setlist and its first song.
     if (!m_hasSetlist) newSetlist();
+    const OneUndoStep oneStep(*this); // (after newSetlist, which clears the undo: the song made with it is one step)
     if (m_setlist.songs.empty() && !addSong()) return false;
     const QString name = inputRight > 0 ? tr("Input %1+%2").arg(inputLeft).arg(inputRight) : tr("Input %1").arg(inputLeft);
     const auto index = core::addInputChannel(m_setlist, m_cursor, name, inputLeft, inputRight);

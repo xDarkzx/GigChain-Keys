@@ -17,7 +17,9 @@ MouseArea {
     // press then stays a click.
     property bool holdIsRightClick: true
 
-    signal rightClicked()
+    // `at`: where a finger held it (in this item), for its menu to open
+    // there; undefined for a right-click (its menu opens at the mouse).
+    signal rightClicked(var at)
     // A left click or a finger's tap; not a finger held for the menu.
     signal chosen()
 
@@ -45,7 +47,7 @@ MouseArea {
     }
     onReleased: (mouse) => {
         if (mouse.button === Qt.RightButton) {
-            source.rightClicked()
+            source.rightClicked(undefined)
             return
         }
         const target = ghost.Drag.target as PayloadDropArea
@@ -58,7 +60,7 @@ MouseArea {
     // so pressAndHold never comes.)
     LongPress {
         id: finger
-        onHeld: if (source.holdIsRightClick) source.rightClicked()
+        onHeld: (at) => { if (source.holdIsRightClick) source.rightClicked(at) }
     }
     onClicked: (mouse) => {
         if (mouse.button !== Qt.LeftButton) return

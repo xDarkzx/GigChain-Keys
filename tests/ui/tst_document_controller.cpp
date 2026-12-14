@@ -776,6 +776,46 @@ private slots:
         m_engine->brokenPlugins.clear();
     }
 
+    // The first instruments of an empty setlist make its first song too: one
+    // undo takes both back (a group, an instrument, an audio input alike).
+    void theFirstInstrumentsAndTheirSongAreOneUndo()
+    {
+        QDir(DocumentController::instrumentGroupsFolder()).removeRecursively();
+        QVERIFY(m_doc->addChannel(u"spy/Violins.vst3"_s, u"Violins"_s));
+        QVERIFY(m_doc->saveInstrumentGroup(u"Strings"_s, QVariantList{0}));
+        const auto emptySetlist = [this] {
+            m_doc->newSetlist();
+            QVERIFY(m_doc->setlist().songs.empty());
+            QVERIFY(!m_doc->canUndo());
+        };
+        emptySetlist();
+        QVERIFY(m_doc->addInstrumentGroup(u"Strings"_s));
+        QCOMPARE(m_doc->setlist().songs.size(), std::size_t{1});
+        QVERIFY(m_doc->undo());
+        QVERIFY(m_doc->setlist().songs.empty());
+        QVERIFY(!m_doc->canUndo());
+
+        emptySetlist();
+        QVERIFY(m_doc->addChannel(u"spy/Piano.vst3"_s, u"Piano"_s));
+        QVERIFY(m_doc->undo());
+        QVERIFY(m_doc->setlist().songs.empty());
+        QVERIFY(!m_doc->canUndo());
+
+        emptySetlist();
+        QVERIFY(m_doc->addInputChannel(1, 2));
+        QVERIFY(m_doc->undo());
+        QVERIFY(m_doc->setlist().songs.empty());
+        QVERIFY(!m_doc->canUndo());
+
+        // Into a sound that is there: still one step.
+        QVERIFY(m_doc->addSong());
+        QVERIFY(m_doc->addInstrumentGroup(u"Strings"_s));
+        QVERIFY(m_doc->undo());
+        QCOMPARE(m_doc->setlist().songs.size(), std::size_t{1});
+        QVERIFY(m_doc->currentPatch()->channels.empty());
+        QDir(DocumentController::instrumentGroupsFolder()).removeRecursively();
+    }
+
     // The library lists 500 groups at most: a 501st is refused (said why),
     // never saved out of sight; a group already there can still be replaced.
     void aFullGroupLibraryTakesNoNewGroup()

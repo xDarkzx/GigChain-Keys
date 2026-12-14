@@ -143,11 +143,15 @@ Item {
                 // Drag onto the mixer, double-click to add, right-click for more.
                 // Underneath the buttons, so they still get their clicks.
                 DragSource {
+                    id: cardSource
                     dragKey: card.kind
                     label: card.name
                     payload: ({ pluginId: card.pluginId, name: card.name, kind: card.kind })
                     onDoubleClicked: browser.doc.addChannel(card.pluginId, card.name)
-                    onRightClicked: cardMenu.popup()
+                    onRightClicked: (at) => {
+                        if (at) cardMenu.popup(cardSource, at.x, at.y) // (a finger: there; the mouse may be anywhere)
+                        else cardMenu.popup()
+                    }
                 }
                 StageMenu {
                     id: cardMenu

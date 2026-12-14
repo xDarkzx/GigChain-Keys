@@ -32,6 +32,13 @@ StageDialog {
         dialog.open()
         nameField.forceActiveFocus()
     }
+    // The picked strips are this sound's: another sound chosen while it is
+    // open (a pedal's Next sound) closes it, never saving the other's strips.
+    Connections {
+        target: dialog.doc
+        enabled: dialog.visible
+        function onCurrentChanged() { dialog.close() }
+    }
     function save() {
         if (dialog.groupName === "" || dialog.picked.length === 0) return
         const inOrder = dialog.picked.slice().sort((a, b) => a - b) // as in the mixer
@@ -70,6 +77,7 @@ StageDialog {
         // The strips scroll (a sound can have 32): the name and Save stay in
         // the window, which keeps about 300 pixels for them and the title.
         Flickable {
+            id: pickList
             objectName: "groupChannels"
             Layout.fillWidth: true
             Layout.leftMargin: 14
@@ -80,14 +88,26 @@ StageDialog {
             ScrollBar.vertical: ScrollBar {}
             Column {
                 id: picks
+                width: pickList.width - 14 // (room for the scroll bar)
                 Repeater {
                     model: dialog.channelModel
+                    // A fingertip high, the whole name shown (a long one wraps).
                     delegate: CheckBox {
                         id: pick
                         required property string name
                         required property int index
                         objectName: "groupChannel"
+                        width: picks.width
+                        implicitHeight: Math.max(Theme.touchTarget, implicitContentHeight + topPadding + bottomPadding)
                         text: pick.name
+                        contentItem: Text {
+                            leftPadding: pick.indicator.width + pick.spacing
+                            text: pick.text
+                            font: pick.font
+                            color: Theme.text
+                            wrapMode: Text.Wrap
+                            verticalAlignment: Text.AlignVCenter
+                        }
                         checked: dialog.picked.indexOf(pick.index) >= 0
                         onToggled: dialog.picked = pick.checked ? dialog.picked.concat([pick.index]) : dialog.picked.filter((i) => i !== pick.index)
                         focusPolicy: Qt.NoFocus

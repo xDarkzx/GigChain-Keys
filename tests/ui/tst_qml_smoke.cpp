@@ -355,6 +355,18 @@ class TestQmlSmoke : public QObject
         if (content == nullptr) return {};
         return {content->mapToScene({0, 0}), content->size()};
     }
+    // The one menu open is at `held` (within 40 pixels of it), not where the mouse is.
+    void verifyMenuAt(const QQuickItem* held) const
+    {
+        const QObjectList menus = shownMenus();
+        QCOMPARE(menus.size(), qsizetype{1});
+        const QRectF place = popupRect(menus.front());
+        const QRectF target(held->mapToScene({0, 0}), held->size());
+        QVERIFY2(place.top() < target.bottom() + 40 && place.left() < target.right() + 40 && place.top() > target.top() - 40
+                     && place.left() > target.left() - 40,
+                 qPrintable(u"the menu at %1,%2; what was held %3,%4 to %5,%6"_s.arg(place.left()).arg(place.top())
+                                .arg(target.left()).arg(target.top()).arg(target.right()).arg(target.bottom())));
+    }
     // The menus open now (each belongs to an item of the window, wherever it is drawn).
     [[nodiscard]] QObjectList shownMenus() const
     {
@@ -1506,6 +1518,10 @@ private slots:
     {
         ui::DocumentController& doc = m_session->document();
         for (int i = 0; i < 32; ++i) QVERIFY(doc.addChannel(u"fake.grand-piano"_s, u"Piano %1"_s.arg(i + 1)));
+        const QString longName = QString(190, u'L') + u" the end"_s;
+        QVERIFY(doc.setChannelName(0, longName));
+        QVERIFY(doc.addPatch(0)); // (another sound, for the end)
+        QVERIFY(doc.selectPatch(0, 0));
         window()->resize(1440, 880);
         settle();
         QObject* root = m_qml->rootObjects().value(0);
@@ -1514,7 +1530,7 @@ private slots:
         QVERIFY(QMetaObject::invokeMethod(dialog, "begin"));
         QTRY_VERIFY(dialog->property("visible").toBool());
         settle();
-        const auto* content = qobject_cast<QQuickItem*>(dialog->property("contentItem").value<QObject*>());
+        auto* content = qobject_cast<QQuickItem*>(dialog->property("contentItem").value<QObject*>());
         QVERIFY(content != nullptr);
         const QRectF frame(content->mapToScene({0, 0}), content->size());
         QVERIFY2(frame.top() >= 0 && frame.bottom() <= window()->height(),
@@ -1522,7 +1538,22 @@ private slots:
         const auto* save = qobject_cast<QQuickItem*>(dialog->findChild<QObject*>(u"saveGroup"_s));
         QVERIFY(save != nullptr);
         QVERIFY(save->mapToScene({0, save->height()}).y() <= window()->height());
-        QVERIFY(QMetaObject::invokeMethod(dialog, "close"));
+        // Each strip a fingertip high; the long name whole, wrapped inside the list.
+        const auto* list = findItem(content, u"groupChannels"_s);
+        QVERIFY(list != nullptr);
+        const QList<QQuickItem*> picks = findAll(content, u"groupChannel"_s);
+        QCOMPARE(picks.size(), 32);
+        QQuickItem* longest = nullptr;
+        for (QQuickItem* pick : picks) {
+            QVERIFY2(pick->height() >= 48, qPrintable(u"a strip's row is %1 high"_s.arg(pick->height())));
+            QVERIFY(pick->width() <= list->width());
+            if (pick->property("text").toString() == longName) longest = pick;
+        }
+        QVERIFY(longest != nullptr);
+        QVERIFY2(longest->height() > picks.back()->height(), "the long name is not wrapped");
+        // Another sound chosen (a pedal) while it is open: closed, nothing saved.
+        QVERIFY(doc.selectPatch(0, 1));
+        QTRY_VERIFY(!dialog->property("visible").toBool());
         settle();
     }
 
@@ -7564,22 +7595,13 @@ Window {
         QTest::mouseMove(w, QPoint(w->width() - 2, w->height() - 2)); // (the mouse far away: a finger holds it)
         held(title);
         QTRY_COMPARE(openMenus(), QStringList{u"sectionMenu"_s});
-        {
-            // At the finger, not where the mouse is.
-            const QObjectList menus = shownMenus();
-            QCOMPARE(menus.size(), qsizetype{1});
-            const QRectF place = popupRect(menus.front());
-            const QRectF titleRect(title->mapToScene({0, 0}), title->size());
-            QVERIFY2(place.top() < titleRect.bottom() + 40 && place.left() < titleRect.right() + 40
-                         && place.top() > titleRect.top() - 40 && place.left() > titleRect.left() - 40,
-                     qPrintable(u"the menu at %1,%2; the title %3,%4 to %5,%6"_s.arg(place.left()).arg(place.top())
-                                    .arg(titleRect.left()).arg(titleRect.top()).arg(titleRect.right()).arg(titleRect.bottom())));
-        }
+        verifyMenuAt(title); // (at the finger, not where the mouse is)
         QVERIFY(findItem(scene, u"sectionTitleInput"_s) == nullptr || !findItem(scene, u"sectionTitleInput"_s)->isVisible());
         closeMenus();
         QQuickItem* note = findItem(scene, u"chartNote"_s);
         held(note);
         QTRY_COMPARE(openMenus(), QStringList{u"chartNoteMenu"_s});
+        verifyMenuAt(note);
         closeMenus();
         // The note's ✕: no hover with a finger, so a tap shows it.
         QQuickItem* noteDelete = findItem(note, u"deleteNoteButton"_s);
@@ -7620,8 +7642,10 @@ Window {
 
         const QQuickItem* song = shown(u"setlistRow"_s).value(1);
         QVERIFY(song != nullptr);
+        QTest::mouseMove(w, QPoint(w->width() - 2, w->height() - 2)); // (the mouse far away: a finger holds)
         fingerHold(song);
         QTRY_COMPARE(openMenus(), QStringList{u"setlistRowMenu"_s});
+        verifyMenuAt(song);
         QCOMPARE(doc.cursor().song, 0); // (nothing picked by the finger's release)
         QCOMPARE(doc.cursor().patch, 0);
         closeMenus();
@@ -7644,8 +7668,10 @@ Window {
         settle();
         const QQuickItem* plugin = shownOne(u"cardName"_s);
         QVERIFY(plugin != nullptr);
+        QTest::mouseMove(w, QPoint(w->width() - 2, w->height() - 2));
         fingerHold(plugin);
         QTRY_COMPARE(openMenus(), QStringList{u"pluginCardMenu"_s});
+        verifyMenuAt(plugin);
         closeMenus();
         QVERIFY(sideTabs->setProperty("currentIndex", 0));
         settle();

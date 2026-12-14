@@ -328,7 +328,7 @@ Item {
                     // A finger held still on it (no right button on a touch screen, #120).
                     LongPress {
                         enabled: chart.editable && chart.doc !== null
-                        onHeld: noteMenu.popup()
+                        onHeld: (at) => noteMenu.popup(note, at.x, at.y) // (at the finger: the mouse may be anywhere)
                     }
                     // ✕ at its right end while the mouse is over it, as every line has;
                     // a finger cannot hover, so its tap shows (or hides) it (#120).

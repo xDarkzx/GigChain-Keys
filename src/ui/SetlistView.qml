@@ -161,13 +161,18 @@ Item {
                 }
 
                 DragSource {
+                    id: rowSource
                     dragEnabled: view.editable && !renameField.visible
                     dragKey: row.isSong ? "song" : "patch"
                     label: row.name
                     payload: ({ kind: row.kind, songIndex: row.songIndex, patchIndex: row.patchIndex })
                     onChosen: row.select()
                     onDoubleClicked: row.startRename()
-                    onRightClicked: if (view.editable) contextMenu.popup()
+                    onRightClicked: (at) => {
+                        if (!view.editable) return
+                        if (at) contextMenu.popup(rowSource, at.x, at.y) // (a finger: there; the mouse may be anywhere)
+                        else contextMenu.popup()
+                    }
                     holdIsRightClick: view.editable // (on stage a finger held on a song still picks it)
                 }
 
