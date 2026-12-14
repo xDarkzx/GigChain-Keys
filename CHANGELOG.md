@@ -44,8 +44,9 @@ Downloads for every version are on the
 - **Save instruments as a group (#127).** Pick some of a sound's strips,
   save them as a group with their plugins' settings, and add the group to
   any sound later.
-- **Back where you left off (#131).** Reopening the last setlist goes back
-  to the song, sound and instrument you were on.
+- **Back where you left off (#131).** When the app reopens your last
+  setlist at start (Settings: "Open the last setlist I used" and "…on the
+  song and instrument I was on"), it goes back to the song, sound and instrument you were on.
 
 ### Fixed
 
@@ -57,8 +58,9 @@ Downloads for every version are on the
   plugin's window has the keyboard (#126).
 - Menus open above a plugin's window on the Instrument tab (#128).
 - Linux: plugins built on a newer GLib load again (#122).
-- A strip outside the playing song section stops its plugins' sequencers,
-  so a looping effect no longer keeps playing (#133).
+- A strip outside the playing song section stops its plugins' sequencers
+  that follow the host's clock, so a looping effect no longer keeps playing
+  (#133). A plugin set to its own internal clock still plays on.
 - The first instrument added to an empty setlist, and the song made for
   it, undo in one step.
 
