@@ -47,9 +47,10 @@ void bringToFront(QWindow& window)
     window.requestActivate();
 }
 
-void takeKeyboardFromInside(QWindow& /*window*/)
+core::Result<void> takeKeyboardFromInside(QWindow& /*window*/)
 {
     // Not seen on Linux or the Mac, and not measured there: nothing changed.
+    return {};
 }
 
 std::unique_ptr<QAbstractNativeEventFilter> makeNoFlickerFilter(WId /*pluginWindow*/)

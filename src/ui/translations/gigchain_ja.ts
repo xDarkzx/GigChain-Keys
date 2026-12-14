@@ -5683,6 +5683,10 @@ Type or paste them in the Chart tab.</source>
         <translation>グループ %1 は保存されませんでした：フォルダー %2 を作成できませんでした</translation>
     </message>
     <message>
+        <source>The group %1 was not saved: the library already holds %2 groups, the most it lists. Remove one first</source>
+        <translation>グループ %1 は保存されませんでした：ライブラリには表示できる上限の %2 グループがすでにあります。先に 1 つ削除してください</translation>
+    </message>
+    <message>
         <source>Saved the group %1: add it to any sound with Group at the end of the mixer</source>
         <translation>グループ %1 を保存しました：ミキサーの最後にある「グループ」からどのサウンドにも追加できます</translation>
     </message>

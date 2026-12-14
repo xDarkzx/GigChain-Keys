@@ -348,6 +348,13 @@ class TestQmlSmoke : public QObject
     // Every menu open, by its name ("?" for one without), in order. A menu
     // belongs to the item it is declared in (a Repeater's delegate has no
     // QObject parent, so the items are walked, not the objects).
+    // Where a menu (a popup) is drawn, in the scene.
+    [[nodiscard]] static QRectF popupRect(const QObject* popup)
+    {
+        const auto* content = qobject_cast<QQuickItem*>(popup->property("contentItem").value<QObject*>());
+        if (content == nullptr) return {};
+        return {content->mapToScene({0, 0}), content->size()};
+    }
     // The menus open now (each belongs to an item of the window, wherever it is drawn).
     [[nodiscard]] QObjectList shownMenus() const
     {
@@ -1493,6 +1500,32 @@ private slots:
     // #127: a strip's Save as group… keeps the sound's instruments (those
     // ticked) in the library; the mixer's Group slot adds them to another
     // song's sound, and can take the group out of the library again.
+    // A sound full of strips (32): the list of strips scrolls, and the
+    // dialog, its name and its Save stay inside the window.
+    void theGroupDialogFitsASoundFullOfStrips()
+    {
+        ui::DocumentController& doc = m_session->document();
+        for (int i = 0; i < 32; ++i) QVERIFY(doc.addChannel(u"fake.grand-piano"_s, u"Piano %1"_s.arg(i + 1)));
+        window()->resize(1440, 880);
+        settle();
+        QObject* root = m_qml->rootObjects().value(0);
+        auto* dialog = root->findChild<QObject*>(u"saveGroupDialog"_s); // (a Popup: no item)
+        QVERIFY(dialog != nullptr);
+        QVERIFY(QMetaObject::invokeMethod(dialog, "begin"));
+        QTRY_VERIFY(dialog->property("visible").toBool());
+        settle();
+        const auto* content = qobject_cast<QQuickItem*>(dialog->property("contentItem").value<QObject*>());
+        QVERIFY(content != nullptr);
+        const QRectF frame(content->mapToScene({0, 0}), content->size());
+        QVERIFY2(frame.top() >= 0 && frame.bottom() <= window()->height(),
+                 qPrintable(u"the dialog spans %1 to %2 of %3"_s.arg(frame.top()).arg(frame.bottom()).arg(window()->height())));
+        const auto* save = qobject_cast<QQuickItem*>(dialog->findChild<QObject*>(u"saveGroup"_s));
+        QVERIFY(save != nullptr);
+        QVERIFY(save->mapToScene({0, save->height()}).y() <= window()->height());
+        QVERIFY(QMetaObject::invokeMethod(dialog, "close"));
+        settle();
+    }
+
     void aGroupIsSavedFromAStripAndAddedFromTheMixer()
     {
         QDir(ui::DocumentController::instrumentGroupsFolder()).removeRecursively();
@@ -7528,8 +7561,20 @@ Window {
         QTRY_COMPARE(openMenus(), QStringList{u"lineMenu"_s});
         closeMenus();
         QQuickItem* title = findItem(scene, u"sectionTitle"_s);
+        QTest::mouseMove(w, QPoint(w->width() - 2, w->height() - 2)); // (the mouse far away: a finger holds it)
         held(title);
         QTRY_COMPARE(openMenus(), QStringList{u"sectionMenu"_s});
+        {
+            // At the finger, not where the mouse is.
+            const QObjectList menus = shownMenus();
+            QCOMPARE(menus.size(), qsizetype{1});
+            const QRectF place = popupRect(menus.front());
+            const QRectF titleRect(title->mapToScene({0, 0}), title->size());
+            QVERIFY2(place.top() < titleRect.bottom() + 40 && place.left() < titleRect.right() + 40
+                         && place.top() > titleRect.top() - 40 && place.left() > titleRect.left() - 40,
+                     qPrintable(u"the menu at %1,%2; the title %3,%4 to %5,%6"_s.arg(place.left()).arg(place.top())
+                                    .arg(titleRect.left()).arg(titleRect.top()).arg(titleRect.right()).arg(titleRect.bottom())));
+        }
         QVERIFY(findItem(scene, u"sectionTitleInput"_s) == nullptr || !findItem(scene, u"sectionTitleInput"_s)->isVisible());
         closeMenus();
         QQuickItem* note = findItem(scene, u"chartNote"_s);
@@ -7543,6 +7588,15 @@ Window {
         QTRY_VERIFY(!noteDelete->isVisible());
         fingerTap(note);
         QTRY_VERIFY(noteDelete->isVisible());
+        // A fingertip's room (the ✕ drawn small), on the note's own line: a
+        // finger a little left of the ✕ still deletes it.
+        QVERIFY2(noteDelete->width() >= 48, qPrintable(u"the delete button takes %1 wide"_s.arg(noteDelete->width())));
+        QVERIFY(noteDelete->height() <= note->height());
+        const QPoint nearX = noteDelete->mapToScene(QPointF(6, noteDelete->height() / 2)).toPoint();
+        QTest::touchEvent(w, m_finger).press(0, nearX);
+        QTest::qWait(30);
+        QTest::touchEvent(w, m_finger).release(0, nearX);
+        QTRY_VERIFY(findItem(scene, u"chartNote"_s) == nullptr);
         settle();
     }
 
@@ -7571,6 +7625,11 @@ Window {
         QCOMPARE(doc.cursor().song, 0); // (nothing picked by the finger's release)
         QCOMPARE(doc.cursor().patch, 0);
         closeMenus();
+        // Then the mouse clicks the same song: picked (the hold was that press only).
+        QTest::mouseClick(w, Qt::LeftButton, {}, song->mapToScene(QPointF(song->width() / 2, song->height() / 2)).toPoint());
+        QTRY_COMPARE(doc.cursor().song, 1);
+        QVERIFY(doc.selectPatch(0, 0)); // (back, for what follows)
+        settle();
 
         QQuickItem* sound = item(u"panelSound1"_s);
         QVERIFY(sound != nullptr && sound->isVisible());
@@ -7598,10 +7657,21 @@ Window {
         closeMenus();
 
         const bool clickWasOn = m_engine->clickOn();
-        fingerHold(item(u"clickButton"_s));
+        QQuickItem* clickButton = item(u"clickButton"_s);
+        fingerHold(clickButton);
         QTRY_COMPARE(openMenus(), QStringList{u"clickMenu"_s});
         QCOMPARE(m_engine->clickOn(), clickWasOn);
         closeMenus();
+        settle();
+        // A mouse's slow click is still a click (the hold is a finger's), even right after a finger's hold.
+        const QPoint middle = clickButton->mapToScene(QPointF(clickButton->width() / 2, clickButton->height() / 2)).toPoint();
+        QTest::mousePress(w, Qt::LeftButton, {}, middle);
+        QTest::qWait(QGuiApplication::styleHints()->mousePressAndHoldInterval() + 400);
+        QTest::mouseRelease(w, Qt::LeftButton, {}, middle);
+        QTRY_COMPARE(m_engine->clickOn(), !clickWasOn);
+        QVERIFY(openMenus().isEmpty());
+        click(u"clickButton"_s); // (back as it was)
+        QTRY_COMPARE(m_engine->clickOn(), clickWasOn);
         settle();
     }
 

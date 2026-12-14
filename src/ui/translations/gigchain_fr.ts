@@ -5748,6 +5748,10 @@ Tapez-les ou collez-les dans l’onglet Grille.</translation>
         <translation>Le groupe %1 n’a pas été enregistré : le dossier %2 n’a pas pu être créé</translation>
     </message>
     <message>
+        <source>The group %1 was not saved: the library already holds %2 groups, the most it lists. Remove one first</source>
+        <translation>Le groupe %1 n’a pas été enregistré : la bibliothèque contient déjà %2 groupes, le maximum qu’elle affiche. Retire-en un d’abord</translation>
+    </message>
+    <message>
         <source>Saved the group %1: add it to any sound with Group at the end of the mixer</source>
         <translation>Groupe %1 enregistré : ajoutez-le à n’importe quel son avec Groupe au bout de la console</translation>
     </message>

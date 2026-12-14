@@ -5673,6 +5673,10 @@ Type or paste them in the Chart tab.</source>
         <translation>그룹 %1을(를) 저장하지 않았습니다: 폴더 %2을(를) 만들 수 없습니다</translation>
     </message>
     <message>
+        <source>The group %1 was not saved: the library already holds %2 groups, the most it lists. Remove one first</source>
+        <translation>그룹 %1을(를) 저장하지 않았습니다: 라이브러리에 표시할 수 있는 최대 개수인 %2개 그룹이 이미 있습니다. 먼저 하나를 삭제하세요</translation>
+    </message>
+    <message>
         <source>Saved the group %1: add it to any sound with Group at the end of the mixer</source>
         <translation>그룹 %1을(를) 저장했습니다: 믹서 끝의 그룹으로 어느 사운드에나 추가하세요</translation>
     </message>

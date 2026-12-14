@@ -1714,6 +1714,16 @@ bool RealEngine::takePluginEdits()
 
 std::vector<QString> RealEngine::storePluginStates(core::Setlist& setlist)
 {
+    return storeStates(setlist, nullptr);
+}
+
+std::vector<QString> RealEngine::storePluginStatesOf(core::Setlist& setlist, const std::set<QString>& keys)
+{
+    return storeStates(setlist, &keys);
+}
+
+std::vector<QString> RealEngine::storeStates(core::Setlist& setlist, const std::set<QString>* only)
+{
     GC_ONLY_MAIN_THREAD();
     QElapsedTimer timer;
     timer.start();
@@ -1737,6 +1747,7 @@ std::vector<QString> RealEngine::storePluginStates(core::Setlist& setlist)
     for (core::Song& song : setlist.songs) {
         for (core::Patch& patch : song.patches) {
             for (const PlannedSlot& planned : planPatch(song.id, patch)) {
+                if (only != nullptr && !only->contains(planned.key)) continue; // (not asked: its slot keeps what it had)
                 const auto bytes = stateOf(planned.key);
                 if (!bytes) continue;
                 core::Channel& channel = patch.channels.at(static_cast<std::size_t>(planned.channel));

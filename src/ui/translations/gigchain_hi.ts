@@ -5898,6 +5898,10 @@ Type or paste them in the Chart tab.</source>
         <translation>Group %1 सहेजा नहीं गया: folder %2 नहीं बन सका</translation>
     </message>
     <message>
+        <source>The group %1 was not saved: the library already holds %2 groups, the most it lists. Remove one first</source>
+        <translation>Group %1 सहेजा नहीं गया: library में पहले से %2 groups हैं, जितने यह दिखा सकती है। पहले एक हटाएँ</translation>
+    </message>
+    <message>
         <source>Saved the group %1: add it to any sound with Group at the end of the mixer</source>
         <translation>Group %1 सहेजा गया: Mixer के आख़िर में Group से इसे किसी भी sound में जोड़ें</translation>
     </message>

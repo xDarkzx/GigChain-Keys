@@ -67,18 +67,32 @@ StageDialog {
             text: qsTr("Replaces the group %1").arg(dialog.groupName)
             color: Theme.warning
         }
-        Repeater {
-            model: dialog.channelModel
-            delegate: CheckBox {
-                id: pick
-                required property string name
-                required property int index
-                objectName: "groupChannel"
-                Layout.leftMargin: 14
-                text: pick.name
-                checked: dialog.picked.indexOf(pick.index) >= 0
-                onToggled: dialog.picked = pick.checked ? dialog.picked.concat([pick.index]) : dialog.picked.filter((i) => i !== pick.index)
-                focusPolicy: Qt.NoFocus
+        // The strips scroll (a sound can have 32): the name and Save stay in
+        // the window, which keeps about 300 pixels for them and the title.
+        Flickable {
+            objectName: "groupChannels"
+            Layout.fillWidth: true
+            Layout.leftMargin: 14
+            Layout.preferredHeight: Math.min(picks.implicitHeight, Math.max(120, (dialog.parent ? dialog.parent.height : 600) - 300))
+            contentHeight: picks.implicitHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ScrollBar {}
+            Column {
+                id: picks
+                Repeater {
+                    model: dialog.channelModel
+                    delegate: CheckBox {
+                        id: pick
+                        required property string name
+                        required property int index
+                        objectName: "groupChannel"
+                        text: pick.name
+                        checked: dialog.picked.indexOf(pick.index) >= 0
+                        onToggled: dialog.picked = pick.checked ? dialog.picked.concat([pick.index]) : dialog.picked.filter((i) => i !== pick.index)
+                        focusPolicy: Qt.NoFocus
+                    }
+                }
             }
         }
 

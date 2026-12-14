@@ -5683,6 +5683,10 @@ Type or paste them in the Chart tab.</source>
         <translation>Группа %1 не сохранена: не удалось создать папку %2</translation>
     </message>
     <message>
+        <source>The group %1 was not saved: the library already holds %2 groups, the most it lists. Remove one first</source>
+        <translation>Группа %1 не сохранена: в библиотеке уже %2 групп, больше она не показывает. Сначала удалите одну</translation>
+    </message>
+    <message>
         <source>Saved the group %1: add it to any sound with Group at the end of the mixer</source>
         <translation>Группа %1 сохранена: добавляйте её в любой звук кнопкой «Группа» в конце микшера</translation>
     </message>

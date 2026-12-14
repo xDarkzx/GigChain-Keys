@@ -1126,12 +1126,17 @@ bool DocumentController::saveInstrumentGroup(const QString& name, const QVariant
         }
         picked.push_back(static_cast<std::size_t>(index));
     }
-    // The plugins' settings as they play now. Only the current song is asked
-    // (a sound's plugins are its song's), and nothing is kept that the
-    // plugins could not give: the group would not sound as it does.
+    // The plugins' settings as they play now: the picked strips' plugins
+    // only (by their instances' keys, as the whole sound has them: one left
+    // out never stops the group), and nothing is kept that they could not
+    // give: the group would not sound as it does.
     core::Setlist now;
     now.songs.push_back(m_setlist.songs.at(static_cast<std::size_t>(m_cursor.song)));
-    if (const std::vector<QString> problems = m_engine.storePluginStates(now); !problems.empty()) {
+    std::set<QString> pickedKeys;
+    for (const core::PluginUse& use : core::pluginUses(now.songs.front().id, *patch)) {
+        if (std::ranges::find(picked, static_cast<std::size_t>(use.channel)) != picked.end()) pickedKeys.insert(use.key);
+    }
+    if (const std::vector<QString> problems = m_engine.storePluginStatesOf(now, pickedKeys); !problems.empty()) {
         return report(core::Error{core::ErrorCode::FileWriteFailed, tr("The group %1 was not saved: %2").arg(trimmed, problems.front())});
     }
     (void)engine::stampClassIds(now, m_engine.availablePlugins()); // (found on another computer too)
@@ -1145,7 +1150,16 @@ bool DocumentController::saveInstrumentGroup(const QString& name, const QVariant
                                   tr("The group %1 was not saved: the folder %2 could not be made").arg(trimmed, QDir::toNativeSeparators(folder))});
     }
     QString file = groupFileOf(trimmed); // the same name: replaced
-    if (file.isEmpty()) file = newGroupFile(trimmed);
+    if (file.isEmpty()) {
+        // A new one only while the library lists them all: never kept out of sight.
+        if (QDir(folder).entryList({u"*"_s + kGroupSuffix}, QDir::Files).size() >= kMaxGroupFiles) {
+            return report(core::Error{core::ErrorCode::LimitExceeded,
+                                      tr("The group %1 was not saved: the library already holds %2 groups, the most it lists. Remove one first")
+                                          .arg(trimmed)
+                                          .arg(kMaxGroupFiles)});
+        }
+        file = newGroupFile(trimmed);
+    }
     if (auto saved = core::saveGroupFile(group, file); !saved) return report(saved.error());
     m_groupProblemsSaid.erase(file);
     qCInfo(lcUi).noquote() << "Saved the group of instruments" << trimmed << "(" << group.channels.size() << "instruments ) to" << file;
@@ -2407,6 +2421,12 @@ QString DocumentController::songBackingTrack() const
 {
     const core::Song* song = currentSong();
     return song != nullptr ? song->backingTrack : QString();
+}
+
+QString DocumentController::songBackingTrackOf(int song) const
+{
+    if (song < 0 || std::cmp_greater_equal(song, m_setlist.songs.size())) return {};
+    return m_setlist.songs.at(static_cast<std::size_t>(song)).backingTrack;
 }
 
 bool DocumentController::setSongTempo(int song, double bpm)

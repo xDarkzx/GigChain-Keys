@@ -5771,6 +5771,10 @@ Tipp sie im Tab Chart ein oder füge sie ein.</translation>
         <translation>Die Gruppe %1 wurde nicht gespeichert: Der Ordner %2 konnte nicht angelegt werden</translation>
     </message>
     <message>
+        <source>The group %1 was not saved: the library already holds %2 groups, the most it lists. Remove one first</source>
+        <translation>Die Gruppe %1 wurde nicht gespeichert: Die Bibliothek enthält schon %2 Gruppen, mehr zeigt sie nicht an. Entferne zuerst eine</translation>
+    </message>
+    <message>
         <source>Saved the group %1: add it to any sound with Group at the end of the mixer</source>
         <translation>Gruppe %1 gespeichert: Füge sie jedem Sound mit „Gruppe“ am Ende des Mixers hinzu</translation>
     </message>

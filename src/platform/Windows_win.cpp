@@ -6,6 +6,8 @@
 
 #include <bit>
 
+using namespace Qt::StringLiterals;
+
 namespace gigchain::platform {
 namespace {
 
@@ -68,16 +70,19 @@ void bringToFront(QWindow& window)
     window.requestActivate();
 }
 
-void takeKeyboardFromInside(QWindow& window)
+core::Result<void> takeKeyboardFromInside(QWindow& window)
 {
     const auto hwnd = std::bit_cast<HWND>(window.winId()); // (a window id is an HWND on Windows)
     // This thread's keyboard focus: another program's never shows here.
     const HWND focus = GetFocus();
-    if (focus == nullptr || focus == hwnd || IsChild(hwnd, focus) == FALSE) return;
+    if (focus == nullptr || focus == hwnd || IsChild(hwnd, focus) == FALSE) return {};
     // (The window that had it is returned: none means it failed.)
     if (SetFocus(hwnd) == nullptr) {
-        qCWarning(lcPlatform) << "Could not take the keyboard back from the plugin's window: SetFocus failed, error" << GetLastError();
+        const DWORD error = GetLastError(); // (at once: the next call may change it)
+        return core::fail(core::ErrorCode::SystemRefused,
+                          u"Could not take the keyboard back from the plugin's window: SetFocus failed, error %1"_s.arg(error));
     }
+    return {};
 }
 
 std::unique_ptr<QAbstractNativeEventFilter> makeNoFlickerFilter(WId pluginWindow)

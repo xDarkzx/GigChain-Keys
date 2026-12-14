@@ -1,5 +1,7 @@
 #pragma once
 
+#include "gigchain/core/Error.h"
+
 #include <QAbstractNativeEventFilter>
 #include <QWindow>
 
@@ -48,8 +50,9 @@ void bringToFront(QWindow& window);
 // player presses on the app outside the plugin, so what they type goes to the
 // app (a channel's name, #126). Nothing when the keyboard is already the
 // app's or in another program: it is never taken from another app. Windows
-// only: not seen elsewhere, and not measured there.
-void takeKeyboardFromInside(QWindow& window);
+// only: not seen elsewhere, and not measured there. An error: the system
+// kept the keyboard in the plugin's window (why, in it).
+[[nodiscard]] core::Result<void> takeKeyboardFromInside(QWindow& window);
 
 // Keeps a plugin's window (and its own windows inside it) from flickering
 // while moved or sized, where the system needs it (Windows: they are told

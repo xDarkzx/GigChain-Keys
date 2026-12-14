@@ -30,14 +30,17 @@ Column {
 
     // Its menus, made when opened and gone when closed (each edit of the
     // chart builds its titles again: no menus waiting in each).
-    function showMenu(component, owner, below) {
+    // `at`: where in `owner` it opens (a finger's hold); otherwise below it
+    // (`below`) or at the mouse.
+    function showMenu(component, owner, below, at) {
         const menu = component.createObject(owner)
         if (menu === null) {
             console.warn("SectionHeader: a menu could not be made")
             return
         }
         menu.closed.connect(() => menu.destroy())
-        if (below) menu.popup(owner, 0, owner.height)
+        if (at !== undefined) menu.popup(owner, at.x, at.y)
+        else if (below) menu.popup(owner, 0, owner.height)
         else menu.popup()
     }
     function rename() {
@@ -97,7 +100,7 @@ Column {
             // A finger held still on it (no right button on a touch screen, #120).
             LongPress {
                 enabled: header.editable && header.chartLine >= 0
-                onHeld: header.showMenu(sectionMenu, title, false)
+                onHeld: (at) => header.showMenu(sectionMenu, title, false, at) // (where the finger is: the mouse may be anywhere)
             }
             Component {
                 id: sectionMenu

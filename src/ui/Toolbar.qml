@@ -689,14 +689,29 @@ ToolBar {
                 checkable: true
                 checked: bar.engineStatus.clickOn
                 tip: qsTr("A click on every beat (right-click: its volume, when it plays, the big count-in)")
-                onClicked: bar.engineStatus.clickOn = checked
+                onClicked: {
+                    if (clickHold.fired) { // (its release: the menu was the answer)
+                        clickHold.fired = false
+                        clickButton.checked = Qt.binding(() => bar.engineStatus.clickOn)
+                        return
+                    }
+                    bar.engineStatus.clickOn = checked
+                }
                 TapHandler {
                     acceptedButtons: Qt.RightButton
                     onTapped: clickMenu.popup(clickButton, 0, clickButton.height)
                 }
-                // Held (a finger has no right button, #120): the menu, and the
-                // click is then not switched, as the loop buttons do.
-                onPressAndHold: clickMenu.popup(clickButton, 0, clickButton.height)
+                // A finger held (no right button on a touch screen, #120): the
+                // menu, and the click is then not switched. A mouse's slow
+                // click stays a click, and its press ends any finger's hold.
+                LongPress {
+                    id: clickHold
+                    onHeld: clickMenu.popup(clickButton, 0, clickButton.height)
+                }
+                TapHandler {
+                    acceptedDevices: PointerDevice.Mouse
+                    onPressedChanged: if (pressed) clickHold.fired = false
+                }
                 StageMenu {
                     id: clickMenu
                     objectName: "clickMenu"

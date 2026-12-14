@@ -5789,6 +5789,10 @@ Ketik atau tempel di tab Chart.</translation>
         <translation>Grup %1 tidak disimpan: folder %2 tidak dapat dibuat</translation>
     </message>
     <message>
+        <source>The group %1 was not saved: the library already holds %2 groups, the most it lists. Remove one first</source>
+        <translation>Grup %1 tidak disimpan: pustaka sudah berisi %2 grup, jumlah terbanyak yang ditampilkannya. Hapus satu dulu</translation>
+    </message>
+    <message>
         <source>Saved the group %1: add it to any sound with Group at the end of the mixer</source>
         <translation>Grup %1 disimpan: tambahkan ke suara mana pun dengan Grup di ujung mixer</translation>
     </message>

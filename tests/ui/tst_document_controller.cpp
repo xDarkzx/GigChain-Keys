@@ -769,10 +769,47 @@ private slots:
         m_doc->clearError();
         QVERIFY(!m_doc->saveInstrumentGroup(u"  "_s, QVariantList{0}));
         m_doc->clearError();
-        m_engine->storeProblems = {u"The settings of Violins could not be saved: busy"_s};
+        m_engine->brokenPlugins = {u"spy/Violins.vst3"_s};
         QVERIFY(!m_doc->saveInstrumentGroup(u"Strings"_s, QVariantList{0}));
         QVERIFY(m_doc->lastError().contains(u"busy"_s));
         QVERIFY(m_doc->instrumentGroups().isEmpty());
+        m_engine->brokenPlugins.clear();
+    }
+
+    // The library lists 500 groups at most: a 501st is refused (said why),
+    // never saved out of sight; a group already there can still be replaced.
+    void aFullGroupLibraryTakesNoNewGroup()
+    {
+        const QString folder = DocumentController::instrumentGroupsFolder();
+        QDir(folder).removeRecursively();
+        QVERIFY(m_doc->addChannel(u"spy/Violins.vst3"_s, u"Violins"_s));
+        QVERIFY(m_doc->saveInstrumentGroup(u"Strings"_s, QVariantList{0}));
+        const QFileInfoList saved = QDir(folder).entryInfoList(QDir::Files);
+        QCOMPARE(saved.size(), 1);
+        for (int i = 1; i < 500; ++i) {
+            QVERIFY(QFile::copy(saved.front().absoluteFilePath(), folder + u"/copy%1.gigchain-group"_s.arg(i, 3, 10, QChar(u'0'))));
+        }
+        QVERIFY(!m_doc->saveInstrumentGroup(u"Brass"_s, QVariantList{0}));
+        QVERIFY2(m_doc->lastError().contains(u"500"_s), qPrintable(m_doc->lastError()));
+        QCOMPARE(QDir(folder).entryList(QDir::Files).size(), 500);
+        m_doc->clearError();
+        QVERIFY2(m_doc->saveInstrumentGroup(u"Strings"_s, QVariantList{0}), qPrintable(m_doc->lastError())); // replaced
+        QCOMPARE(QDir(folder).entryList(QDir::Files).size(), 500);
+        QDir(folder).removeRecursively();
+    }
+
+    // Only the picked strips' plugins are asked for their settings: a broken
+    // pad in this sound (or another) does not keep a healthy piano from its group.
+    void aPluginNotPickedDoesNotStopAGroup()
+    {
+        QDir(DocumentController::instrumentGroupsFolder()).removeRecursively();
+        QVERIFY(m_doc->addChannel(u"spy/Pad.vst3"_s, u"Pad"_s));
+        QVERIFY(m_doc->addChannel(u"spy/Piano.vst3"_s, u"Piano"_s));
+        m_engine->brokenPlugins = {u"spy/Pad.vst3"_s};
+        QVERIFY2(m_doc->saveInstrumentGroup(u"Keys"_s, QVariantList{1}), qPrintable(m_doc->lastError()));
+        QCOMPARE(m_doc->instrumentGroups(), QStringList{u"Keys"_s});
+        m_engine->brokenPlugins.clear();
+        QDir(DocumentController::instrumentGroupsFolder()).removeRecursively();
     }
 
     // A damaged file in the library is named, once, and the others still listed.
@@ -1437,6 +1474,13 @@ private slots:
         QVERIFY(m_doc->save());
         QVERIFY(m_doc->open(path(u"show/set.gigchain"_s)));
         QCOMPARE(m_doc->songBackingTrack(), u"Morning Light backing.wav"_s);
+        // Any song's, while another is the current one (its menu opened by a finger held on it).
+        QVERIFY(m_doc->addSong());
+        QCOMPARE(m_doc->cursor().song, 1);
+        QCOMPARE(m_doc->songBackingTrackOf(0), u"Morning Light backing.wav"_s);
+        QVERIFY(m_doc->songBackingTrackOf(1).isEmpty());
+        QVERIFY(m_doc->songBackingTrackOf(7).isEmpty());
+        QVERIFY(m_doc->selectPatch(0, 0));
         // Removing it stops it.
         QVERIFY(m_doc->setSongBackingTrack(0, QUrl()));
         QVERIFY(m_engine->track.path.isEmpty());

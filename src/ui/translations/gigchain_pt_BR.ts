@@ -5727,6 +5727,10 @@ Digite ou cole na aba Cifra.</translation>
         <translation>O grupo %1 não foi salvo: não foi possível criar a pasta %2</translation>
     </message>
     <message>
+        <source>The group %1 was not saved: the library already holds %2 groups, the most it lists. Remove one first</source>
+        <translation>O grupo %1 não foi salvo: a biblioteca já tem %2 grupos, o máximo que ela mostra. Remova um primeiro</translation>
+    </message>
+    <message>
         <source>Saved the group %1: add it to any sound with Group at the end of the mixer</source>
         <translation>Grupo %1 salvo: adicione-o a qualquer som com Grupo no fim do mixer</translation>
     </message>

@@ -339,25 +339,34 @@ Item {
                         acceptedDevices: PointerDevice.TouchScreen | PointerDevice.Stylus
                         onTapped: note.fingerShown = !note.fingerShown
                     }
-                    Rectangle {
+                    // A fingertip wide (the ✕ drawn small at its right), and no
+                    // taller than the note's own line, so it reaches no other line.
+                    Item {
                         objectName: "deleteNoteButton"
                         visible: noteHover.hovered || note.fingerShown
                         anchors.right: parent.right
-                        anchors.rightMargin: 2
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: parent.topPadding / 2
-                        width: 22 * Math.max(chart.size, 1)
-                        height: width
-                        radius: width / 2
-                        color: noteDeleteHover.hovered ? Theme.danger : "#22ffffff"
-                        border.color: noteDeleteHover.hovered ? Theme.danger : "#44ffffff"
-                        Text {
-                            anchors.centerIn: parent
-                            text: "✕"
-                            color: noteDeleteHover.hovered ? "white" : Theme.textDim
-                            font.pixelSize: Theme.smallFontSize * Math.max(chart.size, 1)
-                            font.bold: true
-                            font.italic: false
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        width: Math.max(Theme.touchTarget, deleteNoteMark.width + 4)
+                        Rectangle {
+                            id: deleteNoteMark
+                            anchors.right: parent.right
+                            anchors.rightMargin: 2
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: note.topPadding / 2
+                            width: 22 * Math.max(chart.size, 1)
+                            height: width
+                            radius: width / 2
+                            color: noteDeleteHover.hovered ? Theme.danger : "#22ffffff"
+                            border.color: noteDeleteHover.hovered ? Theme.danger : "#44ffffff"
+                            Text {
+                                anchors.centerIn: parent
+                                text: "✕"
+                                color: noteDeleteHover.hovered ? "white" : Theme.textDim
+                                font.pixelSize: Theme.smallFontSize * Math.max(chart.size, 1)
+                                font.bold: true
+                                font.italic: false
+                            }
                         }
                         HoverHandler { id: noteDeleteHover; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: chart.doc.removeChartSection(lineLoader.modelData.line) }

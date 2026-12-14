@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <memory>
 #include <optional>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -68,6 +69,9 @@ public:
     // whose settings in the setlist differ from what it plays (reopening a
     // file after changes that were not saved gives the file's sound back).
     virtual std::vector<QString> storePluginStates(core::Setlist& setlist) = 0;
+    // The same for the instances with these keys only (core::pluginUses'
+    // keys): a group of strips kept is not stopped by a plugin left out.
+    virtual std::vector<QString> storePluginStatesOf(core::Setlist& setlist, const std::set<QString>& keys) = 0;
     // True once after any plugin reported a change to its settings (a knob
     // turned or a preset picked in its own window) since the last call.
     virtual bool takePluginEdits() = 0;

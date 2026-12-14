@@ -350,6 +350,9 @@ public:
     // The song's backing track: `file` is copied into the setlist's folder
     // (the setlist must be saved first); an empty url removes it.
     [[nodiscard]] QString songBackingTrack() const;
+    // Any song's (empty: none, or no such song): a song's menu opened
+    // without choosing the song.
+    [[nodiscard]] Q_INVOKABLE QString songBackingTrackOf(int song) const;
     Q_INVOKABLE bool setSongBackingTrack(int song, const QUrl& file);
     // Its stems: each file copied into the setlist's folder as the track is;
     // a level, mute or output change plays at once (nothing read again).

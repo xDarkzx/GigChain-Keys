@@ -185,6 +185,7 @@ Item {
                 StageMenu {
                     id: contextMenu
                     objectName: "setlistRowMenu"
+                    onAboutToShow: removeTrackItem.enabled = view.doc.songBackingTrackOf(row.songIndex) !== ""
                     StageMenuItem { text: qsTr("Rename"); onTriggered: row.startRename() }
                     StageMenuItem {
                         text: qsTr("Tempo…")
@@ -217,8 +218,10 @@ Item {
                         }
                     }
                     StageMenuItem {
+                        id: removeTrackItem
+                        objectName: "removeTrackItem"
                         text: qsTr("Remove Backing Track")
-                        enabled: row.isCurrentSong && view.doc.songBackingTrack !== ""
+                        // This row's song's track (the menu opens without choosing the song).
                         onTriggered: view.doc.setSongBackingTrack(row.songIndex, "")
                     }
                     StageMenuItem {

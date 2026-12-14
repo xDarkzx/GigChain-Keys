@@ -216,7 +216,10 @@ bool PluginEditorHost::eventFilter(QObject* watched, QEvent* event)
         case QEvent::MouseButtonDblClick:
         case QEvent::TouchBegin:
         case QEvent::TabletPress:
-            platform::takeKeyboardFromInside(*m_pressWatched);
+            // (Failed: what they type still goes to the plugin; said in the log, never on every press.)
+            if (auto taken = platform::takeKeyboardFromInside(*m_pressWatched); !taken) {
+                qCWarning(lcUi).noquote() << taken.error().message;
+            }
             break;
         default:
             break;

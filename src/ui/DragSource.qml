@@ -35,6 +35,9 @@ MouseArea {
     drag.threshold: 8
 
     onPressed: (mouse) => {
+        // A real mouse's press is its own: a finger's hold before it (whose
+        // release this is not) no longer stops its click.
+        if (mouse.source === Qt.MouseEventNotSynthesized) finger.fired = false
         if (mouse.button === Qt.RightButton) return
         const p = source.mapToItem(ghost.parent, mouse.x, mouse.y)
         ghost.x = p.x - 10

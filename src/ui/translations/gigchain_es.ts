@@ -5720,6 +5720,10 @@ Escríbelos o pégalos en la pestaña Chart.</translation>
         <translation>El grupo %1 no se guardó: no se pudo crear la carpeta %2</translation>
     </message>
     <message>
+        <source>The group %1 was not saved: the library already holds %2 groups, the most it lists. Remove one first</source>
+        <translation>El grupo %1 no se guardó: la biblioteca ya tiene %2 grupos, el máximo que muestra. Quita uno primero</translation>
+    </message>
+    <message>
         <source>Saved the group %1: add it to any sound with Group at the end of the mixer</source>
         <translation>Grupo %1 guardado: añádelo a cualquier sonido con Grupo al final del mezclador</translation>
     </message>

@@ -5673,6 +5673,10 @@ Type or paste them in the Chart tab.</source>
         <translation>乐器组 %1 未保存：无法创建文件夹 %2</translation>
     </message>
     <message>
+        <source>The group %1 was not saved: the library already holds %2 groups, the most it lists. Remove one first</source>
+        <translation>乐器组 %1 未保存：库中已有 %2 个乐器组，这是它能列出的上限。请先删除一个</translation>
+    </message>
+    <message>
         <source>Saved the group %1: add it to any sound with Group at the end of the mixer</source>
         <translation>已保存乐器组 %1：用调音台末尾的“乐器组”把它加到任何音色</translation>
     </message>
