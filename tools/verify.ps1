@@ -1,16 +1,22 @@
 # The verification gate. A change is not done, and is not committed, until
 # it passes every check here:
-#   1. configure + build (/W4 /WX: any compiler warning fails the build)
-#   2. clang-tidy on the changed C++ files: any finding on a changed line fails
+#   1. build: the dev build (/W4 /WX: any compiler warning fails it). It
+#      compiles everything, the live test control too; the debug and
+#      release builds are CI's, on every pull request.
+#   2. clang-tidy on the changed C++ files (several at once): any finding
+#      on a changed line fails
 #   3. cppcheck on the same files: same rule; a file it cannot analyse fails
 #   4. qmllint on the changed QML files: any finding on a changed line fails
-#   5. only the tests changed with the code (a test written for this fix),
-#      plus the quick source scans, in the dev build (Release). The gate is
-#      about the code itself: security, memory (clang-analyzer, cppcheck),
-#      bad and slow code (bugprone, cert, performance). -Full runs every
-#      test, the heavy sound tests included (the release candidate).
+#   5. the test functions changed with the code (a test written for this
+#      fix, and the tests calling a changed helper; a change elsewhere in a
+#      test file, as its fixture, runs all of that file), plus the quick
+#      source scans, in the dev build (Release). The gate is about the code
+#      itself: security, memory (clang-analyzer, cppcheck), bad and slow
+#      code (bugprone, cert, performance); every test runs in CI. -Full runs
+#      every test, the heavy sound tests included (the release candidate).
 # Findings on lines that were not changed are old ones: listed in the log,
-# never hidden, but they do not fail the gate.
+# never hidden, but they do not fail the gate. It is meant to take minutes,
+# not hours: the time each step took is in the summary.
 # Full output: build\verify\verify.log. Verdict: build\verify\last.json.
 param([switch]$Force, [switch]$Full)
 $ErrorActionPreference = 'Continue'
@@ -34,8 +40,9 @@ $sources = @($changed | Where-Object { $_ -match '^(src|tests|cmake|tools|ports)
 # Which tests: the ones changed with the code (-Full: all of them).
 $allTests = [bool]$Full
 $testNames = New-Object 'System.Collections.Generic.HashSet[string]'
+$testFiles = @{}
 foreach ($file in $sources) {
-    if ($file -match '^tests/[^/]+/(tst_\w+)\.cpp$') { [void]$testNames.Add($Matches[1]) }
+    if ($file -match '^tests/[^/]+/(tst_\w+)\.cpp$') { [void]$testNames.Add($Matches[1]); $testFiles[$Matches[1]] = $file }
 }
 # (The source scans, named without tst_, are quick and always run.)
 $testFilter = if ($allTests) { '' } else { '^([^t]|t[^s]|ts[^t]|tst[^_])' + $(if ($testNames.Count) { '|^(' + (@($testNames | Sort-Object) -join '|') + ')$' } else { '' }) }
@@ -65,7 +72,12 @@ Set-Content -Path $log -Value "verify $(Get-Date -Format s) at $head" -Encoding 
 Write-Log "changed files:`n  $($changed -join "`n  ")"
 
 $checks = New-Object System.Collections.ArrayList
+$clock = [Diagnostics.Stopwatch]::StartNew()
+$script:lastCheckAt = 0.0
 function Add-Check([string]$name, [bool]$passed, [string]$detail) {
+    $now = $clock.Elapsed.TotalSeconds
+    $name = '{0} ({1:N0} s)' -f $name, ($now - $script:lastCheckAt) # (the time since the check before)
+    $script:lastCheckAt = $now
     [void]$checks.Add([pscustomobject]@{ name = $name; passed = $passed; detail = $detail })
     Write-Log ("== {0}: {1} {2}" -f $name, $(if ($passed) { 'PASS' } else { 'FAIL' }), $detail)
 }
@@ -73,7 +85,9 @@ function Add-Check([string]$name, [bool]$passed, [string]$detail) {
 function Save-Result([bool]$nothingToCheck) {
     $passed = @($checks | Where-Object { -not $_.passed }).Count -eq 0
     $lines = foreach ($c in $checks) { '[{0}] {1}: {2}' -f $(if ($c.passed) { 'PASS' } else { 'FAIL' }), $c.name, $c.detail }
-    $summary = ('Verification gate {0}' -f $(if ($passed) { 'PASSED' } else { 'FAILED' })) + "`n" + ($lines -join "`n") +
+    $took = $clock.Elapsed
+    $summary = ('Verification gate {0} in {1}m {2:D2}s' -f $(if ($passed) { 'PASSED' } else { 'FAILED' }), [int][Math]::Floor($took.TotalMinutes), $took.Seconds) +
+        "`n" + ($lines -join "`n") +
         "`nFull log: build\verify\verify.log"
     [pscustomobject]@{
         fingerprint = $fingerprint; passed = $passed; nothingToCheck = $nothingToCheck
@@ -94,17 +108,21 @@ if ($sources.Count -eq 0 -and -not $Full) {
 
 # Lines added or changed against HEAD, per file ('ALL' for a new file).
 $changedLines = @{}
+$deletedAt = @{} # (lines only taken out: the line they were after, to know the test function they were in)
 foreach ($file in $changed) {
     if ($untracked -contains $file) { $changedLines[$file] = 'ALL'; continue }
     $set = New-Object 'System.Collections.Generic.HashSet[int]'
+    $gone = New-Object 'System.Collections.Generic.HashSet[int]'
     foreach ($line in (git diff -U0 HEAD -- $file)) {
         if ($line -match '^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@') {
             $start = [int]$Matches[1]
             $count = if ($Matches[2]) { [int]$Matches[2] } else { 1 }
             for ($i = $start; $i -lt $start + $count; $i++) { [void]$set.Add($i) }
+            if ($count -eq 0) { [void]$gone.Add([Math]::Max(1, $start)) }
         }
     }
     $changedLines[$file] = $set
+    $deletedAt[$file] = $gone
 }
 
 function ConvertTo-Relative([string]$path) {
@@ -145,41 +163,30 @@ function Invoke-Logged([string]$name, [string]$exe, [string[]]$arguments) {
 function Get-Tail([string]$file, [int]$count) { (Get-Content $file -Tail $count) -join "`n" }
 
 # ------------------------------------------------------------ 1. build
-# What runs from build\debug (the app, a test) locks files this build writes.
-# Only that folder: a soak, sanitizer or Release run elsewhere in build\
-# is left alone (stopping it looked like a crash: exit -1, no report).
-Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith((Join-Path $root 'build\debug\'), [StringComparison]::OrdinalIgnoreCase) } |
-    Stop-Process -Force
-
-$configure = Invoke-Logged 'configure' 'cmake' @('--preset', 'debug')
-$built = $false
-if ($configure.Code -ne 0) {
-    Add-Check 'configure' $false ("cmake --preset debug failed:`n" + (Get-Tail $configure.File 15))
-} else {
-    $build = Invoke-Logged 'build' 'cmake' @('--build', '--preset', 'debug')
-    $built = $build.Code -eq 0
-    if ($built) { Add-Check 'build (/W4 /WX)' $true 'no errors, no warnings' }
-    else {
-        $errors = @(Get-Content $build.File | Where-Object { $_ -match ': (fatal )?error |: warning C\d+|error LNK' } | Select-Object -First 20)
-        Add-Check 'build (/W4 /WX)' $false ("build failed:`n" + $(if ($errors) { $errors -join "`n" } else { Get-Tail $build.File 20 }))
-    }
-}
-
-# The dev build: the live test control is compiled only there
-# (docs/testing/live-test-control.md), so it is built and checked here too.
+# One build: the dev build (Release, the live test control in it too:
+# docs/testing/live-test-control.md), what the tests run in. Two builds of
+# the same code doubled the wait for nothing CI's debug build would miss.
+# What runs from build\dev (the app, a test) locks files this build writes.
+# Only that folder: a soak, sanitizer or other run elsewhere in build\ is
+# left alone (stopping it looked like a crash: exit -1, no report).
 Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith((Join-Path $root 'build\dev\'), [StringComparison]::OrdinalIgnoreCase) } |
     Stop-Process -Force
-$devConfigure = Invoke-Logged 'configure-dev' 'cmake' @('--preset', 'dev')
+# (Configured once: after that the build configures itself again whenever a
+# CMake file changed.)
+$devConfigured = Test-Path (Join-Path $root 'build\dev\CMakeCache.txt')
+if (-not $devConfigured) {
+    $devConfigure = Invoke-Logged 'configure-dev' 'cmake' @('--preset', 'dev')
+    $devConfigured = $devConfigure.Code -eq 0
+    if (-not $devConfigured) { Add-Check 'build (/W4 /WX)' $false ("cmake --preset dev failed:`n" + (Get-Tail $devConfigure.File 15)) }
+}
 $devBuilt = $false
-if ($devConfigure.Code -ne 0) {
-    Add-Check 'dev build (live test control)' $false ("cmake --preset dev failed:`n" + (Get-Tail $devConfigure.File 15))
-} else {
+if ($devConfigured) {
     $devBuild = Invoke-Logged 'build-dev' 'cmake' @('--build', '--preset', 'dev')
     $devBuilt = $devBuild.Code -eq 0
-    if ($devBuilt) { Add-Check 'dev build (live test control)' $true 'no errors, no warnings' }
+    if ($devBuilt) { Add-Check 'build (/W4 /WX)' $true 'the dev build: no errors, no warnings' }
     else {
         $errors = @(Get-Content $devBuild.File | Where-Object { $_ -match ': (fatal )?error |: warning C\d+|error LNK' } | Select-Object -First 20)
-        Add-Check 'dev build (live test control)' $false ("build failed:`n" + $(if ($errors) { $errors -join "`n" } else { Get-Tail $devBuild.File 20 }))
+        Add-Check 'build (/W4 /WX)' $false ("build failed:`n" + $(if ($errors) { $errors -join "`n" } else { Get-Tail $devBuild.File 20 }))
     }
 }
 
@@ -203,16 +210,58 @@ function Get-CompiledFiles([string]$buildDir, $skip) {
 }
 $finding = '^(?<file>(?:[A-Za-z]:)?[^:]+):(?<line>\d+):(?<col>\d+): (?<sev>[a-z]+): (?<msg>.*)$'
 
-# clang-tidy and cppcheck on `cppFiles`, with `buildDir`'s compile database;
-# checks named with `suffix` (" (dev)": the files only the dev build has).
-function Invoke-CppLint([string]$buildDir, $cppFiles, [string]$suffix) {
+# clang-tidy on `cppFiles` with `buildDir`'s compile database, in the
+# background: one clang-tidy per file, several at once, the largest file
+# first (one after another, then the tests after them, took most of the
+# gate's time; the largest alone takes minutes, so it starts first and the
+# QML lint and the tests run meanwhile). $null when there is nothing to check.
+function Start-ClangTidy([string]$buildDir, $cppFiles) {
+    if ($cppFiles.Count -eq 0) { return $null }
+    $tidyDir = Join-Path $outDir 'clang-tidy'
+    New-Item -ItemType Directory -Force $tidyDir | Out-Null
+    $atOnce = [Math]::Max(1, [Math]::Min(5, [Environment]::ProcessorCount / 2)) # (each takes ~1-2 GB; cores left for the tests)
+    $largestFirst = @($cppFiles | Sort-Object { (Get-Item (Join-Path $root $_)).Length } -Descending)
+    return Start-Job -ArgumentList @((Join-Path $vs 'VC\Tools\Llvm\x64\bin\clang-tidy.exe'), $root, $buildDir, $tidyDir, $atOnce, $largestFirst) -ScriptBlock {
+        param($tidyExe, $root, $buildDir, $tidyDir, $atOnce, $files)
+        Set-Location $root
+        $runs = New-Object System.Collections.ArrayList
+        for ($n = 0; $n -lt $files.Count; $n++) {
+            while (@($runs | Where-Object { -not $_.Process.HasExited }).Count -ge $atOnce) { Start-Sleep -Milliseconds 200 }
+            $out = Join-Path $tidyDir "$n.out"; $err = Join-Path $tidyDir "$n.err"
+            $process = Start-Process -FilePath $tidyExe -ArgumentList @('-p', $buildDir, '--quiet', $files[$n]) -NoNewWindow -PassThru `
+                -RedirectStandardOutput $out -RedirectStandardError $err
+            [void]$process.Handle # (kept now: without it PowerShell 5.1 may lose the exit code)
+            [void]$runs.Add([pscustomobject]@{ Process = $process; Out = $out; Err = $err; File = $files[$n] })
+        }
+        foreach ($run in $runs) {
+            $run.Process.WaitForExit()
+            [pscustomobject]@{ File = $run.File; Out = $run.Out; Err = $run.Err; Exit = $run.Process.ExitCode }
+        }
+    }
+}
+
+# clang-tidy (`tidyJob`, from Start-ClangTidy) and cppcheck on `cppFiles`,
+# with `buildDir`'s compile database; checks named with `suffix`.
+function Invoke-CppLint([string]$buildDir, $cppFiles, [string]$suffix, $tidyJob) {
 $compileDb = Join-Path $root "$buildDir\compile_commands.json"
 if ($cppFiles.Count -eq 0) {
     Add-Check "clang-tidy$suffix" $true 'no changed C++ files'
     Add-Check "cppcheck$suffix" $true 'no changed C++ files'
 } else {
-    $tidyExe = Join-Path $vs 'VC\Tools\Llvm\x64\bin\clang-tidy.exe'
-    $tidy = Invoke-Logged "clang-tidy$($suffix -replace '\W', '')" $tidyExe (@('-p', $buildDir, '--quiet') + $cppFiles)
+    # (Started by Start-ClangTidy right after the build; its output gathered
+    # into one log here, file by file.)
+    $tidyName = "clang-tidy$($suffix -replace '\W', '')"
+    $runs = @(Receive-Job -Job $tidyJob -Wait -AutoRemoveJob)
+    $tidyLog = Join-Path $outDir "$tidyName.log"
+    $tidyText = foreach ($run in ($runs | Sort-Object File)) {
+        "---- $($run.File): exit $($run.Exit)"
+        Get-Content $run.Out
+        Get-Content $run.Err
+    }
+    $tidyText | Out-File -FilePath $tidyLog -Encoding utf8
+    Write-Log "---- $tidyName (clang-tidy -p $buildDir --quiet, one per file, $($runs.Count) of $($cppFiles.Count) file(s) ran)"
+    Get-Content $tidyLog | Add-Content -Path $log -Encoding utf8
+    $tidy = [pscustomobject]@{ File = $tidyLog }
     $new = @(); $old = 0; $broken = @()
     foreach ($line in (Get-Content $tidy.File)) {
         if ($line -notmatch $finding) { continue }
@@ -262,10 +311,10 @@ if ($cppFiles.Count -eq 0) {
 }
 }
 
-$cppFiles = Get-CompiledFiles 'build\debug' @()
-Invoke-CppLint 'build\debug' $cppFiles ''
-# Files only the dev build compiles (the live test control): with its database.
-Invoke-CppLint 'build\dev' (Get-CompiledFiles 'build\dev' $cppFiles) ' (dev)'
+# (With the dev build's database: it compiles every file, the live test
+# control's too. Its findings are read after the tests, below.)
+$cppFiles = Get-CompiledFiles 'build\dev' @()
+$tidyJob = Start-ClangTidy 'build\dev' $cppFiles
 
 # ------------------------------------------------------------ 4. QML lint
 $qmlFiles = @($sources | Where-Object { $_ -match '\.qml$' })
@@ -275,7 +324,7 @@ if ($qmlFiles.Count -eq 0) {
     $qmllint = Join-Path $env:QT_ROOT_DIR 'bin\qmllint.exe'
     # The options Qt's build writes for the module's own qmllint target
     # (import paths, resources), with only the changed files.
-    $rsp = Join-Path $root 'build\debug\src\ui\.rcc\qmllint\gigchain_ui.rsp'
+    $rsp = Join-Path $root 'build\dev\src\ui\.rcc\qmllint\gigchain_ui.rsp'
     $options = @(Get-Content $rsp | Where-Object { $_ -and $_ -notmatch '\.qml$' })
     $lint = Invoke-Logged 'qmllint' $qmllint ($options + @($qmlFiles | ForEach-Object { (Join-Path $root $_).Replace('\', '/') }))
     $new = @(); $old = 0
@@ -288,15 +337,103 @@ if ($qmlFiles.Count -eq 0) {
 }
 
 # ------------------------------------------------------------ 5. tests
+# The test functions of `file` (built as `exe`) a change touches: those
+# changed, and those calling a changed helper (to any depth). $null: all of
+# them (a new file; a change outside the test functions, the helpers and
+# the named constants, as the fixture, init/cleanup or an include).
+# (A function here: its signature, then `{` and `}` on their own lines, at
+# the start of the line or indented 4: a member of the test class.)
+function Get-TouchedTestFunctions([string]$file, [string]$exe) {
+    if ($changedLines[$file] -eq 'ALL') { return $null }
+    $platform = $env:QT_QPA_PLATFORM
+    $env:QT_QPA_PLATFORM = 'offscreen'
+    $listed = @(& $exe -functions 2>$null)
+    $listedCode = $LASTEXITCODE
+    $env:QT_QPA_PLATFORM = $platform
+    $slots = @($listed | ForEach-Object { if ("$_" -match '^\s*(\w+)\(\)\s*$') { $Matches[1] } })
+    if ($listedCode -ne 0 -or $slots.Count -eq 0) { Write-Log "${exe} -functions: exit $listedCode, $($slots.Count) function(s)"; return $null }
+
+    $text = @(Get-Content (Join-Path $root $file))
+    $spans = New-Object System.Collections.ArrayList
+    for ($i = 1; $i -lt $text.Count; $i++) {
+        if ($text[$i] -notmatch '^( {4})?\{$') { continue }
+        $close = "$($Matches[1])}"
+        # Its signature and the comment above it: the lines up to a blank one
+        # or the end of what came before.
+        $first = $i - 1
+        while ($first -gt 0 -and $text[$first - 1] -match '\S' -and
+            ($text[$first - 1] -match '^\s*//' -or $text[$first - 1] -notmatch '[;{}:]\s*$')) { $first-- }
+        $signature = @($text[$first..($i - 1)] | Where-Object { $_ -notmatch '^\s*//' }) -join ' '
+        if ($signature -match '^\s*(template\s*<.*>\s*)?(class|struct|namespace|enum|union)\b' -or $signature -match '=\s*$') { continue } # (not a function: its members are looked at)
+        $last = $i + 1
+        while ($last -lt $text.Count -and $text[$last] -ne $close) { $last++ }
+        if ($last -ge $text.Count) { continue }
+        $name = [regex]::Match($signature, '(\w+)\s*\(').Groups[1].Value
+        $body = if ($last -gt $i + 1) { $text[($i + 1)..($last - 1)] -join "`n" } else { '' }
+        [void]$spans.Add([pscustomobject]@{ Name = $name; First = $first + 1; Last = $last + 1; Body = $body })
+        $i = $last
+    }
+
+    $touched = New-Object 'System.Collections.Generic.HashSet[string]'
+    foreach ($at in (@($changedLines[$file]) + @($deletedAt[$file]))) {
+        if ($at -le $text.Count -and $text[$at - 1] -notmatch '\S') { continue } # (a blank line)
+        $span = $spans | Where-Object { $at -ge $_.First -and $at -le $_.Last } | Select-Object -First 1
+        if ($null -eq $span) {
+            # Outside the functions: a constant of the file is touched by name
+            # (its statement, from the line it starts on: the first at the
+            # start of the line, after the comment it may be in); anything else
+            # (an include, the fixture's members) runs the whole file.
+            $s = $at
+            while ($s -lt $text.Count -and $text[$s - 1] -match '^\s*//') { $s++ }
+            while ($s -gt 1 -and $text[$s - 1] -notmatch '^\S') { $s-- }
+            if ($text[$s - 1] -match '^(?:(?:static|inline|constexpr|const)\s+)+[\w:]+(?:<[^>]*>)?[\s*&]+(\w+)\s*(?:\{|=|\[)') {
+                [void]$touched.Add($Matches[1]); continue
+            }
+            return $null
+        }
+        if (-not $span.Name -or $span.Name -match '^(init|cleanup)(TestCase)?$') { return $null }
+        [void]$touched.Add(($span.Name -replace '_data$', ''))
+    }
+    do { # (what calls a touched function is touched too)
+        $grew = $false
+        foreach ($span in $spans) {
+            if (-not $span.Name -or $touched.Contains($span.Name)) { continue }
+            foreach ($name in @($touched)) {
+                if ($span.Body -match "\b$([regex]::Escape($name))\b") { [void]$touched.Add($span.Name); $grew = $true; break }
+            }
+        }
+    } while ($grew)
+    $run = @($slots | Where-Object { $touched.Contains($_) })
+    if ($run.Count -eq 0) { return $null }
+    return , $run
+}
+
 # In the dev build: Release (sound renders at full speed, as players hear
 # it), every test built, the live test control's own tests included.
-$scope = if ($allTests) { 'every test' } else { "changed tests: $(if ($testNames.Count) { @($testNames | Sort-Object) -join ', ' } else { 'none, the source scans only' })" }
+$only = @{} # test program -> the functions to run (absent: all)
+if ($devBuilt -and -not $allTests) {
+    $path = $env:PATH
+    $env:PATH = "$(Join-Path $env:QT_ROOT_DIR 'bin');$path" # (the Qt the tests run with)
+    foreach ($name in $testNames) {
+        $exe = Join-Path $root "build\dev\$name.exe" # (where the build puts every program)
+        if (-not (Test-Path $exe)) { Write-Log "$name.exe is not in build\dev: all of its tests run"; continue }
+        $functions = Get-TouchedTestFunctions $testFiles[$name] $exe
+        if ($null -ne $functions) { $only[$name] = $functions }
+    }
+    $env:PATH = $path
+}
+$scope = if ($allTests) { 'every test' } else {
+    "changed tests: $(if ($testNames.Count) { (@($testNames | Sort-Object) | ForEach-Object { if ($only.ContainsKey($_)) { "$_ ($($only[$_] -join ', '))" } else { "$_ (all)" } }) -join '; ' } else { 'none, the source scans only' })"
+}
 if (-not $devBuilt) {
     Add-Check "tests ($scope)" $false 'not run: the dev build failed'
 } else {
     $arguments = @('--preset', $(if ($allTests) { 'dev-full' } else { 'dev' }), '-V')
     if ($testFilter) { $arguments += @('-R', $testFilter) }
-    $tests = Invoke-Logged 'ctest' 'ctest' $arguments
+    # (tests/RunQtTest.cmake reads these; gone again after, never left in the shell)
+    foreach ($name in $only.Keys) { Set-Item "env:GIGCHAIN_TEST_FUNCTIONS_$name" ($only[$name] -join ';') }
+    try { $tests = Invoke-Logged 'ctest' 'ctest' $arguments }
+    finally { foreach ($name in $only.Keys) { Remove-Item "env:GIGCHAIN_TEST_FUNCTIONS_$name" } }
     $failed = @(Get-Content $tests.File | Where-Object { $_ -match '^\s*\d+ - .*\((Failed|SEGFAULT|Timeout|Exception|Not Run|Subprocess aborted)' })
     $skips = @(Get-Content $tests.File | Where-Object { $_ -match 'SKIP\s+:' })
     $total = (Get-Content $tests.File | Where-Object { $_ -match 'tests passed, \d+ tests failed out of \d+' } | Select-Object -Last 1)
@@ -312,5 +449,8 @@ if (-not $devBuilt) {
     if (-not $ok -and $tests.Code -ne 0 -and -not $failed.Count) { $detail += "`n" + (Get-Tail $tests.File 20) }
     Add-Check "tests ($scope)" $ok $detail
 }
+
+# ------------------------------------------------------------ 2-3. C++ lint (its findings)
+Invoke-CppLint 'build\dev' $cppFiles '' $tidyJob
 
 Save-Result $false
