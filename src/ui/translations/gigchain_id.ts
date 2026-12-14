@@ -445,6 +445,10 @@
         <translation>Tambah efek</translation>
     </message>
     <message>
+        <source>Add MIDI FX</source>
+        <translation>Tambah MIDI FX</translation>
+    </message>
+    <message>
         <source>Replace Instrument</source>
         <translation>Ganti instrumen</translation>
     </message>
@@ -470,12 +474,29 @@
         <translation>Hapus efek</translation>
     </message>
     <message>
+        <source>Instruments</source>
+        <translation>Instrumen</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Efek</translation>
+    </message>
+    <message>
+        <source>Remove MIDI FX</source>
+        <translation>Hapus MIDI FX</translation>
+    </message>
+    <message>
         <source>Drag to move this channel</source>
         <translation>Seret untuk memindahkan kanal ini</translation>
     </message>
     <message>
         <source>Remove this channel</source>
         <translation>Hapus kanal ini</translation>
+    </message>
+    <message>
+        <source>MIDI FX</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>MIDI FX</translation>
     </message>
     <message>
         <source>INPUT</source>
@@ -1216,6 +1237,10 @@ Taruh chord dalam [kurung siku] tepat sebelum kata tempat chord berganti.</trans
         <translation>%1 menolak mengaktifkan input MIDI-nya</translation>
     </message>
     <message>
+        <source>%1 refused to activate its MIDI output</source>
+        <translation>%1 menolak mengaktifkan output MIDI-nya</translation>
+    </message>
+    <message>
         <source>%1 does not support %2 Hz / %3-sample blocks</source>
         <translation>%1 tidak mendukung %2 Hz / blok %3 sampel</translation>
     </message>
@@ -1576,6 +1601,10 @@ Taruh chord dalam [kurung siku] tepat sebelum kata tempat chord berganti.</trans
         <translation>Input MIDI terputus: %1</translation>
     </message>
     <message>
+        <source>%1 sends no MIDI, so it cannot be a MIDI FX: %2 plays its keys as they come</source>
+        <translation>%1 tidak mengirim MIDI, jadi tidak bisa jadi MIDI FX: %2 memainkan tuts kamu apa adanya</translation>
+    </message>
+    <message>
         <source>The MIDI clock to %1 stopped: the output stopped working</source>
         <translation>Clock MIDI ke %1 berhenti: output-nya tidak bekerja lagi</translation>
     </message>
@@ -1594,6 +1623,10 @@ Taruh chord dalam [kurung siku] tepat sebelum kata tempat chord berganti.</trans
     <message>
         <source>%1 is not loaded (see the message about why)</source>
         <translation>%1 tidak dimuat (lihat pesan yang menjelaskan alasannya)</translation>
+    </message>
+    <message>
+        <source>That MIDI FX is no longer in this patch</source>
+        <translation>MIDI FX itu sudah tidak ada di patch ini</translation>
     </message>
     <message>
         <source>The settings of %1 could not be saved: %2</source>
@@ -5815,6 +5848,10 @@ Ketik atau tempel di tab Chart.</translation>
     <message>
         <source>That effect does not exist</source>
         <translation>Efek itu tidak ada</translation>
+    </message>
+    <message>
+        <source>That MIDI FX does not exist</source>
+        <translation>MIDI FX itu tidak ada</translation>
     </message>
     <message>
         <source>A channel cannot be set to ignore &quot;%1&quot;</source>

@@ -64,6 +64,11 @@ struct Channel
     QString name;
     std::optional<PluginSlot> instrument;
     std::vector<PluginSlot> effects;
+    // Its MIDI FX (#132, MainStage's MIDI FX slots): plugins the keys go
+    // through, in order, before the instrument; what the last one sends out
+    // plays it (an arpeggiator, a strummer, a chord plugin). Their own sound
+    // is not heard. A bypassed one passes the keys on as they come.
+    std::vector<PluginSlot> midiPlugins;
     double volumeDb = 0.0;
     double pan = 0.0; // -1 = hard left, 0 = centre, +1 = hard right
     bool mute = false;

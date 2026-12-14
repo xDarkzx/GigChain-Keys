@@ -45,6 +45,10 @@ public:
     void process(std::span<const MidiEvent> events, AudioBlock io, const TimeInfo& time) override; // audio thread
     void queueParameter(uint32_t id, double value, int32_t sampleOffset) noexcept override;         // audio thread
     [[nodiscard]] bool holdsNotes() const noexcept override;                                         // audio thread
+    // Whether it has a MIDI (event) output, so it can be a MIDI FX (#132), and
+    // what it sent there in the last process() (audio thread).
+    [[nodiscard]] bool sendsMidi() const noexcept override;
+    MidiOutTaken takeMidiOut(std::span<MidiEvent> into) noexcept override;
     // Main thread, regularly: parameters set by mapped knobs, shown in the
     // plugin's own window (the sound changed already, on the audio thread).
     void showParameterChanges() override;

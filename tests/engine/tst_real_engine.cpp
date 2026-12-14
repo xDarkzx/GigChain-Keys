@@ -631,7 +631,9 @@ private slots:
         engine.applyPatch(song.id, setlist.songs.at(0).patches.at(0));
         const std::vector<core::PluginUse> uses = core::pluginUses(song.id, setlist.songs.at(0).patches.at(0));
         const auto instrumentKey = [&uses](int channel) {
-            const auto use = std::ranges::find_if(uses, [channel](const core::PluginUse& u) { return u.channel == channel && u.effect < 0; });
+            const auto use = std::ranges::find_if(uses, [channel](const core::PluginUse& u) {
+                return u.channel == channel && u.place == core::PluginUse::Place::Instrument;
+            });
             return use == uses.end() ? QString() : use->key;
         };
         QVERIFY(!instrumentKey(0).isEmpty() && !instrumentKey(1).isEmpty());
@@ -713,6 +715,43 @@ private slots:
         QVERIFY2(off.error().message.contains(u"switched off"_s), qPrintable(off.error().message));
         QVERIFY(!engine.createEffectEditor(channel.id, 2));                     // no such effect
         QVERIFY(!engine.createEffectEditor(core::ChannelId(u"gone"_s), 0)); // no such channel
+    }
+
+    // #132: a plugin that sends no MIDI cannot be a MIDI FX: said when it
+    // loads, and the channel plays its keys as they come (never silenced);
+    // its window still opens (to see what it is), and a switched-off one has none.
+    void aPluginThatSendsNoMidiIsNoMidiFx()
+    {
+        if (!QFileInfo::exists(kPiano) || !QFileInfo::exists(kSmall)) QSKIP("The test plugins are not installed");
+        auto created = createQuietEngine();
+        if (!created && created.error().code == core::ErrorCode::DeviceUnavailable) QSKIP("No audio device");
+        QVERIFY(created.has_value());
+        IEngine& engine = **created;
+        engine.setMasterVolume(core::limits::kMinVolumeDb);
+
+        core::Patch patch = pianoPatch();
+        core::Channel& keys = patch.channels.at(0);
+        keys.midiPlugins = {slot(kSmall, u"Kotelnikov"_s), slot(kSmall, u"Kotelnikov"_s, true)};
+        QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"Kotelnikov sends no MIDI"_s));
+        engine.applyPatch(patch);
+        const auto notices = engine.poll();
+        QCOMPARE(notices.size(), std::size_t{1});
+        QVERIFY2(notices.front().text.contains(u"cannot be a MIDI FX"_s), qPrintable(notices.front().text));
+        QVERIFY(notices.front().level == Notice::Level::Warning);
+
+        engine.setMasterVolume(-90.0);
+        engine.injectNote(1, 60, 110);
+        const float peak = loudestUntilAbove(engine, [&] { return engine.channelLevel(keys.id).peak; }, 0.001F);
+        engine.injectNote(1, 60, 0);
+        QVERIFY2(peak > 0.001F, "the piano went silent behind a MIDI FX that sends no MIDI");
+
+        auto editor = engine.createMidiPluginEditor(keys.id, 0);
+        QVERIFY2(editor.has_value(), editor ? "" : qPrintable(editor.error().message));
+        QVERIFY(*editor != nullptr); // (an empty one would be "no editor")
+        const auto off = engine.createMidiPluginEditor(keys.id, 1);
+        QVERIFY(!off);
+        QVERIFY2(off.error().message.contains(u"switched off"_s), qPrintable(off.error().message));
+        QVERIFY(!engine.createMidiPluginEditor(keys.id, 2)); // no such MIDI FX
     }
 
     void masterEffectsStayWhateverSetlistIsOpen()

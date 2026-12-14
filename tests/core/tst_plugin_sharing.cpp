@@ -3,6 +3,10 @@
 
 #include <QtTest>
 
+#include <QSet>
+
+#include <algorithm>
+#include <iterator>
 #include <map>
 #include <optional>
 
@@ -37,7 +41,9 @@ QString shareOf(const Channel& channel)
 QString keyOf(const Song& song, int channel, std::size_t patch = 0)
 {
     const std::vector<PluginUse> uses = pluginUses(song.id, song.patches.at(patch));
-    const auto found = std::ranges::find_if(uses, [channel](const PluginUse& use) { return use.channel == channel && use.effect < 0; });
+    const auto found = std::ranges::find_if(uses, [channel](const PluginUse& use) {
+        return use.channel == channel && use.place == PluginUse::Place::Instrument;
+    });
     return found != uses.end() ? found->key : QString();
 }
 
@@ -80,7 +86,8 @@ private slots:
         song.patches.push_back(song.patches.front());
         const auto uses = pluginUses(song.id, song.patches.front());
         QCOMPARE(uses.size(), std::size_t{3}); // piano, its reverb, the second piano
-        QCOMPARE(uses.at(1).effect, 0);
+        QVERIFY(uses.at(1).place == PluginUse::Place::Effect);
+        QCOMPARE(uses.at(1).index, 0);
         QCOMPARE(uses.at(2).channel, 1);
         QVERIFY(uses.at(0).key != uses.at(2).key);
         QCOMPARE(keyOf(song, 0, 1), keyOf(song, 0, 0));
@@ -168,6 +175,47 @@ private slots:
         effects.erase(effects.begin()); // the Delay: the Reverb is now the first effect
         QVERIFY(instanceRenames(removed, withBoth).empty());
         QVERIFY(instanceRenames(withBoth, removed).empty());
+    }
+
+    // #132: a channel's MIDI FX are played in order after its instrument
+    // and effects, each its own instance: the same plugin as MIDI FX and as
+    // the instrument (or an effect) is never one instance. A bypassed one is
+    // not played. Linking a song links them as well.
+    void aChannelsMidiFxAreItsOwnInstances()
+    {
+        Song song = songWith(u"Ballad"_s, {piano()});
+        Channel& channel = song.patches.at(0).channels.at(0);
+        channel.effects = {PluginSlot{.pluginId = u"plugins/Piano.vst3"_s, .displayName = u"Piano FX"_s}};
+        channel.midiPlugins = {piano(), PluginSlot{.pluginId = u"plugins/Arp.vst3"_s, .displayName = u"Arp"_s, .bypass = true},
+                               PluginSlot{.pluginId = u"plugins/Strum.vst3"_s, .displayName = u"Strum"_s}};
+        const std::vector<PluginUse> uses = pluginUses(song.id, song.patches.at(0));
+        QCOMPARE(uses.size(), std::size_t{4}); // the instrument, its effect, two MIDI FX (the bypassed one not)
+        QVERIFY(uses.at(0).place == PluginUse::Place::Instrument);
+        QVERIFY(uses.at(1).place == PluginUse::Place::Effect);
+        QCOMPARE(uses.at(1).index, 0);
+        QVERIFY(uses.at(2).place == PluginUse::Place::MidiFx);
+        QCOMPARE(uses.at(2).index, 0);
+        QVERIFY(uses.at(3).place == PluginUse::Place::MidiFx);
+        QCOMPARE(uses.at(3).index, 2);
+        QCOMPARE(uses.at(3).slot->displayName, u"Strum"_s);
+        QSet<QString> keys;
+        std::ranges::transform(uses, std::inserter(keys, keys.end()), &PluginUse::key);
+        QCOMPARE(keys.size(), 4); // each its own instance, though three are the same plugin
+
+        linkForSharing(song);
+        const Channel& linked = song.patches.at(0).channels.at(0);
+        QVERIFY(!linked.midiPlugins.at(0).shareId.isEmpty());
+        QVERIFY(!linked.midiPlugins.at(2).shareId.isEmpty());
+
+        // Moved between MIDI FX and the instrument's place: never taken for one another.
+        Setlist before;
+        before.songs = {song};
+        Setlist after = before;
+        std::swap(after.songs.at(0).patches.at(0).channels.at(0).midiPlugins.at(0),
+                  after.songs.at(0).patches.at(0).channels.at(0).midiPlugins.at(2));
+        for (const auto& [oldKey, newKey] : instanceRenames(before, after)) {
+            QVERIFY2(oldKey.contains(u"|mfx|"_s) == newKey.contains(u"|mfx|"_s), qPrintable(oldKey + u" -> "_s + newKey));
+        }
     }
 };
 

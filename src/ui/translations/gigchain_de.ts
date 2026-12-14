@@ -439,6 +439,10 @@
         <translation>Effekt hinzufügen</translation>
     </message>
     <message>
+        <source>Add MIDI FX</source>
+        <translation>MIDI FX hinzufügen</translation>
+    </message>
+    <message>
         <source>Replace Instrument</source>
         <translation>Instrument ersetzen</translation>
     </message>
@@ -464,12 +468,29 @@
         <translation>Effekt entfernen</translation>
     </message>
     <message>
+        <source>Instruments</source>
+        <translation>Instrumente</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Effekte</translation>
+    </message>
+    <message>
+        <source>Remove MIDI FX</source>
+        <translation>MIDI FX entfernen</translation>
+    </message>
+    <message>
         <source>Drag to move this channel</source>
         <translation>Ziehen, um diesen Kanal zu verschieben</translation>
     </message>
     <message>
         <source>Remove this channel</source>
         <translation>Diesen Kanal entfernen</translation>
+    </message>
+    <message>
+        <source>MIDI FX</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>MIDI FX</translation>
     </message>
     <message>
         <source>INPUT</source>
@@ -1205,6 +1226,10 @@ Setz einen Akkord in [eckige Klammern] direkt vor das Wort, auf dem er wechselt.
         <translation>%1 hat sich geweigert, seinen MIDI-Eingang zu aktivieren</translation>
     </message>
     <message>
+        <source>%1 refused to activate its MIDI output</source>
+        <translation>%1 hat die Aktivierung seines MIDI-Ausgangs verweigert</translation>
+    </message>
+    <message>
         <source>%1 does not support %2 Hz / %3-sample blocks</source>
         <translation>%1 unterstützt keine %2 Hz / Blöcke mit %3 Samples</translation>
     </message>
@@ -1565,6 +1590,10 @@ Setz einen Akkord in [eckige Klammern] direkt vor das Wort, auf dem er wechselt.
         <translation>MIDI-Eingang getrennt: %1</translation>
     </message>
     <message>
+        <source>%1 sends no MIDI, so it cannot be a MIDI FX: %2 plays its keys as they come</source>
+        <translation>%1 sendet kein MIDI und kann deshalb kein MIDI FX sein: %2 spielt deine Tasten so, wie sie kommen</translation>
+    </message>
+    <message>
         <source>The MIDI clock to %1 stopped: the output stopped working</source>
         <translation>Die MIDI-Clock an %1 hat aufgehört: Der Ausgang funktioniert nicht mehr</translation>
     </message>
@@ -1583,6 +1612,10 @@ Setz einen Akkord in [eckige Klammern] direkt vor das Wort, auf dem er wechselt.
     <message>
         <source>%1 is not loaded (see the message about why)</source>
         <translation>%1 ist nicht geladen (siehe die Meldung zum Grund)</translation>
+    </message>
+    <message>
+        <source>That MIDI FX is no longer in this patch</source>
+        <translation>Dieser MIDI FX ist nicht mehr in diesem Patch</translation>
     </message>
     <message>
         <source>The settings of %1 could not be saved: %2</source>
@@ -5797,6 +5830,10 @@ Tipp sie im Tab Chart ein oder füge sie ein.</translation>
     <message>
         <source>That effect does not exist</source>
         <translation>Diesen Effekt gibt es nicht</translation>
+    </message>
+    <message>
+        <source>That MIDI FX does not exist</source>
+        <translation>Diesen MIDI FX gibt es nicht</translation>
     </message>
     <message>
         <source>A channel cannot be set to ignore &quot;%1&quot;</source>

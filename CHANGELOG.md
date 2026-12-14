@@ -32,6 +32,13 @@ Downloads for every version are on the
   AI control window (the robot button), with **Stop all AI** to cut them all
   off. It only listens on your own computer: nothing is opened to the
   network. See Help > AI control.
+- **MIDI FX plugins (#132).** Each channel has up to four **MIDI FX** slots
+  above its instrument, for plugins that play MIDI: an arpeggiator, a guitar
+  strummer, a chord plugin. Your keys go through them in order, and what they
+  play comes out of the channel's instrument (and its hardware synth). Each
+  can be bypassed, replaced, removed and opened in its own window, and keeps
+  its settings with the sound. VST3 and VST2. See Help > Splits, layers and
+  knobs > MIDI FX plugins.
 
 ## [0.14.0] - 2026-12-07 (alpha)
 

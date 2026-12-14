@@ -435,6 +435,10 @@
         <translation>이펙트 추가</translation>
     </message>
     <message>
+        <source>Add MIDI FX</source>
+        <translation>MIDI FX 추가</translation>
+    </message>
+    <message>
         <source>Replace Instrument</source>
         <translation>악기 바꾸기</translation>
     </message>
@@ -459,12 +463,29 @@
         <translation>이펙트 제거</translation>
     </message>
     <message>
+        <source>Instruments</source>
+        <translation>악기</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>이펙트</translation>
+    </message>
+    <message>
+        <source>Remove MIDI FX</source>
+        <translation>MIDI FX 제거</translation>
+    </message>
+    <message>
         <source>Drag to move this channel</source>
         <translation>드래그하여 이 채널 이동</translation>
     </message>
     <message>
         <source>Remove this channel</source>
         <translation>이 채널 제거</translation>
+    </message>
+    <message>
+        <source>MIDI FX</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>MIDI FX</translation>
     </message>
     <message>
         <source>INPUT</source>
@@ -1188,6 +1209,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>%1이(가) MIDI 입력의 활성화를 거부했습니다</translation>
     </message>
     <message>
+        <source>%1 refused to activate its MIDI output</source>
+        <translation>%1이(가) MIDI 출력 활성화를 거부했습니다</translation>
+    </message>
+    <message>
         <source>%1 does not support %2 Hz / %3-sample blocks</source>
         <translation>%1은(는) %2 Hz / %3샘플 블록을 지원하지 않습니다</translation>
     </message>
@@ -1548,6 +1573,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>MIDI 입력 연결 끊김: %1</translation>
     </message>
     <message>
+        <source>%1 sends no MIDI, so it cannot be a MIDI FX: %2 plays its keys as they come</source>
+        <translation>%1은(는) MIDI를 보내지 않아 MIDI FX가 될 수 없습니다. %2은(는) 건반을 그대로 연주합니다</translation>
+    </message>
+    <message>
         <source>The MIDI clock to %1 stopped: the output stopped working</source>
         <translation>%1(으)로 가는 MIDI 클럭이 멈췄습니다: 출력이 작동하지 않습니다</translation>
     </message>
@@ -1566,6 +1595,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
     <message>
         <source>%1 is not loaded (see the message about why)</source>
         <translation>%1이(가) 불러와지지 않았습니다(이유는 해당 메시지를 보세요)</translation>
+    </message>
+    <message>
+        <source>That MIDI FX is no longer in this patch</source>
+        <translation>그 MIDI FX는 이제 이 패치에 없습니다</translation>
     </message>
     <message>
         <source>The settings of %1 could not be saved: %2</source>
@@ -5699,6 +5732,10 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>That effect does not exist</source>
         <translation>그 이펙트는 존재하지 않습니다</translation>
+    </message>
+    <message>
+        <source>That MIDI FX does not exist</source>
+        <translation>그 MIDI FX는 없습니다</translation>
     </message>
     <message>
         <source>A channel cannot be set to ignore &quot;%1&quot;</source>

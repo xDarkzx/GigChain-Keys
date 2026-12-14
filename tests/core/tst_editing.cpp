@@ -37,7 +37,7 @@ const PluginSlot kPiano{.pluginId = u"fake.grand-piano"_s, .displayName = u"Gran
 const PluginSlot kReverb{.pluginId = u"fake.reverb"_s, .displayName = u"Reverb"_s, .bypass = false, .state = {}};
 const PluginSlot kOrgan{.pluginId = u"fake.organ"_s, .displayName = u"Organ"_s, .bypass = false, .state = {}};
 
-// Which instance each slot of the song plays: "<patch>/<channel id>/<effect, -1 the instrument>" -> key.
+// Which instance each slot of the song plays: "<patch>/<channel id>/<place>/<its position, -1 the instrument>" -> key.
 std::map<QString, QString> instancesOf(const Song& song)
 {
     std::map<QString, QString> played;
@@ -45,7 +45,7 @@ std::map<QString, QString> instancesOf(const Song& song)
         const Patch& patch = song.patches.at(p);
         for (const PluginUse& use : pluginUses(song.id, patch)) {
             const QString& channel = patch.channels.at(static_cast<std::size_t>(use.channel)).id.value();
-            played[u"%1/%2/%3"_s.arg(p).arg(channel).arg(use.effect)] = use.key;
+            played[u"%1/%2/%3/%4"_s.arg(p).arg(channel).arg(static_cast<int>(use.place)).arg(use.index)] = use.key;
         }
     }
     return played;
@@ -205,8 +205,8 @@ private slots:
         QVERIFY(addChannel(s, Cursor{0, 1}, kPiano).has_value()); // shares A's piano (the first in each)
         const Song before = s.songs.at(0);
         const std::map<QString, QString> was = instancesOf(before);
-        QCOMPARE(was.at(u"1/%1/-1"_s.arg(before.patches.at(1).channels.at(0).id.value())),
-                 was.at(u"0/%1/-1"_s.arg(before.patches.at(0).channels.at(0).id.value()))); // (shared, as said)
+        QCOMPARE(was.at(u"1/%1/0/-1"_s.arg(before.patches.at(1).channels.at(0).id.value())),
+                 was.at(u"0/%1/0/-1"_s.arg(before.patches.at(0).channels.at(0).id.value()))); // (the instruments: shared, as said)
 
         const auto renamed = moveChannel(s, verse, 1, 0);
         QVERIFY2(renamed.has_value(), qPrintable(renamed ? QString() : renamed.error().message));
@@ -304,9 +304,12 @@ private slots:
         piano.instrument->state = "preset B";
         piano.effects.push_back(PluginSlot{.pluginId = u"fake.reverb"_s, .displayName = u"Reverb"_s, .bypass = false,
                                            .state = {}, .shareId = {}, .classId = {}});
+        piano.midiPlugins.push_back(PluginSlot{.pluginId = u"fake.arp"_s, .displayName = u"Arp"_s, .bypass = false,
+                                               .state = {}, .shareId = u"the arp it was saved from"_s, .classId = {}});
         QVERIFY(addChannels(s, Cursor{0, 1}, {piano}).has_value());
         QVERIFY(addChannels(s, Cursor{0, 1}, {piano}).has_value());
         song.patches.at(0).channels.at(0).effects.push_back(piano.effects.front()); // the same reverb in sound 1
+        song.patches.at(0).channels.at(0).midiPlugins.push_back(piano.midiPlugins.front()); // and the arp the group was saved from
 
         std::set<QString> keys;
         for (const Patch& patch : song.patches) {
@@ -315,7 +318,7 @@ private slots:
                 QCOMPARE(songsUsing(s, use.key), std::vector<int>{0});
             }
         }
-        QCOMPARE(keys.size(), std::size_t{6}); // (sound 1: piano, reverb; sound 2: twice piano and reverb)
+        QCOMPARE(keys.size(), std::size_t{9}); // (sound 1: piano, reverb, arp; sound 2: twice piano, reverb and arp)
         QVERIFY(validate(s).has_value());
     }
 
@@ -392,6 +395,34 @@ private slots:
             QVERIFY(addEffect(s, Cursor{0, 0}, 0, kReverb).has_value());
         }
         QVERIFY(addEffect(s, Cursor{0, 0}, 0, kReverb).error().code == ErrorCode::LimitExceeded);
+    }
+
+    // #132: a channel's MIDI FX go in order after the ones it has, come out
+    // by their place, and stop at their limit; its effects are not touched.
+    void midiFxAddAndRemove()
+    {
+        const PluginSlot arp{.pluginId = u"plugins/Arp.vst3"_s, .displayName = u"Arp"_s};
+        const PluginSlot strum{.pluginId = u"plugins/Strum.vst3"_s, .displayName = u"Strum"_s};
+        Setlist s = abc();
+        QVERIFY(addChannel(s, Cursor{0, 0}, kPiano).has_value());
+        QVERIFY(addEffect(s, Cursor{0, 0}, 0, kReverb).has_value());
+        QVERIFY(addMidiPlugin(s, Cursor{0, 0}, 0, strum).has_value());
+        QVERIFY(addMidiPlugin(s, Cursor{0, 0}, 0, arp).has_value());
+        const Channel& channel = s.songs.at(0).patches.at(0).channels.at(0);
+        QCOMPARE(channel.midiPlugins.size(), std::size_t{2});
+        QCOMPARE(channel.midiPlugins.at(0).displayName, u"Strum"_s); // the keys go through it first
+        QCOMPARE(channel.midiPlugins.at(1).displayName, u"Arp"_s);
+        QCOMPARE(channel.effects.size(), std::size_t{1});
+        QVERIFY(removeMidiPlugin(s, Cursor{0, 0}, 0, 2).error().code == ErrorCode::OutOfRange);
+        QVERIFY(removeMidiPlugin(s, Cursor{0, 0}, 4, 0).error().code == ErrorCode::OutOfRange); // no such channel
+        QVERIFY(removeMidiPlugin(s, Cursor{0, 0}, 0, 0).has_value());
+        QCOMPARE(s.songs.at(0).patches.at(0).channels.at(0).midiPlugins.size(), std::size_t{1});
+        QCOMPARE(s.songs.at(0).patches.at(0).channels.at(0).midiPlugins.at(0).displayName, u"Arp"_s);
+        QCOMPARE(s.songs.at(0).patches.at(0).channels.at(0).effects.size(), std::size_t{1});
+        while (std::cmp_less(s.songs.at(0).patches.at(0).channels.at(0).midiPlugins.size(), limits::kMaxMidiPluginsPerChannel)) {
+            QVERIFY(addMidiPlugin(s, Cursor{0, 0}, 0, arp).has_value());
+        }
+        QVERIFY(addMidiPlugin(s, Cursor{0, 0}, 0, arp).error().code == ErrorCode::LimitExceeded);
     }
 
     void updateChannelRejectsInvalidEditAndKeepsOriginal()

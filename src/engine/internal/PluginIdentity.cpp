@@ -32,6 +32,7 @@ void forEachSlot(core::Setlist& setlist, const std::function<void(core::PluginSl
             for (core::Channel& channel : patch.channels) {
                 if (channel.instrument) visit(*channel.instrument);
                 for (core::PluginSlot& effect : channel.effects) visit(effect);
+                for (core::PluginSlot& midi : channel.midiPlugins) visit(midi);
             }
         }
     }

@@ -138,6 +138,7 @@ public:
     core::Result<void> setMidiSetup(const MidiSetup& setup) override;
     core::Result<std::unique_ptr<IPluginEditor>> createEditor(const core::ChannelId& id) override;
     core::Result<std::unique_ptr<IPluginEditor>> createEffectEditor(const core::ChannelId& id, int effect) override;
+    core::Result<std::unique_ptr<IPluginEditor>> createMidiPluginEditor(const core::ChannelId& id, int index) override;
     core::Result<std::unique_ptr<IPluginEditor>> createEditorForPlugin(const QString& pluginId) override;
 
     void setTempo(double bpm) override;
@@ -382,6 +383,8 @@ private:
     std::atomic<int> m_clickPair{0}; // the click's outputs: 0 the mix, n outputs 2n+1-2n+2
     // ... and its effects, by position (nullptr: switched off or not loaded).
     std::map<QString, std::vector<std::shared_ptr<PluginNode>>> m_currentEffects;
+    // ... and its MIDI FX, the same way (#132; one that sends no MIDI is loaded, not played).
+    std::map<QString, std::vector<std::shared_ptr<PluginNode>>> m_currentMidiPlugins;
 
     // Audio thread only.
     std::array<MidiEvent, kMaxEventsPerBlock> m_events{};

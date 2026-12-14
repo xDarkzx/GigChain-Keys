@@ -13,6 +13,7 @@
 #include <QJsonObject>
 #include <QJsonParseError>
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <optional>
@@ -229,6 +230,12 @@ Channel readChannel(JsonReader& r, const QJsonObject& obj, const QString& path)
     for (qsizetype i = 0; i < effects.size() && !r.failed(); ++i) {
         const QString effectPath = u"%1.effects[%2]"_s.arg(path).arg(i);
         channel.effects.push_back(readSlot(r, r.object(effects.at(i), effectPath), effectPath));
+    }
+    // Its MIDI FX (format 5, #132; absent: none).
+    const QJsonArray midiPlugins = r.optionalArray(obj, "midiPlugins"_L1, path, limits::kMaxMidiPluginsPerChannel);
+    for (qsizetype i = 0; i < midiPlugins.size() && !r.failed(); ++i) {
+        const QString midiPath = u"%1.midiPlugins[%2]"_s.arg(path).arg(i);
+        channel.midiPlugins.push_back(readSlot(r, r.object(midiPlugins.at(i), midiPath), midiPath));
     }
     channel.volumeDb = r.number(obj, "volumeDb"_L1, path, limits::kMinVolumeDb, limits::kMaxVolumeDb);
     channel.pan = r.optionalNumber(obj, "pan"_L1, path, limits::kMinPan, limits::kMaxPan, 0.0);
@@ -469,6 +476,10 @@ QJsonObject writeChannel(const Channel& channel)
     for (const PluginSlot& effect : channel.effects) {
         effects.append(writeSlot(effect));
     }
+    QJsonArray midiPlugins;
+    for (const PluginSlot& midi : channel.midiPlugins) {
+        midiPlugins.append(writeSlot(midi));
+    }
     QJsonArray mappings;
     for (const ControlMapping& m : channel.mappings) {
         QJsonObject mapping{{u"midiChannel"_s, m.midiChannel},
@@ -518,6 +529,7 @@ QJsonObject writeChannel(const Channel& channel)
     if (!channel.midiOutPort.isEmpty()) obj.insert(u"midiOutPort"_s, channel.midiOutPort);
     if (!channel.keyboard.isEmpty()) obj.insert(u"keyboard"_s, channel.keyboard);
     if (channel.midiOutChannel != 1) obj.insert(u"midiOutChannel"_s, channel.midiOutChannel);
+    if (!midiPlugins.isEmpty()) obj.insert(u"midiPlugins"_s, midiPlugins); // (format 5)
     return obj;
 }
 
@@ -624,7 +636,13 @@ QByteArray toJson(const Setlist& setlist)
     for (const LearnedControl& knob : setlist.mixerControls.volume) volume.append(control(knob));
     for (const LearnedControl& knob : setlist.mixerControls.pan) pan.append(control(knob));
     const QJsonObject mixerControls{{u"master"_s, control(setlist.mixerControls.master)}, {u"volume"_s, volume}, {u"pan"_s, pan}};
-    QJsonObject root{{u"formatVersion"_s, kSetlistFormatVersion},
+    // Format 5 only when it needs it: a strip with MIDI FX (kSetlistFormatWithoutMidiFx).
+    const bool midiFx = std::ranges::any_of(setlist.songs, [](const Song& song) {
+        return std::ranges::any_of(song.patches, [](const Patch& patch) {
+            return std::ranges::any_of(patch.channels, [](const Channel& channel) { return !channel.midiPlugins.empty(); });
+        });
+    });
+    QJsonObject root{{u"formatVersion"_s, midiFx ? kSetlistFormatVersion : kSetlistFormatWithoutMidiFx},
                      {u"songs"_s, songs},
                      {u"loopControls"_s, loopControls},
                      {u"mixerControls"_s, mixerControls}};

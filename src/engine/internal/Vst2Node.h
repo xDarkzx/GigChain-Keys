@@ -54,6 +54,10 @@ public:
     void process(std::span<const MidiEvent> events, AudioBlock io, const TimeInfo& time) override; // audio thread
     void queueParameter(uint32_t id, double value, int32_t sampleOffset) noexcept override;         // audio thread
     [[nodiscard]] bool holdsNotes() const noexcept override;                                         // audio thread
+    // Whether it says it plays MIDI out (a MIDI FX, #132), and what it played
+    // in the last process() (audio thread).
+    [[nodiscard]] bool sendsMidi() const noexcept override;
+    MidiOutTaken takeMidiOut(std::span<MidiEvent> into) noexcept override;
     [[nodiscard]] double parameterValue(uint32_t id) const override;                                 // main thread
 
     [[nodiscard]] std::vector<Parameter> parameters() const override;

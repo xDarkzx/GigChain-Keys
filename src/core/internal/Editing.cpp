@@ -609,6 +609,7 @@ Result<int> addChannels(Setlist& setlist, Cursor cursor, const std::vector<Chann
         const auto ownInstance = [](PluginSlot& slot) { slot.shareId = QUuid::createUuid().toString(QUuid::WithoutBraces); };
         if (copy.instrument) ownInstance(*copy.instrument);
         std::ranges::for_each(copy.effects, ownInstance);
+        std::ranges::for_each(copy.midiPlugins, ownInstance);
         const QString base = copy.name.trimmed();
         QString name = base.left(limits::kMaxNameLength);
         for (int number = 2; taken(name) && number <= 2 * limits::kMaxChannelsPerPatch + 1; ++number) {
@@ -701,15 +702,16 @@ Result<void> removeChannel(Setlist& setlist, Cursor cursor, int channelIndex)
 namespace {
 
 // The instance each slot of the song plays, by the slot (its sound, its
-// channel's id, -1 its instrument or its effect's place): slots keep their
-// identity wherever their channel is.
+// channel's id, its place there: the instrument, an effect or a MIDI FX):
+// slots keep their identity wherever their channel is.
 std::map<QString, QString> instanceOfEachSlot(const Song& song)
 {
     std::map<QString, QString> played;
     for (std::size_t p = 0; p < song.patches.size(); ++p) {
         const Patch& patch = song.patches.at(p);
         for (const PluginUse& use : pluginUses(song.id, patch)) {
-            played[u"%1|%2|%3"_s.arg(p).arg(patch.channels.at(toIndex(use.channel)).id.value()).arg(use.effect)] = use.key;
+            played[u"%1|%2|%3|%4"_s.arg(p).arg(patch.channels.at(toIndex(use.channel)).id.value()).arg(static_cast<int>(use.place)).arg(use.index)] =
+                use.key;
         }
     }
     return played;
@@ -773,6 +775,27 @@ Result<void> removeEffect(Setlist& setlist, Cursor cursor, int channelIndex, int
     }
     return updateChannel(setlist, cursor, channelIndex, [effectIndex](Channel& channel) {
         channel.effects.erase(channel.effects.begin() + effectIndex);
+    });
+}
+
+Result<void> addMidiPlugin(Setlist& setlist, Cursor cursor, int channelIndex, const PluginSlot& midi)
+{
+    return updateChannel(setlist, cursor, channelIndex, [&midi](Channel& channel) {
+        channel.midiPlugins.push_back(midi);
+    });
+}
+
+Result<void> removeMidiPlugin(Setlist& setlist, Cursor cursor, int channelIndex, int midiIndex)
+{
+    const Patch* patch = patchAt(setlist, cursor);
+    if (patch == nullptr || !inRange(channelIndex, patch->channels.size())) {
+        return missing(u"Channel %1"_s.arg(channelIndex + 1));
+    }
+    if (!inRange(midiIndex, patch->channels.at(toIndex(channelIndex)).midiPlugins.size())) {
+        return missing(u"MIDI FX %1"_s.arg(midiIndex + 1));
+    }
+    return updateChannel(setlist, cursor, channelIndex, [midiIndex](Channel& channel) {
+        channel.midiPlugins.erase(channel.midiPlugins.begin() + midiIndex);
     });
 }
 

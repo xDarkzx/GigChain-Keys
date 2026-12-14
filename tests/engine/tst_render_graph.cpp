@@ -97,6 +97,38 @@ private:
     float m_mul;
 };
 
+// A MIDI FX plugin (#132): sends out each note it is played an octave up,
+// the rest as it came; its own sound (a plugin's synth) must never be heard.
+class OctaveUpMidiFx final : public INode
+{
+public:
+    core::Result<void> prepare(double, int) override { return {}; }
+    void process(std::span<const MidiEvent> events, AudioBlock io, const TimeInfo&) override
+    {
+        ++processed;
+        heard = std::max(heard, std::abs(*io.left)); // (what was in its audio when it was called)
+        m_count = 0;
+        for (MidiEvent e : events) {
+            if ((e.status & 0xE0) == 0x80) e.data1 = static_cast<uint8_t>(e.data1 + 12); // a note on or off
+            if (m_count < m_out.size()) m_out.at(m_count++) = e;
+        }
+        std::fill_n(io.left, io.frames, 0.9F);
+        std::fill_n(io.right, io.frames, 0.9F);
+    }
+    [[nodiscard]] bool sendsMidi() const noexcept override { return true; }
+    MidiOutTaken takeMidiOut(std::span<MidiEvent> into) noexcept override
+    {
+        const std::size_t count = std::min(m_count, into.size());
+        std::copy_n(m_out.begin(), count, into.begin());
+        return MidiOutTaken{.count = count, .dropped = m_count - count};
+    }
+    int processed = 0;   // blocks it was called for
+    float heard = 0.0F;  // the loudest audio it was handed
+private:
+    std::array<MidiEvent, 64> m_out{};
+    std::size_t m_count = 0;
+};
+
 // Effect that passes its audio through and keeps the time it was last given.
 class ClockEffect final : public INode
 {
@@ -402,6 +434,115 @@ private slots:
         QCOMPARE(int(second.front().status), 0x82);
         QCOMPARE(int(second.front().data1), 72);
         QVERIFY(!synth->holdsNotes());
+    }
+
+    // #132: a channel's MIDI FX take its keys in order, and what the last
+    // sends out plays its instrument and its hardware synth; their own sound
+    // is never heard. Ringing out after a patch change, its keys' ends go
+    // through them too: nothing hangs.
+    void aChannelsMidiFxPlayItsInstrumentInOrder()
+    {
+        const auto piano = std::make_shared<HeldNoteNode>(0.5F);
+        piano->received.reserve(64);
+        const auto synth = std::make_shared<HardwareOut>(u"Synth"_s, 2);
+        StripSpec spec = strip(piano);
+        spec.midiPlugins = {std::make_shared<OctaveUpMidiFx>(), std::make_shared<OctaveUpMidiFx>()};
+        spec.hardware = synth;
+        std::vector<StripSpec> specs;
+        specs.push_back(std::move(spec));
+        RenderGraph graph(std::move(specs), 48000.0, kFrames);
+        Output out;
+
+        const std::array keys{noteOn(60), cc(0xB0, 1, 64)};
+        graph.render(keys, out.block(), 1.0F);
+        QCOMPARE(piano->received.size(), std::size_t{2});
+        QCOMPARE(int(piano->received.front().data1), 84); // two octaves up: through both
+        QCOMPARE(int(piano->received.back().status), 0xB0); // the rest as it came
+        MidiEvent sent;
+        QVERIFY(synth->pop(sent));
+        QCOMPARE(int(sent.status), 0x91);
+        QCOMPARE(int(sent.data1), 84);
+        QVERIFY(piano->holdsNotes());
+        settle(graph, out);
+        graph.render({}, out.block(), 1.0F);
+        QCOMPARE(out.left.front(), 0.5F); // the piano alone: not the MIDI FX's own sound
+        QCOMPARE(out.right.back(), 0.5F);
+
+        // The next patch has no such strip: the held note rings out, and its key's end gets to it.
+        RenderGraph next({}, 48000.0, kFrames, {}, graph.strips());
+        const std::array letGo{MidiEvent{.status = 0x80, .data1 = 60, .data2 = 0, .sampleOffset = 0}};
+        next.render(letGo, out.block(), 1.0F);
+        QVERIFY(!piano->holdsNotes());
+        QCOMPARE(int(piano->received.back().data1), 84);
+    }
+
+    // A MIDI FX is handed silence, never the sound of the one before it (or
+    // its own from the block before): what it hears could change what it plays.
+    void aMidiFxHearsNoOtherSound()
+    {
+        const auto first = std::make_shared<OctaveUpMidiFx>();
+        const auto second = std::make_shared<OctaveUpMidiFx>();
+        StripSpec spec = strip(std::make_shared<HeldNoteNode>(0.5F));
+        spec.midiPlugins = {first, second};
+        std::vector<StripSpec> specs;
+        specs.push_back(std::move(spec));
+        RenderGraph graph(std::move(specs), 48000.0, kFrames);
+        Output out;
+        for (int block = 0; block < 3; ++block) graph.render(std::array{noteOn(60)}, out.block(), 1.0F);
+        QCOMPARE(first->processed, 3);
+        QCOMPARE(first->heard, 0.0F);
+        QCOMPARE(second->heard, 0.0F);
+    }
+
+    // The same MIDI FX playing the same instrument on (another strip edited,
+    // the graph rebuilt): its held notes go on, as the plugin does; another
+    // chain, or none, lets them go (the notes it made would never end).
+    void aMidiFxPlayingOnKeepsItsInstrumentsNotes()
+    {
+        const auto piano = std::make_shared<HeldNoteNode>(0.5F);
+        const auto arp = std::make_shared<OctaveUpMidiFx>();
+        const auto specsWith = [&piano](std::vector<std::shared_ptr<INode>> plugins) {
+            StripSpec spec = strip(piano);
+            spec.midiPlugins = std::move(plugins);
+            std::vector<StripSpec> specs;
+            specs.push_back(std::move(spec));
+            return specs;
+        };
+        const RenderGraph before(specsWith({arp}), 48000.0, kFrames);
+        auto same = specsWith({arp});
+        QVERIFY(!carryOver(&before, same, {}, 4).releasing.contains(piano.get()));
+        auto other = specsWith({std::make_shared<OctaveUpMidiFx>()});
+        QVERIFY(carryOver(&before, other, {}, 4).releasing.contains(piano.get()));
+        auto none = specsWith({});
+        QVERIFY(carryOver(&before, none, {}, 4).releasing.contains(piano.get()));
+    }
+
+    // The next sound plays the same MIDI FX with another instrument: the old
+    // instrument rings out (its held note is still heard), and the MIDI FX
+    // is played once a block, by the new strip only.
+    void aMidiFxGoingOnWithAnotherInstrumentLeavesTheOldOneRinging()
+    {
+        const auto piano = std::make_shared<HeldNoteNode>(0.5F);
+        const auto arp = std::make_shared<OctaveUpMidiFx>();
+        StripSpec first = strip(piano);
+        first.midiPlugins = {arp};
+        std::vector<StripSpec> before;
+        before.push_back(std::move(first));
+        RenderGraph graph(std::move(before), 48000.0, kFrames);
+        Output out;
+        graph.render(std::array{noteOn(60)}, out.block(), 1.0F);
+        QVERIFY(piano->holdsNotes());
+
+        StripSpec second = strip(std::make_shared<HeldNoteNode>(0.25F));
+        second.midiPlugins = {arp};
+        std::vector<StripSpec> after;
+        after.push_back(std::move(second));
+        const CarryOver carried = carryOver(&graph, after, {}, 4);
+        QVERIFY(carried.ringing.contains(piano.get()));
+        RenderGraph next(std::move(after), 48000.0, kFrames, {}, carried.tails);
+        const int was = arp->processed;
+        next.render({}, out.block(), 1.0F);
+        QCOMPARE(arp->processed, was + 1);
     }
 
     // A channel moved to another keyboard (#51) while a note from the first
@@ -1040,6 +1181,7 @@ private slots:
         RenderGraph old(std::move(tailSpecs), 48000.0, kFrames);
         StripSpec spec = strip(first, RouteSettings{0, 127, 5, 0});
         spec.effects.push_back(std::make_shared<MathEffect>(0.0F, 0.5F));
+        spec.midiPlugins.push_back(std::make_shared<OctaveUpMidiFx>()); // #132
         spec.mappings.push_back(ParameterMapping{.midiChannel = 0, .controller = 74, .target = -1, .parameter = 3,
                                                  .minimum = 0.0, .maximum = 1.0});
         std::vector<StripSpec> specs;

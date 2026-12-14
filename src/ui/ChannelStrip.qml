@@ -15,6 +15,8 @@ Rectangle {
     required property string instrumentName
     required property var effectNames
     required property var effectBypassed
+    required property var midiPluginNames // its MIDI FX (#132), before the instrument
+    required property var midiPluginBypassed
     required property double volumeDb
     required property double pan
     required property bool mute
@@ -99,6 +101,7 @@ Rectangle {
     // go, so the fader keeps room to ride a level (it was squeezed to 83 pixels).
     readonly property bool compact: height > 0 && height < Theme.stripHeight - 40
     property int menuEffect: -1 // effect the effect menu acts on
+    property int menuMidi: -1   // MIDI FX the MIDI FX menu acts on
 
     width: Theme.stripWidth
     radius: Theme.radiusCard
@@ -374,6 +377,21 @@ Rectangle {
                 pluginModel: strip.pluginModel
                 onPicked: (pluginId, name) => strip.doc.addEffect(strip.index, pluginId, name)
             }
+            // (A short strip shows no empty MIDI FX slot: its fader keeps the room.)
+            StageMenu {
+                title: qsTr("Add MIDI FX")
+                enabled: strip.inputLeft <= 0 && strip.midiPluginNames.length < 4
+                InstrumentPickerMenu {
+                    title: qsTr("Instruments")
+                    pluginModel: strip.pluginModel
+                    onPicked: (pluginId, name) => strip.doc.addMidiPlugin(strip.index, pluginId, name)
+                }
+                EffectPickerMenu {
+                    title: qsTr("Effects")
+                    pluginModel: strip.pluginModel
+                    onPicked: (pluginId, name) => strip.doc.addMidiPlugin(strip.index, pluginId, name)
+                }
+            }
             InstrumentPickerMenu {
                 title: qsTr("Replace Instrument")
                 pluginModel: strip.pluginModel
@@ -407,6 +425,50 @@ Rectangle {
         EffectPickerMenu {
             pluginModel: strip.pluginModel
             onPicked: (pluginId, name) => strip.doc.addEffect(strip.index, pluginId, name)
+        }
+    }
+
+    // MIDI FX (#132): any plugin that plays MIDI out (an arpeggiator, a
+    // strummer, a chord plugin); most list as instruments, some as effects.
+    // One that sends no MIDI is said when it loads.
+    Component {
+        id: midiMenuComponent
+        StageMenu {
+            StageMenuItem {
+                text: strip.menuMidi >= 0 && strip.midiPluginBypassed[strip.menuMidi] ? qsTr("Turn On") : qsTr("Bypass")
+                onTriggered: strip.doc.setMidiPluginBypass(strip.index, strip.menuMidi, !strip.midiPluginBypassed[strip.menuMidi])
+            }
+            StageMenu {
+                title: qsTr("Replace With")
+                InstrumentPickerMenu {
+                    title: qsTr("Instruments")
+                    pluginModel: strip.pluginModel
+                    onPicked: (pluginId, name) => strip.doc.replaceMidiPlugin(strip.index, strip.menuMidi, pluginId, name)
+                }
+                EffectPickerMenu {
+                    title: qsTr("Effects")
+                    pluginModel: strip.pluginModel
+                    onPicked: (pluginId, name) => strip.doc.replaceMidiPlugin(strip.index, strip.menuMidi, pluginId, name)
+                }
+            }
+            MenuSeparator { contentItem: Rectangle { implicitHeight: 1; color: Theme.stripBorder } }
+            StageMenuItem { text: qsTr("Remove MIDI FX"); onTriggered: strip.doc.removeMidiPlugin(strip.index, strip.menuMidi) }
+        }
+    }
+
+    Component {
+        id: addMidiMenuComponent
+        StageMenu {
+            InstrumentPickerMenu {
+                title: qsTr("Instruments")
+                pluginModel: strip.pluginModel
+                onPicked: (pluginId, name) => strip.doc.addMidiPlugin(strip.index, pluginId, name)
+            }
+            EffectPickerMenu {
+                title: qsTr("Effects")
+                pluginModel: strip.pluginModel
+                onPicked: (pluginId, name) => strip.doc.addMidiPlugin(strip.index, pluginId, name)
+            }
         }
     }
 
@@ -498,6 +560,50 @@ Rectangle {
                 }
                 ToolTip.visible: closeArea.containsMouse
                 ToolTip.text: qsTr("Remove this channel")
+            }
+        }
+
+        // Its MIDI FX (#132), MainStage's place for them: above the
+        // instrument, its keys going through them in order to it. Then one
+        // empty slot to add another (none for an audio input: no keys). A
+        // short strip (a 1080p screen's mixer) shows it only once it has
+        // some, so its fader keeps its room; the channel menu adds one there.
+        StripSection {
+            objectName: "midiFxSection"
+            Layout.fillWidth: true
+            visible: strip.inputLeft <= 0 && (!strip.compact || strip.midiPluginNames.length > 0)
+            label: strip.compact ? "" : qsTr("MIDI FX")
+            Repeater {
+                model: strip.midiPluginNames
+                delegate: EffectSlot {
+                    id: midiSlot
+                    required property int index
+                    required property string modelData
+                    objectName: "midiFxSlot"
+                    Layout.fillWidth: true
+                    implicitHeight: 20
+                    text: modelData
+                    bypassed: strip.midiPluginBypassed[index] === true
+                    onClicked: {
+                        strip.doc.selectedChannel = strip.index
+                        if (strip.effectWindows) strip.effectWindows.openMidi(strip.index, index, midiSlot.Window.window)
+                    }
+                    onPowerToggled: strip.doc.setMidiPluginBypass(strip.index, index, !bypassed)
+                    onMenuRequested: {
+                        strip.menuMidi = index
+                        strip.menu(midiMenuComponent).popup(midiSlot, 0, midiSlot.height)
+                    }
+                }
+            }
+            EffectSlot {
+                id: addMidiSlot
+                objectName: "addMidiFxSlot"
+                Layout.fillWidth: true
+                implicitHeight: 20
+                // (Four: a channel's most, core limits. A short strip: the channel menu adds one.)
+                visible: !strip.compact && strip.midiPluginNames.length < 4
+                text: ""
+                onClicked: strip.menu(addMidiMenuComponent).popup(addMidiSlot, 0, addMidiSlot.height)
             }
         }
 

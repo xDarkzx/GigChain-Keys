@@ -50,6 +50,14 @@ struct AudioBlock
     int frames = 0;
 };
 
+// What a MIDI FX plugin sent out in a block: how many events were copied,
+// and how many did not fit (left out, counted).
+struct MidiOutTaken
+{
+    std::size_t count = 0;
+    std::size_t dropped = 0;
+};
+
 // Something the render graph runs on the audio thread: an instrument (writes
 // `io` from MIDI) or an effect (processes `io` in place).
 //
@@ -80,6 +88,12 @@ public:
     // An effect that follows the notes played on its channel (the Sidechain
     // effect): its process() is given them. Other effects are given none.
     [[nodiscard]] virtual bool wantsNotes() const noexcept { return false; }
+    // A plugin that sends MIDI out (an arpeggiator, a strummer, a chord
+    // plugin), so it can be a channel's MIDI FX (#132). Others cannot.
+    [[nodiscard]] virtual bool sendsMidi() const noexcept { return false; }
+    // Audio thread, after process(): the MIDI it sent out in that block, in
+    // order, copied into `into` (what does not fit is left out and counted).
+    virtual MidiOutTaken takeMidiOut(std::span<MidiEvent> /*into*/) noexcept { return {}; }
 
 protected:
     INode() = default;

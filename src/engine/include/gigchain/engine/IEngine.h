@@ -189,6 +189,8 @@ public:
     // list) of a channel of the current patch. A switched-off effect is not
     // loaded, so it has no editor: that is an error saying so.
     virtual core::Result<std::unique_ptr<IPluginEditor>> createEffectEditor(const core::ChannelId& id, int effect) = 0;
+    // The same for MIDI FX `index` (its position in the channel's MIDI FX, #132).
+    virtual core::Result<std::unique_ptr<IPluginEditor>> createMidiPluginEditor(const core::ChannelId& id, int index) = 0;
 
     // The editor of any installed plugin, loaded on its own (not playing).
     // Used to take pictures of plugins. nullptr when it has no editor.

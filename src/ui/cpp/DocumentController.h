@@ -6,6 +6,7 @@
 #include "gigchain/core/Error.h"
 #include "gigchain/core/Model.h"
 #include "gigchain/core/Navigation.h"
+#include "gigchain/core/PluginSharing.h"
 #include "gigchain/core/SongMap.h"
 #include "gigchain/engine/EngineTypes.h"
 
@@ -285,6 +286,12 @@ public:
     Q_INVOKABLE bool removeEffect(int channel, int effect);
     // A bypassed effect stays in the chain but is not played.
     Q_INVOKABLE bool setEffectBypass(int channel, int effect, bool bypass);
+    // The channel's MIDI FX (#132): plugins its keys go through, in order,
+    // before its instrument. As its effects: one switched off passes the keys on.
+    Q_INVOKABLE bool addMidiPlugin(int channel, const QString& pluginId, const QString& name);
+    Q_INVOKABLE bool removeMidiPlugin(int channel, int index);
+    Q_INVOKABLE bool setMidiPluginBypass(int channel, int index, bool bypass);
+    Q_INVOKABLE bool replaceMidiPlugin(int channel, int index, const QString& pluginId, const QString& name);
     // Sharing an instrument between songs (MainStage's aliases): loaded once,
     // a change to it changes every song that plays it.
     // The instruments of the other songs: [{song, patch, channel, name, plugin, songName}], one per instrument.
@@ -527,6 +534,11 @@ private:
     void forgetRecent(const QString& path);
     void setDirty(bool dirty);
     [[nodiscard]] bool effectExists(int channel, int effect) const;
+    [[nodiscard]] bool midiPluginExists(int channel, int index) const;
+    // The settings the current sound's `place` slot `index` of `channel`
+    // plays with now go into its slot (before it is switched off: a plugin
+    // not played is not asked; a failure is said).
+    void keepSettingsOf(int channel, core::PluginUse::Place place, int index);
     void setFilePath(const QString& path);
     // The sound and strip the player is on, in the app's settings (not the
     // file) with the setlist's path, for restoreLastSession() (#131).

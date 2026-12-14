@@ -110,7 +110,11 @@ public:
                         continue;
                     }
                     auto& channel = patch.channels.at(static_cast<std::size_t>(use.channel));
-                    if (use.effect < 0 && channel.instrument) channel.instrument->state = "spy settings: " + channel.instrument->pluginId.toUtf8();
+                    const auto at = static_cast<std::size_t>(use.index);
+                    core::PluginSlot& slot = use.place == core::PluginUse::Place::Instrument ? *channel.instrument
+                                             : use.place == core::PluginUse::Place::Effect   ? channel.effects.at(at)
+                                                                                             : channel.midiPlugins.at(at);
+                    slot.state = "spy settings: " + slot.pluginId.toUtf8();
                 }
             }
         }
@@ -289,6 +293,12 @@ public:
     {
         effectEditorRequests.emplace_back(id.value(), effect);
         return core::fail(core::ErrorCode::InvalidData, QStringLiteral("Spy effects have no window"));
+    }
+    std::vector<std::pair<QString, int>> midiPluginEditorRequests;
+    core::Result<std::unique_ptr<engine::IPluginEditor>> createMidiPluginEditor(const core::ChannelId& id, int index) override
+    {
+        midiPluginEditorRequests.emplace_back(id.value(), index);
+        return core::fail(core::ErrorCode::InvalidData, QStringLiteral("Spy MIDI FX have no window"));
     }
     core::Result<std::unique_ptr<engine::IPluginEditor>> createEditorForPlugin(const QString& pluginId) override
     {

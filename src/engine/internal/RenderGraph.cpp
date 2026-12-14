@@ -63,10 +63,16 @@ ChannelStrip::ChannelStrip(StripSpec spec, int maxBlock)
       m_routed(static_cast<std::size_t>(kMaxStripEventsPerBlock)),
       m_midiEffects(spec.midiEffects),
       m_effected(spec.midiEffects.any() ? static_cast<std::size_t>(kMaxStripEventsPerBlock) : 0),
+      m_midiPlugins(std::move(spec.midiPlugins)),
       m_hardware(std::move(spec.hardware)),
       m_levels(spec.levels ? std::move(spec.levels) : std::make_shared<StripLevels>())
 {
     m_outputPair = std::max(spec.outputPair, 0);
+    if (!m_midiPlugins.empty()) { // (made here, never on the audio thread)
+        for (auto& out : m_midiPluginOut) out.resize(static_cast<std::size_t>(kMaxStripEventsPerBlock));
+        m_midiPluginLeft.resize(static_cast<std::size_t>(maxBlock));
+        m_midiPluginRight.resize(static_cast<std::size_t>(maxBlock));
+    }
     for (auto& now : m_mappedNow) now.store(-1.0F, std::memory_order_relaxed); // not known until refreshed
     refreshMappedValues();
     setVolumeDb(spec.volumeDb);
@@ -127,6 +133,7 @@ std::vector<const INode*> ChannelStrip::nodes() const
     std::vector<const INode*> all;
     if (m_instrument) all.push_back(m_instrument.get());
     std::ranges::transform(m_effects, std::back_inserter(all), [](const auto& effect) { return effect.get(); });
+    std::ranges::transform(m_midiPlugins, std::back_inserter(all), [](const auto& midi) { return midi.get(); });
     return all;
 }
 
@@ -160,6 +167,7 @@ CarryOver carryOver(const RenderGraph* previous, std::vector<StripSpec>& specs, 
     for (const StripSpec& spec : specs) {
         if (spec.instrument) playing.insert(spec.instrument.get());
         std::ranges::transform(spec.effects, std::inserter(playing, playing.end()), [](const auto& e) { return e.get(); });
+        std::ranges::transform(spec.midiPlugins, std::inserter(playing, playing.end()), [](const auto& m) { return m.get(); });
     }
     if (previous == nullptr) return carried;
 
@@ -180,11 +188,21 @@ CarryOver carryOver(const RenderGraph* previous, std::vector<StripSpec>& specs, 
     for (const auto* strips : {&previous->strips(), &previous->tails()}) {
         for (const auto& strip : *strips) {
             const std::vector<const INode*> nodes = strip->nodes();
-            const bool shared = std::ranges::any_of(nodes, [&playing](const INode* n) { return playing.contains(n); });
+            const auto playsOn = [&playing](const INode* n) { return playing.contains(n); };
+            // Its sound (its instrument or an effect) plays on in the new patch.
+            // (Its MIDI FX playing on make no sound of their own: its sound still rings out.)
+            const bool shared = (strip->instrument() != nullptr && playsOn(strip->instrument()))
+                                || std::ranges::any_of(strip->effects(), [&playsOn](const auto& e) { return playsOn(e.get()); });
             // A strip whose MIDI effects made notes (a chord's, an arpeggio's), going
-            // while its instrument plays on: its notes go too (its effects' state does
-            // not carry over, so nothing else would end them).
-            if (shared && strip->hasMidiEffects() && !nodes.empty()) carried.releasing.insert(nodes.front());
+            // while its instrument plays on: its notes go too, as nothing else would
+            // end them: the chord trigger's and arpeggiator's state does not carry
+            // over. A MIDI FX plugin's does (it is the plugin): the same ones
+            // playing the same instrument on keep its notes.
+            const bool sameMidiFx = std::ranges::any_of(specs, [&strip](const StripSpec& s) {
+                return s.instrument != nullptr && s.instrument.get() == strip->instrument() && s.midiPlugins == strip->midiPlugins();
+            });
+            const bool notesWouldHang = strip->hasBuiltInMidiEffects() || (!strip->midiPlugins().empty() && !sameMidiFx);
+            if (shared && notesWouldHang && !nodes.empty()) carried.releasing.insert(nodes.front());
             // The same for its hardware synth, when the new patch plays it (the new strip would never
             // end the chord this one sent; otherwise this one rings on as a tail and ends it itself).
             if (strip->hasMidiEffects() && strip->hardware() && hardwareUsed.contains(strip->hardware().get())) {
@@ -218,8 +236,12 @@ CarryOver carryOver(const RenderGraph* previous, std::vector<StripSpec>& specs, 
             // (unless the new patch plays that synth from the same channel: it ends them).
             const bool synthHeld = strip->holdsHardwareNotes() && !hardwareUsed.contains(strip->hardware().get());
             if (nodes.empty() && !synthHeld) continue;
+            // Its MIDI FX playing on in the new patch are the new strip's to play.
+            const bool midiFxGoOn = std::ranges::any_of(strip->midiPlugins(), [&playsOn](const auto& m) { return playsOn(m.get()); });
+            if (midiFxGoOn) strip->leaveMidiPlugins();
             carried.tails.push_back(strip);
-            carried.ringing.insert(nodes.begin(), nodes.end());
+            std::ranges::copy_if(nodes, std::inserter(carried.ringing, carried.ringing.end()),
+                                 [&](const INode* n) { return !midiFxGoOn || !std::ranges::any_of(strip->midiPlugins(), [n](const auto& m) { return m.get() == n; }); });
         }
     }
     return carried;
@@ -227,10 +249,26 @@ CarryOver carryOver(const RenderGraph* previous, std::vector<StripSpec>& specs, 
 
 std::span<const MidiEvent> ChannelStrip::effected(std::size_t count, int frames, const TimeInfo& time) noexcept
 {
-    const std::span<const MidiEvent> routed(m_routed.data(), count);
-    if (m_effected.empty()) return routed; // no MIDI effects
-    const std::size_t made = m_midiEffects.process(routed, m_effected, frames, time);
-    return {m_effected.data(), made};
+    std::span<const MidiEvent> heard(m_routed.data(), count);
+    if (!m_effected.empty()) heard = {m_effected.data(), m_midiEffects.process(heard, m_effected, frames, time)};
+    // Its MIDI FX plugins (#132), in order: each plays what the one before sent
+    // out (into the other buffer); their own sound is dropped.
+    std::size_t into = 0;
+    if (m_midiPluginsLeft.load(std::memory_order_relaxed)) return heard; // (they play in the new patch's strip)
+    for (const auto& plugin : m_midiPlugins) {
+        // Silence each time: never the one before's sound, nor its own from the
+        // last block (a plugin reading its input could play differently).
+        std::fill_n(m_midiPluginLeft.begin(), frames, 0.0F);
+        std::fill_n(m_midiPluginRight.begin(), frames, 0.0F);
+        plugin->process(heard, AudioBlock{.left = m_midiPluginLeft.data(), .right = m_midiPluginRight.data(), .frames = frames},
+                        time);
+        std::vector<MidiEvent>& out = m_midiPluginOut.at(into);
+        const MidiOutTaken taken = plugin->takeMidiOut(out);
+        if (taken.dropped > 0) m_droppedEvents.fetch_add(taken.dropped, std::memory_order_relaxed);
+        heard = {out.data(), std::min(taken.count, out.size())};
+        into = 1 - into;
+    }
+    return heard;
 }
 
 INode* ChannelStrip::mappingTarget(const ParameterMapping& m) const noexcept

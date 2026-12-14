@@ -115,6 +115,13 @@ private slots:
         QCOMPARE(roleData(model, 0, "effectBypassed").toList(), QVariantList{false});
         QVERIFY(m_doc->setEffectBypass(0, 0, true));
         QCOMPARE(roleData(model, 0, "effectBypassed").toList(), QVariantList{true});
+        // Its MIDI FX (#132), apart from its effects.
+        QVERIFY(roleData(model, 0, "midiPluginNames").toStringList().isEmpty());
+        QVERIFY(m_doc->addMidiPlugin(0, u"spy/Arp.vst3"_s, u"Spy Arp"_s));
+        QCOMPARE(roleData(model, 0, "midiPluginNames").toStringList(), QStringList{u"Spy Arp"_s});
+        QVERIFY(m_doc->setMidiPluginBypass(0, 0, true));
+        QCOMPARE(roleData(model, 0, "midiPluginBypassed").toList(), QVariantList{true});
+        QCOMPARE(roleData(model, 0, "effectNames").toStringList(), QStringList{u"Spy Reverb"_s});
         QVERIFY(m_doc->setChannelVolume(0, -3.0));
         QCOMPARE(roleData(model, 0, "volumeDb").toDouble(), -3.0);
 

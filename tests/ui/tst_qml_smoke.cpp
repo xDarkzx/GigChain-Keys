@@ -1899,6 +1899,41 @@ private slots:
         QVERIFY(list->property("interactive").toBool());
     }
 
+    // #132: a strip shows its MIDI FX above its instrument, each in its own
+    // slot, with an empty slot to add another until it has four; an audio
+    // input's strip (no keys) has none.
+    void aStripShowsItsMidiFx()
+    {
+        ui::DocumentController& doc = m_session->document();
+        QVERIFY(doc.addChannel(u"fake.grand-piano"_s, u"Grand Piano"_s));
+        QVERIFY(doc.addMidiPlugin(0, u"fake.reverb"_s, u"Strummer"_s));
+        settle();
+        QQuickItem* piano = strip(0);
+        QVERIFY(piano != nullptr);
+        const auto* section = findItem(piano, u"midiFxSection"_s);
+        QVERIFY(section != nullptr && section->isVisible());
+        // A short strip shows no empty slot (its fader keeps the room): the channel menu adds one.
+        const bool roomForAnother = !piano->property("compact").toBool();
+        const QList<QQuickItem*> midiFx = findAll(piano, u"midiFxSlot"_s);
+        QCOMPARE(midiFx.size(), 1);
+        QCOMPARE(midiFx.front()->property("text").toString(), u"Strummer"_s);
+        const auto* instrument = findItem(piano, u"instrumentSlot"_s);
+        QVERIFY(instrument != nullptr && midiFx.front()->mapToScene({0, 0}).y() < instrument->mapToScene({0, 0}).y()); // above the instrument
+        const auto* add = findItem(piano, u"addMidiFxSlot"_s);
+        QVERIFY(add != nullptr);
+        QCOMPARE(add->isVisible(), roomForAnother);
+        for (int i = 0; i < 3; ++i) QVERIFY(doc.addMidiPlugin(0, u"fake.reverb"_s, u"Arp"_s));
+        settle();
+        QVERIFY(!add->isVisible()); // four: no room for another
+
+        QVERIFY(doc.addInputChannel(1, 0));
+        settle();
+        QQuickItem* input = strip(1);
+        QVERIFY(input != nullptr);
+        const auto* none = findItem(input, u"midiFxSection"_s);
+        QVERIFY(none != nullptr && !none->isVisible());
+    }
+
     void addingAChannelShowsAStrip()
     {
         QVERIFY(m_session->document().addChannel(u"fake.grand-piano"_s, u"Grand Piano"_s));

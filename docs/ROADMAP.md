@@ -242,3 +242,28 @@ beta. Four pieces:
   usbipd could pass one through); a Linux desktop tester would check them.
 - Plugin artwork (`PlugIn.ico`) is a Windows folder icon; Linux and macOS
   plugins carry theirs differently or not at all.
+
+## 8. Auto Keys: the app plays when you can't
+
+For a keyboard player who also sings, or a singer with no keyboard player:
+the app plays the keys part through the song.
+
+**Decided:**
+- The app plays, not an AI: the song's chords from its chart, voiced with
+  two hands as Practice plays them, on the beat, along the song's sections
+  and tempo. It works offline, and nothing on the network can make it miss
+  a beat.
+- Two modes. **Take over:** it plays the song until it ends (or is stopped
+  or paused). **Cover me:** it comes in when the player stops for a bar and
+  drops out when they play again.
+- A button in Perform, a pedal, and MCP tools to switch it on and off,
+  choose the mode, and play, pause, stop or skip to the next part, so an AI
+  can steer it.
+- Later: it plays the player's own part where it has one. That needs the
+  part recorded against the song's bars (History records by time), whenever
+  the song is played at its tempo.
+
+**Open:**
+- Styles beyond the Practice voicing (pads held, piano comping, arpeggio),
+  and whether an AI may choose them or send its own part for a section, the
+  app playing on if the AI goes quiet.

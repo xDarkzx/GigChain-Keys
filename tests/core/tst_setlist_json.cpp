@@ -25,6 +25,11 @@ Setlist richSetlist()
                                   .shareId = QStringLiteral("5f0c-shared-piano")};
     piano.effects.push_back(
         PluginSlot{.pluginId = QStringLiteral("fake.eq"), .displayName = QStringLiteral("Channel EQ"), .bypass = true, .state = {}});
+    // Its MIDI FX (#132), in order: the keys go through the strummer, then the arpeggiator.
+    piano.midiPlugins.push_back(PluginSlot{.pluginId = QStringLiteral("fake.strummer"), .displayName = QStringLiteral("Strummer"),
+                                           .bypass = false, .state = QByteArray("strum down")});
+    piano.midiPlugins.push_back(
+        PluginSlot{.pluginId = QStringLiteral("fake.arp"), .displayName = QStringLiteral("Arpeggiator"), .bypass = true, .state = {}});
     piano.volumeDb = -6.5;
     piano.keyLow = 21;
     piano.keyHigh = 59;
@@ -227,6 +232,33 @@ private slots:
     {
         const QJsonObject root = richJson();
         QCOMPARE(root.value(u"formatVersion").toInt(), kSetlistFormatVersion);
+    }
+
+    // #132: a setlist with MIDI FX says so with its format version, so an
+    // older app refuses it (said) rather than open it and lose them when it
+    // is saved again; one without MIDI FX is written as before and still
+    // opens there. Too many is refused, said where.
+    void onlyASetlistWithMidiFxNeedsTheNewFormat()
+    {
+        QCOMPARE(richJson().value(u"formatVersion").toInt(), kSetlistFormatVersion);
+        Setlist plain;
+        plain.songs.push_back(makeSong(u"Plain"_s));
+        plain.songs.front().patches.front().channels.push_back(makeChannel(u"Piano"_s));
+        const QByteArray json = toJson(plain);
+        QCOMPARE(QJsonDocument::fromJson(json).object().value(u"formatVersion").toInt(), kSetlistFormatWithoutMidiFx);
+        QVERIFY(kSetlistFormatWithoutMidiFx < kSetlistFormatVersion);
+        QVERIFY(!json.contains("midiPlugins"));
+        const auto parsed = fromJson(json);
+        QVERIFY2(parsed.has_value(), parsed ? "" : qPrintable(parsed.error().message));
+        QVERIFY(parsed->songs.at(0).patches.at(0).channels.at(0).midiPlugins.empty());
+
+        QJsonArray many;
+        for (int i = 0; i <= limits::kMaxMidiPluginsPerChannel; ++i) {
+            many.append(QJsonObject{{u"pluginId"_s, u"fake.arp"_s}, {u"displayName"_s, u"Arp"_s}, {u"bypass"_s, false}});
+        }
+        const auto tooMany = fromJson(withFirstChannelField(u"midiPlugins"_s, many));
+        QVERIFY(!tooMany);
+        QVERIFY2(tooMany.error().message.contains(u"midiPlugins"_s), qPrintable(tooMany.error().message));
     }
 
     void filesWithoutPanLoadCentred()

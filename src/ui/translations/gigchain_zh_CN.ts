@@ -435,6 +435,10 @@
         <translation>添加效果器</translation>
     </message>
     <message>
+        <source>Add MIDI FX</source>
+        <translation>添加 MIDI FX</translation>
+    </message>
+    <message>
         <source>Replace Instrument</source>
         <translation>替换乐器</translation>
     </message>
@@ -459,12 +463,29 @@
         <translation>移除效果器</translation>
     </message>
     <message>
+        <source>Instruments</source>
+        <translation>乐器</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>效果器</translation>
+    </message>
+    <message>
+        <source>Remove MIDI FX</source>
+        <translation>移除 MIDI FX</translation>
+    </message>
+    <message>
         <source>Drag to move this channel</source>
         <translation>拖动以移动此通道</translation>
     </message>
     <message>
         <source>Remove this channel</source>
         <translation>移除此通道</translation>
+    </message>
+    <message>
+        <source>MIDI FX</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>MIDI FX</translation>
     </message>
     <message>
         <source>INPUT</source>
@@ -1188,6 +1209,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>%1 拒绝启用它的 MIDI 输入</translation>
     </message>
     <message>
+        <source>%1 refused to activate its MIDI output</source>
+        <translation>%1 拒绝启用其 MIDI 输出</translation>
+    </message>
+    <message>
         <source>%1 does not support %2 Hz / %3-sample blocks</source>
         <translation>%1 不支持 %2 Hz / %3 采样的块</translation>
     </message>
@@ -1548,6 +1573,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>MIDI 输入已断开：%1</translation>
     </message>
     <message>
+        <source>%1 sends no MIDI, so it cannot be a MIDI FX: %2 plays its keys as they come</source>
+        <translation>%1 不发送 MIDI，所以不能作为 MIDI FX：%2 会按原样演奏你的琴键</translation>
+    </message>
+    <message>
         <source>The MIDI clock to %1 stopped: the output stopped working</source>
         <translation>发往 %1 的 MIDI 时钟停止了：输出不再工作</translation>
     </message>
@@ -1566,6 +1595,10 @@ Put a chord in [brackets] right before the word it changes on.</source>
     <message>
         <source>%1 is not loaded (see the message about why)</source>
         <translation>%1 没有加载（原因见相关消息）</translation>
+    </message>
+    <message>
+        <source>That MIDI FX is no longer in this patch</source>
+        <translation>那个 MIDI FX 已经不在这个音色里了</translation>
     </message>
     <message>
         <source>The settings of %1 could not be saved: %2</source>
@@ -5699,6 +5732,10 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>That effect does not exist</source>
         <translation>这个效果器不存在</translation>
+    </message>
+    <message>
+        <source>That MIDI FX does not exist</source>
+        <translation>该 MIDI FX 不存在</translation>
     </message>
     <message>
         <source>A channel cannot be set to ignore &quot;%1&quot;</source>
