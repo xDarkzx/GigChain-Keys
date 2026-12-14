@@ -8,6 +8,17 @@ Downloads for every version are on the
 
 ## [Unreleased]
 
+### Fixed
+
+- Two copies of one plugin on a strip or a bus (two reverbs set apart):
+  removing or switching off the first no longer makes the second play the
+  first one's settings, which a save then kept (#137).
+- Touch screens: a finger on an effect's or MIDI FX's slot opens the plugin
+  and never switches it off by its small power dot; switch it off from the
+  slot's menu (hold a finger on it). The mouse keeps the dot (#138).
+- The keyboard zone dialog is wide enough for the arpeggiator's lists:
+  nothing is cut off at its right edge.
+
 ## [0.15.0] - 2026-12-14 (alpha)
 
 ### Added

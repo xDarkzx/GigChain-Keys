@@ -1899,6 +1899,39 @@ private slots:
         QVERIFY(list->property("interactive").toBool());
     }
 
+    // #138: a finger on an effect's or MIDI FX's slot opens the plugin and
+    // never switches it off, even on the power dot (a 16 px target a
+    // fingertip covers); the mouse keeps the dot, and a finger switches it
+    // off from the slot's menu.
+    void aFingerOnASlotNeverSwitchesThePluginOff()
+    {
+        ui::DocumentController& doc = m_session->document();
+        QVERIFY(doc.addChannel(u"fake.grand-piano"_s, u"Grand Piano"_s));
+        QVERIFY(doc.addEffect(0, u"fake.reverb"_s, u"Reverb"_s));
+        QVERIFY(doc.addMidiPlugin(0, u"fake.reverb"_s, u"Strummer"_s));
+        settle();
+        for (const QString& name : {u"effectSlot"_s, u"midiFxSlot"_s}) {
+            const bool midi = name == u"midiFxSlot"_s;
+            const auto bypassed = [&doc, midi] {
+                const core::Channel& channel = doc.currentPatch()->channels.at(0);
+                return midi ? channel.midiPlugins.at(0).bypass : channel.effects.at(0).bypass;
+            };
+            QQuickItem* slot = findItem(strip(0), name);
+            QVERIFY2(slot != nullptr, qPrintable(name));
+            const QPoint dot = slot->mapToScene(QPointF(9, slot->height() / 2)).toPoint(); // the power dot's middle
+            QTest::touchEvent(window(), m_finger).press(0, dot);
+            QTest::qWait(30);
+            QTest::touchEvent(window(), m_finger).release(0, dot);
+            settle();
+            QVERIFY2(!bypassed(), qPrintable(name + u": a finger on the dot switched it off"_s));
+            QTest::mouseClick(window(), Qt::LeftButton, {}, dot);
+            settle();
+            QVERIFY2(bypassed(), qPrintable(name + u": the mouse on the dot did not switch it off"_s));
+            QVERIFY(midi ? doc.setMidiPluginBypass(0, 0, false) : doc.setEffectBypass(0, 0, false));
+            settle();
+        }
+    }
+
     // #132: a strip shows its MIDI FX above its instrument, each in its own
     // slot, with an empty slot to add another until it has four; an audio
     // input's strip (no keys) has none.
@@ -2177,6 +2210,28 @@ Window {
         settle();
         QCOMPARE(doc.currentPatch()->channels.at(0).keyboard, u"Keystation 61 MK3"_s);
         QTRY_COMPARE(keyboard->property("displayText").toString(), u"Keystation 61 MK3 (not connected: plays from every keyboard)"_s);
+        {
+            // Every control is inside the dialog's box: none drawn past its edge, cut off (the arpeggiator's octaves).
+            auto* box = zone->property("background").value<QQuickItem*>();
+            QVERIFY(box != nullptr);
+            const QRectF inside = box->mapRectToScene(QRectF(0, 0, box->width(), box->height()));
+            // (The dialog's own items, those a Repeater made included: findChild does not see those.)
+            const std::function<QQuickItem*(QQuickItem*, const QString&)> visual = [&visual](QQuickItem* from, const QString& name) -> QQuickItem* {
+                if (from->objectName() == name) return from;
+                for (QQuickItem* child : from->childItems()) {
+                    if (QQuickItem* found = visual(child, name)) return found;
+                }
+                return nullptr;
+            };
+            for (const QString& name : {u"arpOctavesBox"_s, u"arpRateBox"_s, u"setZoneByPlaying"_s, u"takes_modWheel"_s, u"takes_aftertouch"_s}) {
+                QQuickItem* control = visual(box->parentItem(), name);
+                QVERIFY2(control != nullptr, qPrintable(name));
+                if (!control->isVisible()) continue;
+                const QRectF drawn = control->mapRectToScene(QRectF(0, 0, control->width(), control->height()));
+                QVERIFY2(inside.contains(drawn), qPrintable(u"%1 at %2..%3 is outside the dialog's %4..%5"_s.arg(name).arg(drawn.left()).arg(drawn.right())
+                                                                .arg(inside.left()).arg(inside.right())));
+            }
+        }
         shoot(u"zone-dialog"_s);
         QVERIFY(QMetaObject::invokeMethod(zone, "close"));
         settle();

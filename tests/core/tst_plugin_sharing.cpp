@@ -177,6 +177,67 @@ private slots:
         QVERIFY(instanceRenames(withBoth, removed).empty());
     }
 
+    // #137: two copies of one plugin on a strip (two reverbs, set apart).
+    // Removing or switching off the first never hands the second the first
+    // one's instance, in this sound or in the song's others; a copy added
+    // later gets an instance of its own; and two slots given the same tag in
+    // one sound (a group added twice) are still two instances.
+    void removingOrSwitchingOffOneCopyKeepsTheOthersInstance()
+    {
+        const auto reverb = [](const QByteArray& state) {
+            return PluginSlot{.pluginId = u"plugins/Reverb.vst3"_s, .displayName = u"Reverb"_s, .bypass = false, .state = state};
+        };
+        const auto effectKey = [](const Song& song, std::size_t patch, int index) {
+            const std::vector<PluginUse> uses = pluginUses(song.id, song.patches.at(patch));
+            const auto found = std::ranges::find_if(uses, [index](const PluginUse& use) {
+                return use.place == PluginUse::Place::Effect && use.index == index;
+            });
+            return found != uses.end() ? found->key : QString();
+        };
+        Setlist setlist;
+        setlist.songs = {songWith(u"Ballad"_s, {piano()})};
+        Song& song = setlist.songs.at(0);
+        song.patches.front().channels.at(0).effects = {reverb("hall"), reverb("plate")};
+        song.patches.push_back(song.patches.front()); // a second sound: the song's plugins shared
+        // An older setlist (no tags) plays the instances it always did.
+        QCOMPARE(effectKey(song, 0, 0), song.id.value() + u"|fx|plugins/Reverb.vst3#0"_s);
+        QCOMPARE(effectKey(song, 0, 1), song.id.value() + u"|fx|plugins/Reverb.vst3#1"_s);
+        tagInstances(setlist);
+        const QString hall = effectKey(song, 0, 0);
+        const QString plate = effectKey(song, 0, 1);
+        QCOMPARE(hall, song.id.value() + u"|fx|plugins/Reverb.vst3#0"_s); // (tagging changes no key)
+        QCOMPARE(plate, song.id.value() + u"|fx|plugins/Reverb.vst3#1"_s);
+        QCOMPARE(effectKey(song, 1, 1), plate); // the other sound shares it
+
+        Setlist off = setlist;
+        off.songs.at(0).patches.at(0).channels.at(0).effects.at(0).bypass = true;
+        tagInstances(off);
+        QCOMPARE(effectKey(off.songs.at(0), 0, 1), plate); // switched off: the plate keeps its own
+        QCOMPARE(effectKey(off.songs.at(0), 1, 1), plate);
+
+        Setlist removed = setlist;
+        auto& effects = removed.songs.at(0).patches.at(0).channels.at(0).effects;
+        effects.erase(effects.begin());
+        tagInstances(removed);
+        QCOMPARE(effectKey(removed.songs.at(0), 0, 0), plate); // removed: the plate keeps its own
+        QCOMPARE(effectKey(removed.songs.at(0), 1, 1), plate);
+        effects.push_back(reverb("room")); // a copy added later: not the plate's
+        tagInstances(removed);
+        QCOMPARE(effectKey(removed.songs.at(0), 0, 0), plate);
+        QVERIFY(effectKey(removed.songs.at(0), 0, 1) != plate);
+
+        Setlist twice = setlist; // the same tags twice in one sound: still two instances each
+        auto& doubled = twice.songs.at(0).patches.at(0).channels.at(0).effects;
+        doubled.push_back(doubled.at(0));
+        doubled.push_back(doubled.at(1));
+        tagInstances(twice);
+        QSet<QString> keys;
+        for (int e = 0; e < 4; ++e) keys.insert(effectKey(twice.songs.at(0), 0, e));
+        QCOMPARE(keys.size(), 4);
+        QCOMPARE(effectKey(twice.songs.at(0), 0, 0), hall); // the first ones keep theirs
+        QCOMPARE(effectKey(twice.songs.at(0), 0, 1), plate);
+    }
+
     // #132: a channel's MIDI FX are played in order after its instrument
     // and effects, each its own instance: the same plugin as MIDI FX and as
     // the instrument (or an effect) is never one instance. A bypassed one is

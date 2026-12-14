@@ -74,6 +74,7 @@ private:
     [[nodiscard]] QString settingsKey() const; // where its effects are kept
     void playInEngine();                       // the engine plays the effects as they are now
     std::vector<QString> storeStates();        // the effects' settings into m_effects (problems returned)
+    void tagInstances();                       // each effect's instance tag stored (#137)
     // After the list changed: the engine plays it, it is saved.
     void commit();
 

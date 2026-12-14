@@ -23,8 +23,8 @@ Setlist richSetlist()
                                   .bypass = false,
                                   .state = QByteArray("GCS1\x00\x01\xff binary sound settings", 30), // opaque to core
                                   .shareId = QStringLiteral("5f0c-shared-piano")};
-    piano.effects.push_back(
-        PluginSlot{.pluginId = QStringLiteral("fake.eq"), .displayName = QStringLiteral("Channel EQ"), .bypass = true, .state = {}});
+    piano.effects.push_back(PluginSlot{.pluginId = QStringLiteral("fake.eq"), .displayName = QStringLiteral("Channel EQ"), .bypass = true,
+                                       .state = {}, .instance = QStringLiteral("1")}); // (its song's second EQ, #137)
     // Its MIDI FX (#132), in order: the keys go through the strummer, then the arpeggiator.
     piano.midiPlugins.push_back(PluginSlot{.pluginId = QStringLiteral("fake.strummer"), .displayName = QStringLiteral("Strummer"),
                                            .bypass = false, .state = QByteArray("strum down")});
@@ -188,9 +188,20 @@ private slots:
         QVERIFY(instrument->state.isEmpty()); // the plugin's defaults
         QVERIFY(instrument->shareId.isEmpty()); // its song's own (older files too)
         QVERIFY(instrument->classId.isEmpty()); // older files: not known
+        QVERIFY(instrument->instance.isEmpty()); // older files: given one on opening (#137)
         // Written only when set, and a wrong type is refused.
         QVERIFY(!toJson(*parsed).contains("shareId"));
         QVERIFY(!toJson(*parsed).contains("classId"));
+        const QJsonObject written = QJsonDocument::fromJson(toJson(*parsed))
+                                        .object().value(u"songs"_s).toArray().at(0).toObject()
+                                        .value(u"patches"_s).toArray().at(0).toObject()
+                                        .value(u"channels"_s).toArray().at(0).toObject()
+                                        .value(u"instrument"_s).toObject();
+        QCOMPARE(written.value(u"pluginId"_s).toString(), u"fake.piano"_s); // (the instrument it read)
+        QVERIFY(!written.contains(u"instance"_s));
+        QJsonObject wrongInstance = slot;
+        wrongInstance.insert(u"instance"_s, 7);
+        QVERIFY(!fromJson(withFirstChannelField(u"instrument"_s, wrongInstance)).has_value());
         QJsonObject wrongClass = slot;
         wrongClass.insert(u"classId"_s, 7);
         QVERIFY(!fromJson(withFirstChannelField(u"instrument"_s, wrongClass)).has_value());

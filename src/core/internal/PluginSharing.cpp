@@ -44,18 +44,84 @@ void eachPlayingSlot(PatchT& patch, Visit visit)
     }
 }
 
+// Every slot of the patch, switched off ones too (they keep their instance
+// tag, so switching one off moves no other's), in the order eachPlayingSlot
+// plays them.
+template <typename PatchT, typename Visit>
+void eachSlot(PatchT& patch, Visit visit)
+{
+    for (std::size_t c = 0; c < patch.channels.size(); ++c) {
+        auto& channel = patch.channels.at(c);
+        if (channel.instrument) visit(static_cast<int>(c), Place::Instrument, -1, *channel.instrument);
+        for (std::size_t e = 0; e < channel.effects.size(); ++e) visit(static_cast<int>(c), Place::Effect, static_cast<int>(e), channel.effects.at(e));
+        for (std::size_t m = 0; m < channel.midiPlugins.size(); ++m) {
+            visit(static_cast<int>(c), Place::MidiFx, static_cast<int>(m), channel.midiPlugins.at(m));
+        }
+    }
+}
+
+// A slot's key before its instance tag: its song's (or its share id's), its role and its plugin.
+QString keyBase(const SongId& song, Place place, const PluginSlot& slot)
+{
+    const QString role = roleOf(place);
+    return slot.shareId.isEmpty() ? song.value() + u'|' + role + u'|' + slot.pluginId
+                                  : u"shared|"_s + slot.shareId + u'|' + role + u'|' + slot.pluginId;
+}
+
+// Each slot of the patch (eachSlot's order) with its instance tag.
+std::vector<QString> patchTags(const SongId& song, const Patch& patch)
+{
+    std::vector<QString> groups;
+    std::vector<const PluginSlot*> members;
+    eachSlot(patch, [&](int, Place place, int, const PluginSlot& slot) {
+        groups.push_back(keyBase(song, place, slot));
+        members.push_back(&slot);
+    });
+    return instanceTags(groups, members);
+}
+
 } // namespace
+
+std::vector<QString> instanceTags(const std::vector<QString>& groups, const std::vector<const PluginSlot*>& members)
+{
+    std::vector<QString> tags(members.size());
+    std::map<QString, std::set<QString>> held; // group -> the tags its slots hold
+    for (std::size_t i = 0; i < members.size(); ++i) { // first, each slot's own (the first to hold one keeps it)
+        const QString& own = members.at(i)->instance;
+        if (!own.isEmpty() && held[groups.at(i)].insert(own).second) tags.at(i) = own;
+    }
+    for (std::size_t i = 0; i < members.size(); ++i) { // then those without: the smallest number not held
+        if (!tags.at(i).isEmpty()) continue;
+        std::set<QString>& taken = held[groups.at(i)];
+        int n = 0;
+        while (taken.contains(QString::number(n))) ++n;
+        tags.at(i) = QString::number(n);
+        taken.insert(tags.at(i));
+    }
+    return tags;
+}
+
+void tagInstances(Setlist& setlist)
+{
+    for (Song& song : setlist.songs) {
+        for (Patch& patch : song.patches) {
+            const std::vector<QString> tags = patchTags(song.id, patch);
+            std::size_t i = 0;
+            eachSlot(patch, [&](int, Place, int, PluginSlot& slot) { slot.instance = tags.at(i++); });
+        }
+    }
+}
 
 std::vector<PluginUse> pluginUses(const SongId& song, const Patch& patch)
 {
+    const std::vector<QString> tags = patchTags(song, patch);
     std::vector<PluginUse> uses;
-    std::map<QString, int> counted; // key without its number -> how many this patch used so far
-    eachPlayingSlot(patch, [&](int channel, Place place, int index, const PluginSlot& slot) {
-        const QString role = roleOf(place);
-        const QString base = slot.shareId.isEmpty() ? song.value() + u'|' + role + u'|' + slot.pluginId
-                                                    : u"shared|"_s + slot.shareId + u'|' + role + u'|' + slot.pluginId;
+    std::size_t i = 0;
+    eachSlot(patch, [&](int channel, Place place, int index, const PluginSlot& slot) {
+        const QString& tag = tags.at(i++);
+        if (place != Place::Instrument && slot.bypass) return; // switched off: not played, no instance
         uses.push_back(PluginUse{.channel = channel, .place = place, .index = index, .slot = &slot,
-                                 .key = base + u'#' + QString::number(counted[base]++)});
+                                 .key = keyBase(song, place, slot) + u'#' + tag});
     });
     return uses;
 }

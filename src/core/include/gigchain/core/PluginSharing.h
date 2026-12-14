@@ -34,8 +34,20 @@ struct PluginUse
 
 // The patch's playing slots in order (each channel's instrument, then its
 // effects, then its MIDI FX; a bypassed effect or MIDI FX is not played and
-// has no instance).
+// has no instance). Each slot's key ends in its instance tag (#137), so
+// another copy removed or switched off changes no other slot's key.
 [[nodiscard]] std::vector<PluginUse> pluginUses(const SongId& song, const Patch& patch);
+
+// Each slot's instance tag among slots of one group (a key's part before its
+// tag: the same plugin in the same role): its own tag, unless one before it in
+// the list holds that tag already (a group added twice), or it has none; those
+// take the smallest number not held. An older setlist (no tags) gets "0", "1"...
+// in order: the instances it always played. `groups` and `members` match by index.
+[[nodiscard]] std::vector<QString> instanceTags(const std::vector<QString>& groups, const std::vector<const PluginSlot*>& members);
+
+// Stores every slot's instance tag (instanceTags), so the tags stay as they
+// are when another copy is removed or switched off. After every edit.
+void tagInstances(Setlist& setlist);
 
 // The songs (by index, in order) that play the instance with this key.
 [[nodiscard]] std::vector<int> songsUsing(const Setlist& setlist, const QString& key);

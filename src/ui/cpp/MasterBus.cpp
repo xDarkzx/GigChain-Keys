@@ -5,6 +5,7 @@
 
 #include "gigchain/core/Limits.h"
 #include "gigchain/core/Checks.h"
+#include "gigchain/core/PluginSharing.h"
 #include "gigchain/engine/IEngine.h"
 
 #include <QLoggingCategory>
@@ -107,11 +108,13 @@ void MasterBus::load()
         core::PluginSlot slot{.pluginId = map.value(u"pluginId"_s).toString(),
                               .displayName = map.value(u"displayName"_s).toString(),
                               .bypass = map.value(u"bypass"_s).toBool(),
-                              .state = map.value(u"state"_s).toByteArray()};
+                              .state = map.value(u"state"_s).toByteArray(),
+                              .instance = map.value(u"instance"_s).toString()};
         // Settings are a file too: anything unusable is skipped and said.
         if (slot.pluginId.isEmpty() || slot.pluginId.size() > core::limits::kMaxPluginIdLength
             || slot.displayName.size() > core::limits::kMaxNameLength
             || slot.state.size() > core::limits::kMaxPluginStateBytes
+            || slot.instance.size() > core::limits::kMaxIdLength
             || static_cast<int>(m_effects.size()) >= core::limits::kMaxEffectsPerChannel) {
             qCWarning(lcUi).noquote() << "Skipped an unusable" << busName() << "effect in the settings:" << slot.displayName;
             m_document.reportMessage(tr("A saved %1 effect could not be used and was left out (see the log)").arg(busName()),
@@ -120,6 +123,7 @@ void MasterBus::load()
         }
         m_effects.push_back(std::move(slot));
     }
+    tagInstances(); // (older settings have none: they get the instances they always played)
     playInEngine();
     m_edited = false;
     qCInfo(lcUi).noquote() << "Effects on the" << busName() << "bus:" << effectNames().join(u", "_s);
@@ -195,10 +199,25 @@ bool MasterBus::openEffect(int effect, QWindow* owner)
 
 void MasterBus::commit()
 {
+    tagInstances();
     playInEngine();
     m_windows.sweepBus(m_bus, m_effects);
     save();
     emit effectsChanged();
+}
+
+void MasterBus::tagInstances()
+{
+    // Each effect keeps the instance it plays now (#137): the engine keys
+    // them by these tags, so the next copy switched off or removed moves no other.
+    std::vector<QString> groups;
+    std::vector<const core::PluginSlot*> members;
+    for (const core::PluginSlot& slot : m_effects) {
+        groups.push_back(slot.pluginId);
+        members.push_back(&slot);
+    }
+    const std::vector<QString> tags = core::instanceTags(groups, members);
+    for (std::size_t i = 0; i < m_effects.size(); ++i) m_effects.at(i).instance = tags.at(i);
 }
 
 void MasterBus::save()
@@ -212,7 +231,8 @@ void MasterBus::save()
         list << QVariantMap{{u"pluginId"_s, slot.pluginId},
                             {u"displayName"_s, slot.displayName},
                             {u"bypass"_s, slot.bypass},
-                            {u"state"_s, slot.state}};
+                            {u"state"_s, slot.state},
+                            {u"instance"_s, slot.instance}};
     }
     m_settings.setValue(settingsKey(), list);
     m_settings.sync();
