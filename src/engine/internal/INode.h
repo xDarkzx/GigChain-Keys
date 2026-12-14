@@ -28,6 +28,11 @@ struct TimeInfo
     double barStartPpq = 0.0;    // where the current bar started, in quarter notes
     int timeSigNumerator = 4;
     int timeSigDenominator = 4;
+    // What a plugin is told: the song playing. False for a strip outside its
+    // song section (or ringing out after its sound): its plugins hear the
+    // song stopped, so a sequencer following the clock stops (#133). The
+    // tempo and position above still hold.
+    bool playing = true;
 
     // Quarter notes per bar (4 in 4/4, 3 in 3/4, 3 in 6/8).
     [[nodiscard]] double quartersPerBar() const

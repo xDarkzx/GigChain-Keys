@@ -6,6 +6,8 @@ add_library(gigchain_core STATIC
     include/gigchain/core/Validation.h
     include/gigchain/core/SetlistJson.h
     include/gigchain/core/SetlistFile.h
+    include/gigchain/core/ChannelGroups.h
+    internal/ChannelGroups.cpp
     include/gigchain/core/Navigation.h
     include/gigchain/core/Editing.h
     include/gigchain/core/FileLog.h

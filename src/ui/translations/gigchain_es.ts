@@ -340,6 +340,10 @@
         <translation>Renombrar…</translation>
     </message>
     <message>
+        <source>Save as group…</source>
+        <translation>Guardar como grupo…</translation>
+    </message>
+    <message>
         <source>Unmute</source>
         <translation>Quitar silencio</translation>
     </message>
@@ -2648,6 +2652,18 @@ Pon un acorde entre [corchetes] justo antes de la palabra en la que cambia.</tra
         <translation>Instrumento</translation>
     </message>
     <message>
+        <source>Group</source>
+        <translation>Grupo</translation>
+    </message>
+    <message>
+        <source>No groups yet: right-click an instrument and choose Save as group…</source>
+        <translation>Aún no hay grupos: haz clic derecho en un instrumento y elige Guardar como grupo…</translation>
+    </message>
+    <message>
+        <source>Remove a group</source>
+        <translation>Quitar un grupo</translation>
+    </message>
+    <message>
         <source>Audio input</source>
         <translation>Entrada de audio</translation>
     </message>
@@ -3393,6 +3409,37 @@ Escríbelos o pégalos en la pestaña Chart.</translation>
     </message>
 </context>
 <context>
+    <name>SaveGroupDialog</name>
+    <message>
+        <source>Save as group</source>
+        <translation>Guardar como grupo</translation>
+    </message>
+    <message>
+        <source>Keeps these instruments together, as they sound now, to add to any song: click Group at the end of the mixer.</source>
+        <translation>Mantiene juntos estos instrumentos, tal como suenan ahora, para añadirlos a cualquier canción: haz clic en Grupo al final del mezclador.</translation>
+    </message>
+    <message>
+        <source>Name (Strings, say)</source>
+        <translation>Nombre (Cuerdas, por ejemplo)</translation>
+    </message>
+    <message>
+        <source>Replaces the group %1</source>
+        <translation>Reemplaza el grupo %1</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>Reemplazar</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Guardar</translation>
+    </message>
+</context>
+<context>
     <name>SawStackPanel</name>
     <message>
         <source>THE STACK</source>
@@ -3664,6 +3711,10 @@ Escríbelos o pégalos en la pestaña Chart.</translation>
     <message>
         <source>…and go straight into Perform</source>
         <translation>…e ir directo a En vivo</translation>
+    </message>
+    <message>
+        <source>…on the song and instrument I was on</source>
+        <translation>…en la canción y el instrumento en que estaba</translation>
     </message>
     <message>
         <source>Language</source>
@@ -5643,6 +5694,46 @@ Escríbelos o pégalos en la pestaña Chart.</translation>
     <message>
         <source>%1 is too large for a chart</source>
         <translation>%1 es demasiado grande para un chart</translation>
+    </message>
+    <message>
+        <source>%1 holds more than %2 groups of instruments: only the first %2 are listed</source>
+        <translation>%1 tiene más de %2 grupos de instrumentos: solo se muestran los primeros %2</translation>
+    </message>
+    <message>
+        <source>A group of instruments needs a name</source>
+        <translation>Un grupo de instrumentos necesita un nombre</translation>
+    </message>
+    <message>
+        <source>Pick the instruments to keep in the group %1</source>
+        <translation>Elige los instrumentos que quieres guardar en el grupo %1</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: instrument %2 is not one of this sound&apos;s (or is picked twice)</source>
+        <translation>El grupo %1 no se guardó: el instrumento %2 no es de este sonido (o está elegido dos veces)</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: %2</source>
+        <translation>El grupo %1 no se guardó: %2</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: the folder %2 could not be made</source>
+        <translation>El grupo %1 no se guardó: no se pudo crear la carpeta %2</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: the library already holds %2 groups, the most it lists. Remove one first</source>
+        <translation>El grupo %1 no se guardó: la biblioteca ya tiene %2 grupos, el máximo que muestra. Quita uno primero</translation>
+    </message>
+    <message>
+        <source>Saved the group %1: add it to any sound with Group at the end of the mixer</source>
+        <translation>Grupo %1 guardado: añádelo a cualquier sonido con Grupo al final del mezclador</translation>
+    </message>
+    <message>
+        <source>There is no group of instruments called %1 (any more)</source>
+        <translation>No hay (ya) ningún grupo de instrumentos llamado %1</translation>
+    </message>
+    <message>
+        <source>The group %1 could not be taken out of the library: %2</source>
+        <translation>No se pudo quitar el grupo %1 de la biblioteca: %2</translation>
     </message>
     <message>
         <source>That instrument does not exist</source>

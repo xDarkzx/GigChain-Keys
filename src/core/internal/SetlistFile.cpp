@@ -43,11 +43,21 @@ Result<void> saveSetlistFile(const Setlist& setlist, const QString& path)
 {
     if (auto valid = validate(setlist); !valid) return valid;
 
+    // Larger than this would not open again (loadSetlistFile): the file on
+    // disk is kept as it was.
+    constexpr qint64 kMegabyte = 1024LL * 1024;
+    const QByteArray bytes = toJson(setlist);
+    if (bytes.size() > limits::kMaxFileBytes) {
+        return fail(ErrorCode::FileTooLarge,
+                    u"Could not save %1: it would be %2 MB, more than the %3 MB a setlist can be (the plugins' settings are too large together)"_s
+                        .arg(path)
+                        .arg(bytes.size() / kMegabyte)
+                        .arg(limits::kMaxFileBytes / kMegabyte));
+    }
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly)) {
         return fail(ErrorCode::FileWriteFailed, u"Could not save %1: %2"_s.arg(path, file.errorString()));
     }
-    const QByteArray bytes = toJson(setlist);
     if (file.write(bytes) != bytes.size()) {
         file.cancelWriting();
         return fail(ErrorCode::FileWriteFailed, u"Could not save %1: %2"_s.arg(path, file.errorString()));

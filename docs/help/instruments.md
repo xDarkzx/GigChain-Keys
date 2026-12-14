@@ -285,6 +285,24 @@ in every one of those songs. To change it for this song alone, click **Own
 copy for this song**; the song then gets a copy of its own (it loads a
 second one, so it uses more memory). **Undo** shares it again.
 
+## Groups of instruments
+
+Some instruments go together in many songs: violins, violas, cellos and
+basses, say. Save them as a group once and add them anywhere.
+
+- **Save a group:** right-click one of the sound's instruments and choose
+  **Save as group…**. Every instrument of the sound is ticked: untick the
+  ones to leave out, name the group and click **Save**. It keeps each
+  instrument as it sounds now: its preset and settings, its effects, its
+  part of the keyboard and its levels.
+- **Add a group:** click **Group** after the last channel and pick it. Its
+  instruments are added to the sound as instruments of their own, so a
+  change you make to them here changes only this sound. **Undo** takes the
+  whole group back out.
+- Groups are kept with the app, not in the setlist, so every setlist can use
+  them. Saving with a name you already used replaces that group. To delete
+  one, click **Group** and choose **Remove a group**.
+
 ## Two instruments at once
 
 Add a second channel and both play together: a piano with strings under it,
@@ -295,7 +313,8 @@ to how hard you play (a layer), see [Splits, layers and knobs](splits-layers-kno
 
 Each channel strip, top to bottom:
 
-- **Colour tag and name** (hover for **✕**, which removes the channel).
+- **Colour tag and name** (hover for **✕**, which removes the channel; on a
+  touch screen, tap the strip and the **✕** stays until you choose another).
 - **The instrument slot:** click to open its window.
 - **Effect slots:** click the empty slot to **Add Effect** (a reverb, a
   delay, an EQ…). Effects run top to bottom. Click an effect to open its own
@@ -304,7 +323,8 @@ Each channel strip, top to bottom:
 - **Pan**, the **volume fader** and the **meter**.
 - **Mute** and **Solo**.
 
-**Right-click anywhere on the strip** for the channel menu: **Keyboard Zone…**,
+**Right-click anywhere on the strip** (on a touch screen, hold a finger on
+it) for the channel menu: **Keyboard Zone…**,
 **Knobs…**, **Play Audio Input**, **Replace Instrument**, **Remove Channel**.
 
 ## Putting the strips in your order

@@ -348,6 +348,10 @@
         <translation>नाम बदलें…</translation>
     </message>
     <message>
+        <source>Save as group…</source>
+        <translation>Group के रूप में सहेजें…</translation>
+    </message>
+    <message>
         <source>Unmute</source>
         <translation>आवाज़ चालू करें</translation>
     </message>
@@ -2717,6 +2721,19 @@ Chord को [brackets] में ठीक उस शब्द से पहल
         <translation>Instrument</translation>
     </message>
     <message>
+        <source>Group</source>
+        <translatorcomment>same</translatorcomment>
+        <translation>Group</translation>
+    </message>
+    <message>
+        <source>No groups yet: right-click an instrument and choose Save as group…</source>
+        <translation>अभी कोई group नहीं: किसी instrument पर right-click करें और Group के रूप में सहेजें… चुनें</translation>
+    </message>
+    <message>
+        <source>Remove a group</source>
+        <translation>कोई group हटाएँ</translation>
+    </message>
+    <message>
         <source>Audio input</source>
         <translatorcomment>same</translatorcomment>
         <translation>Audio input</translation>
@@ -3493,6 +3510,37 @@ Type or paste them in the Chart tab.</source>
     </message>
 </context>
 <context>
+    <name>SaveGroupDialog</name>
+    <message>
+        <source>Save as group</source>
+        <translation>Group के रूप में सहेजें</translation>
+    </message>
+    <message>
+        <source>Keeps these instruments together, as they sound now, to add to any song: click Group at the end of the mixer.</source>
+        <translation>इन instruments को, जैसे वे अभी बजते हैं, एक साथ रखता है ताकि इन्हें किसी भी गाने में जोड़ा जा सके: Mixer के आख़िर में Group पर क्लिक करें।</translation>
+    </message>
+    <message>
+        <source>Name (Strings, say)</source>
+        <translation>नाम (जैसे Strings)</translation>
+    </message>
+    <message>
+        <source>Replaces the group %1</source>
+        <translation>Group %1 की जगह लेगा</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>जगह लें</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>सहेजें</translation>
+    </message>
+</context>
+<context>
     <name>SawStackPanel</name>
     <message>
         <source>THE STACK</source>
@@ -3771,6 +3819,10 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>…and go straight into Perform</source>
         <translation>…और सीधे Perform में</translation>
+    </message>
+    <message>
+        <source>…on the song and instrument I was on</source>
+        <translation>…उसी गाने और इंस्ट्रूमेंट पर जहाँ मैं था</translation>
     </message>
     <message>
         <source>Language</source>
@@ -5820,6 +5872,46 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>%1 is too large for a chart</source>
         <translation>%1 chart के लिए बहुत बड़ा है</translation>
+    </message>
+    <message>
+        <source>%1 holds more than %2 groups of instruments: only the first %2 are listed</source>
+        <translation>%1 में %2 से ज़्यादा instrument groups हैं: सिर्फ़ पहले %2 दिखाए गए हैं</translation>
+    </message>
+    <message>
+        <source>A group of instruments needs a name</source>
+        <translation>Instruments के group को एक नाम चाहिए</translation>
+    </message>
+    <message>
+        <source>Pick the instruments to keep in the group %1</source>
+        <translation>Group %1 में रखने के लिए instruments चुनें</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: instrument %2 is not one of this sound&apos;s (or is picked twice)</source>
+        <translation>Group %1 सहेजा नहीं गया: instrument %2 इस sound का नहीं है (या दो बार चुना गया है)</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: %2</source>
+        <translation>Group %1 सहेजा नहीं गया: %2</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: the folder %2 could not be made</source>
+        <translation>Group %1 सहेजा नहीं गया: folder %2 नहीं बन सका</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: the library already holds %2 groups, the most it lists. Remove one first</source>
+        <translation>Group %1 सहेजा नहीं गया: library में पहले से %2 groups हैं, जितने यह दिखा सकती है। पहले एक हटाएँ</translation>
+    </message>
+    <message>
+        <source>Saved the group %1: add it to any sound with Group at the end of the mixer</source>
+        <translation>Group %1 सहेजा गया: Mixer के आख़िर में Group से इसे किसी भी sound में जोड़ें</translation>
+    </message>
+    <message>
+        <source>There is no group of instruments called %1 (any more)</source>
+        <translation>%1 नाम का कोई instrument group (अब) नहीं है</translation>
+    </message>
+    <message>
+        <source>The group %1 could not be taken out of the library: %2</source>
+        <translation>Group %1 library से हटाया नहीं जा सका: %2</translation>
     </message>
     <message>
         <source>That instrument does not exist</source>

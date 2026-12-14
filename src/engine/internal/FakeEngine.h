@@ -41,6 +41,7 @@ public:
     [[nodiscard]] QStringList blockedPlugins() const override { return {}; }
     void unblockPlugin(const QString&) override {}
     std::vector<QString> storePluginStates(core::Setlist&) override { return {}; } // demo plugins have no settings
+    std::vector<QString> storePluginStatesOf(core::Setlist&, const std::set<QString>&) override { return {}; }
     bool takePluginEdits() override { return false; }
     [[nodiscard]] std::size_t loadedPluginCount() const override { return 0; }
     [[nodiscard]] std::vector<PluginInfo> availablePlugins() const override;

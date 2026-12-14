@@ -18,6 +18,9 @@ Item {
     required property DocumentController doc
     property PluginListModel pluginModel: null // for + on PARTS: an instrument added (null: no +)
     property int renaming: -1                  // the sound whose name is being typed (-1: none)
+    // A finger held on a button opens its menu, as a right-click (#120). Not on
+    // stage: a pad held a little long there still switches the sound.
+    property bool holdOpensMenu: true
 
     function renameAt(index) { renaming = index }
 
@@ -137,9 +140,20 @@ Item {
                 button.pressed()
             }
             onDoubleClicked: (event) => { if (event.button === Qt.LeftButton && button.isSound && !bar.assigning) button.renameRequested() }
+            // A finger held: the menu, and the press is then not also a click.
+            // A mouse, or nothing to show: the click goes on as ever.
+            LongPress { id: finger }
+            onPressAndHold: (event) => {
+                if (!finger.pressed || !bar.holdOpensMenu || !(button.isSound || button.assigned !== "")) {
+                    event.accepted = false
+                    return
+                }
+                buttonMenu.popup()
+            }
         }
         StageMenu {
             id: buttonMenu
+            objectName: "panelButtonMenu"
             StageMenuItem { text: qsTr("Rename…"); visible: button.isSound; height: visible ? implicitHeight : 0; onTriggered: button.renameRequested() }
             StageMenuItem { text: qsTr("Duplicate"); visible: button.isSound; height: visible ? implicitHeight : 0; onTriggered: button.duplicateRequested() }
             StageMenuItem { text: qsTr("Delete"); visible: button.isSound; height: visible ? implicitHeight : 0; onTriggered: button.deleteRequested() }

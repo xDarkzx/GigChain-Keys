@@ -1,5 +1,6 @@
 #pragma once
 
+#include "gigchain/core/PluginSharing.h"
 #include "gigchain/engine/IEngine.h"
 #include "gigchain/engine/IPluginEditor.h"
 
@@ -7,6 +8,7 @@
 #include <array>
 #include <map>
 #include <optional>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -93,6 +95,27 @@ public:
     void panic() override { ++panics; }
     int storeCount = 0;
     std::vector<QString> storeProblems;
+    // Plugins (by id) whose settings cannot be read when asked for by key.
+    std::set<QString> brokenPlugins;
+    std::vector<QString> storePluginStatesOf(core::Setlist& setlist, const std::set<QString>& keys) override
+    {
+        ++storeCount;
+        std::vector<QString> problems;
+        for (auto& song : setlist.songs) {
+            for (auto& patch : song.patches) {
+                for (const core::PluginUse& use : core::pluginUses(song.id, patch)) {
+                    if (!keys.contains(use.key)) continue;
+                    if (brokenPlugins.contains(use.slot->pluginId)) {
+                        problems.push_back(QStringLiteral("The settings of %1 could not be saved: busy").arg(use.slot->displayName));
+                        continue;
+                    }
+                    auto& channel = patch.channels.at(static_cast<std::size_t>(use.channel));
+                    if (use.effect < 0 && channel.instrument) channel.instrument->state = "spy settings: " + channel.instrument->pluginId.toUtf8();
+                }
+            }
+        }
+        return problems;
+    }
     std::vector<QString> storePluginStates(core::Setlist& setlist) override
     {
         ++storeCount;

@@ -131,6 +131,11 @@ Rectangle {
                                     bar.insertAt = group.index
                                     insertMenu.popup()
                                 }
+                                // Held (a finger has no right button, #120): the same.
+                                onLongPressed: {
+                                    bar.insertAt = group.index
+                                    insertMenu.popup()
+                                }
                             }
                             ToolTip.visible: arrowHover.hovered
                             ToolTip.delay: 500
@@ -151,6 +156,9 @@ Rectangle {
                                 acceptedButtons: Qt.RightButton
                                 onTapped: partMenu.popup(partButton, 0, partButton.height)
                             }
+                            // Held (a finger has no right button, #120): its menu, and the
+                            // press is then not also a click; a finger that slides drags it.
+                            onPressAndHold: partMenu.popup(partButton, 0, partButton.height)
                             // Dragged along the bar: moved where it is let go.
                             DragHandler {
                                 target: null
@@ -167,6 +175,7 @@ Rectangle {
                             }
                             StageMenu {
                                 id: partMenu
+                                objectName: "flowPartMenu"
                                 StageMenuItem {
                                     objectName: "flowOnceMore"
                                     text: qsTr("Play it once more (×%1)").arg(group.modelData.count + 1)

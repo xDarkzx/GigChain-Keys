@@ -101,6 +101,30 @@ private slots:
         QCOMPARE(readAll(path), before);
     }
 
+    // Each plugin's settings are within their limit, but together the file
+    // would be larger than one that opens: refused, the file kept as it was.
+    void aSaveTooLargeToOpenIsRefused()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath(u"gig.gigchain.json"_s);
+        QVERIFY(saveSetlistFile(sample(), path).has_value());
+        const QByteArray before = readAll(path);
+
+        Setlist big = sample();
+        Patch sound = makePatch(u"Big"_s);
+        for (int i = 0; i < 4; ++i) {
+            Channel channel = makeChannel(u"Pad %1"_s.arg(i + 1));
+            channel.instrument = PluginSlot{.pluginId = u"C:/Pad.vst3"_s, .displayName = u"Pad"_s,
+                                            .state = QByteArray(13LL * 1024 * 1024, static_cast<char>('a' + i))};
+            sound.channels.push_back(std::move(channel));
+        }
+        big.songs.front().patches = {std::move(sound)};
+        const auto saved = saveSetlistFile(big, path);
+        QVERIFY(!saved);
+        QVERIFY2(saved.error().code == ErrorCode::FileTooLarge, qPrintable(saved.error().message));
+        QCOMPARE(readAll(path), before);
+    }
+
     void saveIntoMissingFolderFails()
     {
         QTemporaryDir dir;

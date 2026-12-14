@@ -9,6 +9,7 @@
 #include "gigchain/core/SongMap.h"
 #include "gigchain/engine/EngineTypes.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <QObject>
 #include <QVariantList>
@@ -18,7 +19,9 @@
 #include <QtQml/qqmlregistration.h>
 
 #include <functional>
+#include <map>
 #include <optional>
+#include <set>
 
 class QSettings;
 
@@ -262,6 +265,18 @@ public:
 
     // Channels of the current patch
     Q_INVOKABLE bool addChannel(const QString& pluginId, const QString& name);
+    // Groups of instruments (#127), kept in the app's library for every
+    // setlist: the current sound's strips at `channels` (indexes) saved as
+    // `name` with their plugins' settings as they play now (the same name in
+    // any case replaces it); added to the current sound as strips of its own
+    // (one undo step); listed by name; taken out of the library. A failure
+    // is said and logged, the library left as it was.
+    Q_INVOKABLE bool saveInstrumentGroup(const QString& name, const QVariantList& channels);
+    Q_INVOKABLE bool addInstrumentGroup(const QString& name);
+    // (A file there that cannot be read is said once, the rest still listed.)
+    Q_INVOKABLE QStringList instrumentGroups();
+    Q_INVOKABLE bool removeInstrumentGroup(const QString& name);
+    [[nodiscard]] static QString instrumentGroupsFolder();
     Q_INVOKABLE bool removeChannel(int channel);
     // Moves a strip so it ends at `to` (dragged in the mixer, #94): the
     // chosen strip stays chosen and every strip keeps its own plugins.
@@ -335,6 +350,9 @@ public:
     // The song's backing track: `file` is copied into the setlist's folder
     // (the setlist must be saved first); an empty url removes it.
     [[nodiscard]] QString songBackingTrack() const;
+    // Any song's (empty: none, or no such song): a song's menu opened
+    // without choosing the song.
+    [[nodiscard]] Q_INVOKABLE QString songBackingTrackOf(int song) const;
     Q_INVOKABLE bool setSongBackingTrack(int song, const QUrl& file);
     // Its stems: each file copied into the setlist's folder as the track is;
     // a level, mute or output change plays at once (nothing read again).
@@ -434,6 +452,9 @@ public:
     Q_INVOKABLE void restoreLastSession();
     // The Settings choice restoreLastSession() follows (bool, default false).
     [[nodiscard]] static QString reopenLastSetlistKey();
+    // ... and whether it then goes to the song, sound and strip the player
+    // was on in that setlist (bool, default true, #131).
+    [[nodiscard]] static QString resumePlaceKey();
 
     // Autosave (Settings > General, MainStage's): every `minutes` (0: never)
     // a setlist that has a file and unsaved changes is saved, but never while
@@ -507,6 +528,9 @@ private:
     void setDirty(bool dirty);
     [[nodiscard]] bool effectExists(int channel, int effect) const;
     void setFilePath(const QString& path);
+    // The sound and strip the player is on, in the app's settings (not the
+    // file) with the setlist's path, for restoreLastSession() (#131).
+    void rememberPlace();
     // The current song's tempo, time signature and backing track, to the engine.
     void applyCurrentSongToEngine();
     void applyStemsToEngine(); // the current song's stems
@@ -565,6 +589,20 @@ private:
     QSettings& m_settings;
     core::Setlist m_setlist;
     bool m_hasSetlist = false;
+    std::set<QString> m_groupProblemsSaid; // library files said unreadable (once each)
+    // The library's group names, by file, while the file is unchanged (a
+    // group can hold large plugin settings: read once, not per menu).
+    struct GroupName
+    {
+        QDateTime modified;
+        qint64 size = 0;
+        QString name;
+    };
+    std::map<QString, GroupName> m_groupNames;
+    // The groups' files now -> their names (an unreadable one said once).
+    [[nodiscard]] std::map<QString, QString> groupLibrary();
+    // The file of the group called `name` (any case); "" none.
+    [[nodiscard]] QString groupFileOf(const QString& name);
     // Above 0: edits are not recorded one by one; the whole (a paste: the
     // chart, the song's name, key, tempo, time) becomes one undo step when
     // it ends (OneUndoStep).

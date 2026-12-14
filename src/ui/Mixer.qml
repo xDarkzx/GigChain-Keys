@@ -222,6 +222,7 @@ Rectangle {
             delegate: ChannelStrip {
                 id: channelStrip
                 onKeysWanted: strips.forceActiveFocus()
+                onSaveGroupWanted: saveGroupDialog.begin()
                 lifted: strips.dragFrom === channelStrip.index
                 // Held while the strips scroll on past its place: kept, not
                 // culled (its grip must see the release, or the drag never ends).
@@ -250,7 +251,7 @@ Rectangle {
                     objectName: "addInstrumentChannel"
                     x: 4
                     width: Theme.stripWidth
-                    height: parent.height - newInputSlot.height - 4
+                    height: parent.height - newGroupSlot.height - newInputSlot.height - 8
                     text: ""
                     onClicked: {
                         newChannelPicker.shared = mixer.doc.otherSongsInstruments() // as the setlist is now
@@ -269,6 +270,63 @@ Rectangle {
                     pluginModel: mixer.pluginModel
                     onPicked: (pluginId, name) => mixer.doc.addChannel(pluginId, name)
                     onPickedShared: (song, patch, channel) => mixer.doc.addSharedChannel(song, patch, channel)
+                }
+                // Add a saved group of instruments (#127: strings, say), each
+                // as it was saved, as strips of this sound's own.
+                EffectSlot {
+                    id: newGroupSlot
+                    objectName: "addGroupChannels"
+                    x: 4
+                    y: newInputSlot.y - height - 4
+                    width: Theme.stripWidth
+                    height: 44
+                    text: "" // the empty-slot look, as the instrument slot above
+                    onClicked: newGroupMenu.popup(newGroupSlot, 0, 0)
+                    Text {
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: 12
+                        text: qsTr("Group")
+                        color: Theme.textDim
+                        font.pixelSize: Theme.smallFontSize
+                    }
+                }
+                StageMenu {
+                    id: newGroupMenu
+                    objectName: "addGroupMenu"
+                    property var names: [] // the library's, read as the menu opens
+                    onAboutToShow: newGroupMenu.names = mixer.doc.instrumentGroups()
+                    Instantiator {
+                        model: newGroupMenu.names
+                        delegate: StageMenuItem {
+                            required property string modelData
+                            objectName: "groupToAdd"
+                            text: modelData
+                            onTriggered: mixer.doc.addInstrumentGroup(modelData)
+                        }
+                        onObjectAdded: (i, object) => newGroupMenu.insertItem(i, object)
+                        onObjectRemoved: (i, object) => newGroupMenu.removeItem(object)
+                    }
+                    StageMenuItem {
+                        visible: newGroupMenu.names.length === 0
+                        text: qsTr("No groups yet: right-click an instrument and choose Save as group…")
+                        enabled: false
+                    }
+                    StageMenu {
+                        id: removeGroupMenu
+                        title: qsTr("Remove a group")
+                        enabled: newGroupMenu.names.length > 0
+                        Instantiator {
+                            model: newGroupMenu.names
+                            delegate: StageMenuItem {
+                                required property string modelData
+                                objectName: "groupToRemove"
+                                text: modelData
+                                onTriggered: mixer.doc.removeInstrumentGroup(modelData)
+                            }
+                            onObjectAdded: (i, object) => removeGroupMenu.insertItem(i, object)
+                            onObjectRemoved: (i, object) => removeGroupMenu.removeItem(object)
+                        }
+                    }
                 }
                 // Add a channel playing an audio input (a mic, a guitar).
                 EffectSlot {
@@ -562,6 +620,8 @@ Rectangle {
                         acceptedButtons: Qt.RightButton
                         onClicked: (mouse) => masterKnobMenu.popup(mouse.x, mouse.y) // (where it was clicked)
                     }
+                    // A finger held still on it (no right button on a touch screen, #120).
+                    LongPress { onHeld: (at) => masterKnobMenu.popup(at.x, at.y) }
                     KnobLearnMenu {
                         id: masterKnobMenu
                         objectName: "masterKnobMenu"
@@ -610,5 +670,13 @@ Rectangle {
             }
         }
         }
+    }
+
+    // A strip's Save as group… (#127): this sound's instruments to the library.
+    SaveGroupDialog {
+        id: saveGroupDialog
+        objectName: "saveGroupDialog"
+        doc: mixer.doc
+        channelModel: mixer.channelModel
     }
 }

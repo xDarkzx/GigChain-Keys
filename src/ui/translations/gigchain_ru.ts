@@ -339,6 +339,10 @@
         <translation>Переименовать…</translation>
     </message>
     <message>
+        <source>Save as group…</source>
+        <translation>Сохранить как группу…</translation>
+    </message>
+    <message>
         <source>Unmute</source>
         <translation>Включить звук</translation>
     </message>
@@ -2641,6 +2645,18 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>Инструмент</translation>
     </message>
     <message>
+        <source>Group</source>
+        <translation>Группа</translation>
+    </message>
+    <message>
+        <source>No groups yet: right-click an instrument and choose Save as group…</source>
+        <translation>Групп пока нет: щёлкните правой кнопкой по инструменту и выберите «Сохранить как группу…»</translation>
+    </message>
+    <message>
+        <source>Remove a group</source>
+        <translation>Удалить группу</translation>
+    </message>
+    <message>
         <source>Audio input</source>
         <translation>Аудиовход</translation>
     </message>
@@ -3382,6 +3398,37 @@ Type or paste them in the Chart tab.</source>
     </message>
 </context>
 <context>
+    <name>SaveGroupDialog</name>
+    <message>
+        <source>Save as group</source>
+        <translation>Сохранить как группу</translation>
+    </message>
+    <message>
+        <source>Keeps these instruments together, as they sound now, to add to any song: click Group at the end of the mixer.</source>
+        <translation>Сохраняет эти инструменты вместе, так, как они звучат сейчас, чтобы добавлять их в любую песню: нажмите «Группа» в конце микшера.</translation>
+    </message>
+    <message>
+        <source>Name (Strings, say)</source>
+        <translation>Название (например, Струнные)</translation>
+    </message>
+    <message>
+        <source>Replaces the group %1</source>
+        <translation>Заменит группу %1</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>Заменить</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Сохранить</translation>
+    </message>
+</context>
+<context>
     <name>SawStackPanel</name>
     <message>
         <source>THE STACK</source>
@@ -3647,6 +3694,10 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>…and go straight into Perform</source>
         <translation>…и сразу в режим «Сцена»</translation>
+    </message>
+    <message>
+        <source>…on the song and instrument I was on</source>
+        <translation>…на той песне и инструменте, где я был</translation>
     </message>
     <message>
         <source>Language</source>
@@ -5606,6 +5657,46 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>%1 is too large for a chart</source>
         <translation>%1 слишком велик для листа</translation>
+    </message>
+    <message>
+        <source>%1 holds more than %2 groups of instruments: only the first %2 are listed</source>
+        <translation>В %1 больше %2 групп инструментов: показаны только первые %2</translation>
+    </message>
+    <message>
+        <source>A group of instruments needs a name</source>
+        <translation>У группы инструментов должно быть название</translation>
+    </message>
+    <message>
+        <source>Pick the instruments to keep in the group %1</source>
+        <translation>Выберите инструменты для группы %1</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: instrument %2 is not one of this sound&apos;s (or is picked twice)</source>
+        <translation>Группа %1 не сохранена: инструмента %2 нет в этом звуке (или он выбран дважды)</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: %2</source>
+        <translation>Группа %1 не сохранена: %2</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: the folder %2 could not be made</source>
+        <translation>Группа %1 не сохранена: не удалось создать папку %2</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: the library already holds %2 groups, the most it lists. Remove one first</source>
+        <translation>Группа %1 не сохранена: в библиотеке уже %2 групп, больше она не показывает. Сначала удалите одну</translation>
+    </message>
+    <message>
+        <source>Saved the group %1: add it to any sound with Group at the end of the mixer</source>
+        <translation>Группа %1 сохранена: добавляйте её в любой звук кнопкой «Группа» в конце микшера</translation>
+    </message>
+    <message>
+        <source>There is no group of instruments called %1 (any more)</source>
+        <translation>Группы инструментов с названием %1 (больше) нет</translation>
+    </message>
+    <message>
+        <source>The group %1 could not be taken out of the library: %2</source>
+        <translation>Не удалось убрать группу %1 из библиотеки: %2</translation>
     </message>
     <message>
         <source>That instrument does not exist</source>
