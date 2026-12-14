@@ -147,6 +147,14 @@ public:
     [[nodiscard]] int outputPair() const noexcept { return m_outputPair; } // StripSpec::outputPair
     // Whether something of its own makes notes from its keys (a chord, an arpeggio, a MIDI FX plugin).
     [[nodiscard]] bool hasMidiEffects() const noexcept { return !m_effected.empty() || !m_midiPlugins.empty(); }
+    // Whether its own chord trigger or arpeggiator makes notes (their state
+    // is not carried into a new graph; a MIDI FX plugin's is, in the plugin).
+    [[nodiscard]] bool hasBuiltInMidiEffects() const noexcept { return !m_effected.empty(); }
+    [[nodiscard]] const std::vector<std::shared_ptr<INode>>& midiPlugins() const noexcept { return m_midiPlugins; }
+    // Main thread, as it becomes a tail whose MIDI FX play on in the new
+    // patch's strips: it no longer plays them (a plugin played twice a block
+    // would play out of time). Its instrument rings out on what it was sent.
+    void leaveMidiPlugins() noexcept { m_midiPluginsLeft.store(true, std::memory_order_relaxed); }
     [[nodiscard]] const RouteSettings& route() const noexcept { return m_route; }
     // The hardware synth it plays (null: none), and whether a note it sent there is still held.
     [[nodiscard]] const std::shared_ptr<HardwareOut>& hardware() const noexcept { return m_hardware; }
@@ -210,6 +218,7 @@ private:
     MidiEffects m_midiEffects;
     std::vector<MidiEvent> m_effected; // m_routed through the MIDI effects (only when it has some)
     std::vector<std::shared_ptr<INode>> m_midiPlugins; // StripSpec::midiPlugins
+    std::atomic<bool> m_midiPluginsLeft{false};         // leaveMidiPlugins()
     // Only with MIDI FX plugins: what each sends out (two, each plugin
     // reading the one the last wrote), and where their own sound goes (dropped).
     std::array<std::vector<MidiEvent>, 2> m_midiPluginOut;

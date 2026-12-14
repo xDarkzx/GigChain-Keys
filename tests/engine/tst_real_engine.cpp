@@ -747,6 +747,7 @@ private slots:
 
         auto editor = engine.createMidiPluginEditor(keys.id, 0);
         QVERIFY2(editor.has_value(), editor ? "" : qPrintable(editor.error().message));
+        QVERIFY(*editor != nullptr); // (an empty one would be "no editor")
         const auto off = engine.createMidiPluginEditor(keys.id, 1);
         QVERIFY(!off);
         QVERIFY2(off.error().message.contains(u"switched off"_s), qPrintable(off.error().message));

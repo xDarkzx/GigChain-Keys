@@ -110,7 +110,11 @@ public:
                         continue;
                     }
                     auto& channel = patch.channels.at(static_cast<std::size_t>(use.channel));
-                    if (use.place == core::PluginUse::Place::Instrument && channel.instrument) channel.instrument->state = "spy settings: " + channel.instrument->pluginId.toUtf8();
+                    const auto at = static_cast<std::size_t>(use.index);
+                    core::PluginSlot& slot = use.place == core::PluginUse::Place::Instrument ? *channel.instrument
+                                             : use.place == core::PluginUse::Place::Effect   ? channel.effects.at(at)
+                                                                                             : channel.midiPlugins.at(at);
+                    slot.state = "spy settings: " + slot.pluginId.toUtf8();
                 }
             }
         }

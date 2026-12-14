@@ -113,6 +113,20 @@ private slots:
         QVERIFY(!midiFromVst3(expression).has_value());
     }
 
+    // #132: a MIDI FX sending more in a block than its list holds: what did
+    // not fit is counted (the strip warns of lost notes), never only refused.
+    void aFullMidiOutListCountsWhatItRefuses()
+    {
+        CountingEventList list{2};
+        Steinberg::Vst::Event note{.type = Steinberg::Vst::Event::kNoteOnEvent};
+        for (int i = 0; i < 3; ++i) (void)list.addEvent(note);
+        QCOMPARE(list.getEventCount(), 2);
+        QCOMPARE(list.refused(), 1);
+        list.clear(); // (each block)
+        QCOMPARE(list.getEventCount(), 0);
+        QCOMPARE(list.refused(), 0);
+    }
+
     // #132: an instrument sends no MIDI, so it cannot be a MIDI FX (and gives none).
     void anInstrumentSendsNoMidi()
     {

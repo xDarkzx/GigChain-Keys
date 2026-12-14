@@ -6,6 +6,7 @@
 #include "gigchain/core/Error.h"
 #include "gigchain/core/Model.h"
 #include "gigchain/core/Navigation.h"
+#include "gigchain/core/PluginSharing.h"
 #include "gigchain/core/SongMap.h"
 #include "gigchain/engine/EngineTypes.h"
 
@@ -534,6 +535,10 @@ private:
     void setDirty(bool dirty);
     [[nodiscard]] bool effectExists(int channel, int effect) const;
     [[nodiscard]] bool midiPluginExists(int channel, int index) const;
+    // The settings the current sound's `place` slot `index` of `channel`
+    // plays with now go into its slot (before it is switched off: a plugin
+    // not played is not asked; a failure is said).
+    void keepSettingsOf(int channel, core::PluginUse::Place place, int index);
     void setFilePath(const QString& path);
     // The sound and strip the player is on, in the app's settings (not the
     // file) with the setlist's path, for restoreLastSession() (#131).

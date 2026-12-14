@@ -1347,11 +1347,26 @@ int DocumentController::selectedInstrumentSongs() const
     return selected != uses.end() ? static_cast<int>(core::songsUsing(m_setlist, selected->key).size()) : 0;
 }
 
+void DocumentController::keepSettingsOf(int channel, core::PluginUse::Place place, int index)
+{
+    const core::Patch* patch = currentPatch();
+    const core::Song* song = currentSong();
+    if (patch == nullptr || song == nullptr) return;
+    std::set<QString> keys;
+    for (const core::PluginUse& use : core::pluginUses(song->id, *patch)) {
+        if (use.channel == channel && use.place == place && use.index == index) keys.insert(use.key);
+    }
+    if (keys.empty()) return; // switched off already: its slot has what it had
+    const std::vector<QString> problems = m_engine.storePluginStatesOf(m_setlist, keys); // each logged
+    if (!problems.empty()) reportMessage(problems.back(), Notifications::Warning);
+}
+
 bool DocumentController::setEffectBypass(int channel, int effect, bool bypass)
 {
     if (!effectExists(channel, effect)) {
         return report(core::Error{core::ErrorCode::OutOfRange, tr("That effect does not exist")});
     }
+    if (bypass) keepSettingsOf(channel, core::PluginUse::Place::Effect, effect);
     auto r = core::updateChannel(m_setlist, m_cursor, channel, [effect, bypass](core::Channel& c) {
         c.effects.at(static_cast<std::size_t>(effect)).bypass = bypass;
     });
@@ -1381,6 +1396,7 @@ bool DocumentController::setMidiPluginBypass(int channel, int index, bool bypass
     if (!midiPluginExists(channel, index)) {
         return report(core::Error{core::ErrorCode::OutOfRange, tr("That MIDI FX does not exist")});
     }
+    if (bypass) keepSettingsOf(channel, core::PluginUse::Place::MidiFx, index);
     auto r = core::updateChannel(m_setlist, m_cursor, channel, [index, bypass](core::Channel& c) {
         c.midiPlugins.at(static_cast<std::size_t>(index)).bypass = bypass;
     });

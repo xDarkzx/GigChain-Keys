@@ -267,7 +267,7 @@ struct Vst3Node::Impl
     Vst::EventList events{2 * kMaxStripEventsPerBlock};
     // What it sends out, when it has a MIDI output (a MIDI FX, #132).
     bool midiOut = false;
-    Vst::EventList outputEvents{kMaxStripEventsPerBlock};
+    CountingEventList outputEvents{kMaxStripEventsPerBlock};
     Vst::ParameterChanges parameterChanges;
     // Where the plugin says which parameters it moved itself this block (its own
     // MIDI mapping, a modulation, a snapshot): its window is told after (#60).
@@ -730,6 +730,7 @@ MidiOutTaken Vst3Node::takeMidiOut(std::span<MidiEvent> into) noexcept
     Impl& impl = *m_impl;
     MidiOutTaken taken;
     const int32 count = impl.midiOut ? impl.outputEvents.getEventCount() : 0;
+    if (impl.midiOut) taken.dropped = static_cast<std::size_t>(impl.outputEvents.refused()); // (sent past the list's room)
     for (int32 i = 0; i < count; ++i) {
         Vst::Event event{};
         if (impl.outputEvents.getEvent(i, event) != kResultOk) continue;

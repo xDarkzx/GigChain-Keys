@@ -778,6 +778,21 @@ private slots:
 
     // The first instruments of an empty setlist make its first song too: one
     // undo takes both back (a group, an instrument, an audio input alike).
+    // A MIDI FX or effect switched off keeps the settings it had as it
+    // played (a preset chosen, not yet saved): saved, and turned on again,
+    // it is as it was, not as it was at the last save.
+    void aPluginSwitchedOffKeepsItsSettings()
+    {
+        QVERIFY(m_doc->addChannel(u"fake.grand-piano"_s, u"Piano"_s));
+        QVERIFY(m_doc->addMidiPlugin(0, u"fake.arp"_s, u"Arp"_s));
+        QVERIFY(m_doc->addEffect(0, u"fake.reverb"_s, u"Reverb"_s));
+        QVERIFY(m_doc->setMidiPluginBypass(0, 0, true));
+        QVERIFY(m_doc->setEffectBypass(0, 0, true));
+        const core::Channel& piano = m_doc->currentPatch()->channels.front();
+        QCOMPARE(piano.midiPlugins.front().state, QByteArray("spy settings: fake.arp"));
+        QCOMPARE(piano.effects.front().state, QByteArray("spy settings: fake.reverb"));
+    }
+
     void theFirstInstrumentsAndTheirSongAreOneUndo()
     {
         QDir(DocumentController::instrumentGroupsFolder()).removeRecursively();

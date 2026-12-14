@@ -4,12 +4,38 @@
 
 #include "pluginterfaces/vst/ivstevents.h"
 #include "pluginterfaces/vst/ivstmidicontrollers.h"
+#include "public.sdk/source/vst/hosting/eventlist.h"
 
 #include <algorithm>
 #include <cmath>
 #include <optional>
 
 namespace gigchain::engine {
+
+// Where a VST3 MIDI FX puts what it sends out: the SDK's list, which only
+// refuses an event past its room, also counts what it refused, so the
+// strip can say notes were lost. Audio thread: nothing allocated.
+class CountingEventList final : public Steinberg::Vst::EventList
+{
+public:
+    using EventList::EventList;
+    Steinberg::tresult PLUGIN_API addEvent(Steinberg::Vst::Event& event) override
+    {
+        const Steinberg::tresult added = EventList::addEvent(event);
+        if (added != Steinberg::kResultTrue) ++m_refused;
+        return added;
+    }
+    // Empty again, nothing refused (each block).
+    void clear()
+    {
+        EventList::clear();
+        m_refused = 0;
+    }
+    [[nodiscard]] int refused() const noexcept { return m_refused; }
+
+private:
+    int m_refused = 0;
+};
 
 // A VST3 plugin's MIDI out event (a MIDI FX's, #132) as the MIDI message it
 // stands for; std::nullopt for one that is not a MIDI message (note
