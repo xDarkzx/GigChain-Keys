@@ -79,6 +79,7 @@ Rectangle {
             TapHandler {
                 acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
                 gesturePolicy: TapHandler.WithinBounds
+                longPressThreshold: 0 // (no long press: a slow click switches it too)
                 onTapped: slot.powerToggled()
             }
         }

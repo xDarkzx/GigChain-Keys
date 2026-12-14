@@ -1266,11 +1266,13 @@ std::vector<QString> RealEngine::busKeys(const EffectsBus& bus)
     // copy of a plugin never hands another copy its loaded instance.
     std::vector<QString> groups;
     std::vector<const core::PluginSlot*> members;
+    std::vector<bool> plays;
     for (const core::PluginSlot& slot : bus.effects) {
         groups.push_back(slot.pluginId);
         members.push_back(&slot);
+        plays.push_back(!slot.bypass);
     }
-    const std::vector<QString> tags = core::instanceTags(groups, members);
+    const std::vector<QString> tags = core::instanceTags(groups, members, plays);
     std::vector<QString> keys;
     for (std::size_t i = 0; i < bus.effects.size(); ++i) {
         const core::PluginSlot& slot = bus.effects.at(i);

@@ -212,11 +212,13 @@ void MasterBus::tagInstances()
     // them by these tags, so the next copy switched off or removed moves no other.
     std::vector<QString> groups;
     std::vector<const core::PluginSlot*> members;
+    std::vector<bool> plays;
     for (const core::PluginSlot& slot : m_effects) {
         groups.push_back(slot.pluginId);
         members.push_back(&slot);
+        plays.push_back(!slot.bypass);
     }
-    const std::vector<QString> tags = core::instanceTags(groups, members);
+    const std::vector<QString> tags = core::instanceTags(groups, members, plays);
     for (std::size_t i = 0; i < m_effects.size(); ++i) m_effects.at(i).instance = tags.at(i);
 }
 

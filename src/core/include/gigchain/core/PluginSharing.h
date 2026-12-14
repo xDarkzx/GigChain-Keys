@@ -41,9 +41,11 @@ struct PluginUse
 // Each slot's instance tag among slots of one group (a key's part before its
 // tag: the same plugin in the same role): its own tag, unless one before it in
 // the list holds that tag already (a group added twice), or it has none; those
-// take the smallest number not held. An older setlist (no tags) gets "0", "1"...
-// in order: the instances it always played. `groups` and `members` match by index.
-[[nodiscard]] std::vector<QString> instanceTags(const std::vector<QString>& groups, const std::vector<const PluginSlot*>& members);
+// take the smallest number not held, the ones that play (`plays`) first. An
+// older setlist (no tags) gets "0", "1"... in order over the slots that play:
+// the instances it always played. `groups`, `members` and `plays` match by index.
+[[nodiscard]] std::vector<QString> instanceTags(const std::vector<QString>& groups, const std::vector<const PluginSlot*>& members,
+                                                const std::vector<bool>& plays);
 
 // Stores every slot's instance tag (instanceTags), so the tags stay as they
 // are when another copy is removed or switched off. After every edit.

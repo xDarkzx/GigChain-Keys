@@ -1924,7 +1924,10 @@ private slots:
             QTest::touchEvent(window(), m_finger).release(0, dot);
             settle();
             QVERIFY2(!bypassed(), qPrintable(name + u": a finger on the dot switched it off"_s));
-            QTest::mouseClick(window(), Qt::LeftButton, {}, dot);
+            // The mouse, even pressed slowly (past a long press): it switches it off.
+            QTest::mousePress(window(), Qt::LeftButton, {}, dot);
+            QTest::qWait(QGuiApplication::styleHints()->mousePressAndHoldInterval() + 300);
+            QTest::mouseRelease(window(), Qt::LeftButton, {}, dot);
             settle();
             QVERIFY2(bypassed(), qPrintable(name + u": the mouse on the dot did not switch it off"_s));
             QVERIFY(midi ? doc.setMidiPluginBypass(0, 0, false) : doc.setEffectBypass(0, 0, false));

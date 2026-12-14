@@ -73,16 +73,19 @@ std::vector<QString> patchTags(const SongId& song, const Patch& patch)
 {
     std::vector<QString> groups;
     std::vector<const PluginSlot*> members;
+    std::vector<bool> plays;
     eachSlot(patch, [&](int, Place place, int, const PluginSlot& slot) {
         groups.push_back(keyBase(song, place, slot));
         members.push_back(&slot);
+        plays.push_back(place == Place::Instrument || !slot.bypass); // (an instrument always plays)
     });
-    return instanceTags(groups, members);
+    return instanceTags(groups, members, plays);
 }
 
 } // namespace
 
-std::vector<QString> instanceTags(const std::vector<QString>& groups, const std::vector<const PluginSlot*>& members)
+std::vector<QString> instanceTags(const std::vector<QString>& groups, const std::vector<const PluginSlot*>& members,
+                                  const std::vector<bool>& plays)
 {
     std::vector<QString> tags(members.size());
     std::map<QString, std::set<QString>> held; // group -> the tags its slots hold
@@ -90,13 +93,18 @@ std::vector<QString> instanceTags(const std::vector<QString>& groups, const std:
         const QString& own = members.at(i)->instance;
         if (!own.isEmpty() && held[groups.at(i)].insert(own).second) tags.at(i) = own;
     }
-    for (std::size_t i = 0; i < members.size(); ++i) { // then those without: the smallest number not held
-        if (!tags.at(i).isEmpty()) continue;
-        std::set<QString>& taken = held[groups.at(i)];
-        int n = 0;
-        while (taken.contains(QString::number(n))) ++n;
-        tags.at(i) = QString::number(n);
-        taken.insert(tags.at(i));
+    // Then those without: the smallest number not held. The playing ones
+    // first, in order, as before tags: an older setlist plays the instances
+    // (and settings) it always did; the switched-off ones after them.
+    for (const bool playing : {true, false}) {
+        for (std::size_t i = 0; i < members.size(); ++i) {
+            if (!tags.at(i).isEmpty() || plays.at(i) != playing) continue;
+            std::set<QString>& taken = held[groups.at(i)];
+            int n = 0;
+            while (taken.contains(QString::number(n))) ++n;
+            tags.at(i) = QString::number(n);
+            taken.insert(tags.at(i));
+        }
     }
     return tags;
 }

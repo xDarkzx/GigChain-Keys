@@ -226,6 +226,25 @@ private slots:
         QCOMPARE(effectKey(removed.songs.at(0), 0, 0), plate);
         QVERIFY(effectKey(removed.songs.at(0), 0, 1) != plate);
 
+        // An older setlist (no tags) with a switched-off copy before a playing
+        // one: the playing one keeps the instance it always played (#0, the
+        // other sound's first), so it loads the settings it always had.
+        Setlist older;
+        older.songs = {songWith(u"Ballad"_s, {piano()})};
+        Song& oldSong = older.songs.at(0);
+        oldSong.patches.front().channels.at(0).effects = {reverb("hall"), reverb("plate")};
+        oldSong.patches.push_back(oldSong.patches.front());
+        oldSong.patches.at(0).channels.at(0).effects.at(0).bypass = true;
+        const QString first = oldSong.id.value() + u"|fx|plugins/Reverb.vst3#0"_s;
+        QCOMPARE(effectKey(oldSong, 0, 1), first);
+        QCOMPARE(effectKey(oldSong, 1, 0), first);
+        tagInstances(older);
+        QCOMPARE(effectKey(older.songs.at(0), 0, 1), first); // (tagging changes no key)
+        older.songs.at(0).patches.at(0).channels.at(0).effects.at(0).bypass = false; // switched on: an instance of its own
+        tagInstances(older);
+        QCOMPARE(effectKey(older.songs.at(0), 0, 1), first);
+        QVERIFY(effectKey(older.songs.at(0), 0, 0) != first);
+
         Setlist twice = setlist; // the same tags twice in one sound: still two instances each
         auto& doubled = twice.songs.at(0).patches.at(0).channels.at(0).effects;
         doubled.push_back(doubled.at(0));
