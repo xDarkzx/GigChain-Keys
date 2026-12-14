@@ -222,10 +222,13 @@ private slots:
         QCOMPARE(verseNow, verse);                                      // the parts play the same strips
         QVERIFY(m_doc->isDirty());
         QCOMPARE(channels.size(), 1);
+        // Each strip keeps its own instance, exactly: its key is its own
+        // (its instance tag, #137), so moving it changes no key and nothing
+        // has to be renamed (by its place, the two pianos would swap).
         const std::map<QString, QString> keysAfter = instrumentKeys();
+        QCOMPARE(keysAfter, keysBefore);
         const std::map<QString, QString> forward = renamesBetween(keysBefore, keysAfter);
-        QVERIFY(!forward.empty());
-        QCOMPARE(m_engine->renamedInstances, forward); // each strip keeps its own instance, exactly
+        QCOMPARE(m_engine->renamedInstances, forward);
 
         m_engine->renamedInstances.clear();
         QVERIFY(m_doc->undo()); // one step back

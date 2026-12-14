@@ -38,10 +38,12 @@ StageDialog {
     title: !learning.active ? qsTr("Keyboard zone: %1").arg(dialog.channel.name)
                             : learning.step === 0 ? qsTr("Press the lowest key or pad it should play…")
                                                   : qsTr("Now the highest key or pad…")
-    width: 460
+    // As wide as its widest row (the arpeggiator's three lists), never past the window.
+    width: Math.min(parent ? parent.width - 32 : 640, Math.max(460, content.implicitWidth + leftPadding + rightPadding))
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
     ColumnLayout {
+        id: content
         width: parent.width
         spacing: 12
 
@@ -53,6 +55,7 @@ StageDialog {
             spacing: 8
             Label {
                 Layout.fillWidth: true
+                Layout.preferredWidth: 0 // (it wraps: it never widens the dialog)
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.smallFontSize
                 color: Theme.ledAmber
@@ -130,6 +133,7 @@ StageDialog {
             Layout.leftMargin: 20
             Layout.rightMargin: 20
             Layout.fillWidth: true
+            Layout.preferredWidth: 0 // (it wraps in the width the controls need: it never widens the dialog)
             text: qsTr("Two channels on the same keys with different ranges make a velocity layer: "
                        + "a soft touch plays one sound, a hard hit the other.")
             color: Theme.textDim
@@ -166,6 +170,7 @@ StageDialog {
             label: qsTr("Takes")
             Flow {
                 Layout.fillWidth: true
+                Layout.preferredWidth: 0 // (the ticks wrap in the width the other rows need: they never widen the dialog)
                 spacing: 4
                 Repeater {
                     // (A fixed list: each box reads its state from the channel, so a tick keeps the boxes.)

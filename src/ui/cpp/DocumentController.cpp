@@ -3096,6 +3096,9 @@ void DocumentController::setDirty(bool dirty)
 {
     // Every edit ends here: it becomes an undo step. Saving and opening
     // (not dirty) make the current setlist the one later edits start from.
+    // Each slot keeps the instance it plays now, so the next copy removed or
+    // switched off moves no other (#137; the tags are the ones played already).
+    core::tagInstances(m_setlist);
     if (dirty) {
         recordEdit();
     } else {

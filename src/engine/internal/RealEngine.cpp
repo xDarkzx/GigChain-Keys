@@ -1262,15 +1262,21 @@ core::Result<std::unique_ptr<IPluginEditor>> RealEngine::createMidiPluginEditor(
 
 std::vector<QString> RealEngine::busKeys(const EffectsBus& bus)
 {
-    std::vector<QString> keys;
-    std::map<QString, int> uses;
+    // Each effect by its instance tag (#137): switching off or removing one
+    // copy of a plugin never hands another copy its loaded instance.
+    std::vector<QString> groups;
+    std::vector<const core::PluginSlot*> members;
+    std::vector<bool> plays;
     for (const core::PluginSlot& slot : bus.effects) {
-        if (slot.bypass) {
-            keys.emplace_back();
-            continue;
-        }
-        const int n = uses[slot.pluginId]++;
-        keys.push_back(bus.name + u"|fx|"_s + slot.pluginId + u'#' + QString::number(n));
+        groups.push_back(slot.pluginId);
+        members.push_back(&slot);
+        plays.push_back(!slot.bypass);
+    }
+    const std::vector<QString> tags = core::instanceTags(groups, members, plays);
+    std::vector<QString> keys;
+    for (std::size_t i = 0; i < bus.effects.size(); ++i) {
+        const core::PluginSlot& slot = bus.effects.at(i);
+        keys.push_back(slot.bypass ? QString() : bus.name + u"|fx|"_s + slot.pluginId + u'#' + tags.at(i));
     }
     return keys;
 }

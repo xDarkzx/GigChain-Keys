@@ -32,6 +32,11 @@ struct PluginSlot
     // opened where the plugin sits in another folder finds it by this
     // (engine/PluginIdentity.h). Empty: not known (an older setlist).
     QString classId;
+    // Which of its song's loaded copies of this plugin it plays (#137): kept,
+    // so removing or switching off another copy never hands it that one's
+    // instance and settings. The song's sounds share a copy by it. Empty: not
+    // given one yet (an older setlist; PluginSharing.h tagInstances).
+    QString instance;
 
     friend bool operator==(const PluginSlot&, const PluginSlot&) = default;
 };

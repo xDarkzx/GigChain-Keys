@@ -70,10 +70,18 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         color: slot.bypassed ? Theme.textDim : "#bfe3ff"
         border.color: Qt.darker(color, 1.6)
-        MouseArea {
+        // The mouse (or a pen) only: a fingertip covers the whole dot, and a
+        // finger meant to open the plugin must never switch it off mid-song
+        // (#138). A finger opens it, and switches it off from the slot's menu.
+        Item {
             anchors.fill: parent
             anchors.margins: -4
-            onClicked: slot.powerToggled()
+            TapHandler {
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
+                gesturePolicy: TapHandler.WithinBounds
+                longPressThreshold: 0 // (no long press: a slow click switches it too)
+                onTapped: slot.powerToggled()
+            }
         }
     }
 
