@@ -243,6 +243,125 @@ private slots:
         QVERIFY(addChannel(s, Cursor{0, 0}, PluginSlot{}).error().code == ErrorCode::InvalidData);
     }
 
+    // #127: a saved group of strips (violins, violas, cellos, basses) added
+    // to a sound: each strip as it was saved (its plugin's settings, effects,
+    // zone, levels), its own copy, never linked to where it came from.
+    void aGroupIsAddedAsIndependentCopies()
+    {
+        Setlist s = abc();
+        QVERIFY(addChannel(s, Cursor{0, 0}, kPiano).has_value()); // already in the sound
+        Channel violins = makeChannel(u"Violins"_s);
+        violins.instrument = PluginSlot{.pluginId = u"fake.strings"_s, .displayName = u"Strings"_s, .bypass = false,
+                                        .state = "violins preset", .shareId = u"share-1"_s, .classId = u"ABC"_s};
+        violins.effects.push_back(PluginSlot{.pluginId = u"fake.reverb"_s, .displayName = u"Reverb"_s, .bypass = true,
+                                             .state = "hall", .shareId = u"share-2"_s, .classId = {}});
+        violins.keyLow = 55;
+        violins.volumeDb = -6.0;
+        Channel piano = makeChannel(u"Grand Piano"_s); // the same name as one already there
+        piano.instrument = kPiano;
+        const std::vector<Channel> group{violins, piano};
+
+        const auto first = addChannels(s, Cursor{0, 0}, group);
+        QVERIFY(first.has_value());
+        QCOMPARE(*first, 1);
+        const auto& channels = s.songs.at(0).patches.at(0).channels;
+        QCOMPARE(channelNames(s.songs.at(0).patches.at(0)), (QStringList{u"Grand Piano"_s, u"Violins"_s, u"Grand Piano 2"_s}));
+        const Channel& added = channels.at(1);
+        QVERIFY(added.id != violins.id); // its own strip
+        QVERIFY(!added.id.isNull());
+        const auto& instrument = added.instrument;
+        if (!instrument) QFAIL("the copy lost its instrument");
+        QCOMPARE(instrument->state, QByteArray("violins preset")); // as saved
+        QCOMPARE(instrument->classId, u"ABC"_s);
+        QVERIFY(instrument->shareId != u"share-1"_s); // its own copy, not linked to where it was saved
+        QCOMPARE(added.effects.size(), std::size_t{1});
+        QCOMPARE(added.effects.at(0).state, QByteArray("hall"));
+        QVERIFY(added.effects.at(0).bypass);
+        QVERIFY(added.effects.at(0).shareId != u"share-2"_s);
+        QCOMPARE(added.keyLow, 55);
+        QCOMPARE(added.volumeDb, -6.0);
+        QVERIFY(validate(s).has_value());
+
+        // The same group again: other strips again, never the same ids.
+        QVERIFY(addChannels(s, Cursor{0, 0}, group).has_value());
+        QVERIFY(channels.at(3).id != channels.at(1).id);
+        QCOMPARE(channels.at(3).name, u"Violins 2"_s);
+    }
+
+    // A group's piano added to a sound of a song whose other sound has the
+    // same piano: the group's plays its own instance (its saved preset), never
+    // the other sound's; added twice, two instances; in no other song.
+    void aGroupsPluginsAreTheirOwnInstances()
+    {
+        Setlist s = abc();
+        Song& song = s.songs.at(0);
+        song.patches.push_back(makePatch(u"Chorus"_s));
+        PluginSlot presetA = kPiano;
+        presetA.state = "preset A";
+        QVERIFY(addChannel(s, Cursor{0, 0}, presetA).has_value());
+        Channel piano = makeChannel(u"Piano"_s);
+        piano.instrument = kPiano;
+        piano.instrument->state = "preset B";
+        piano.effects.push_back(PluginSlot{.pluginId = u"fake.reverb"_s, .displayName = u"Reverb"_s, .bypass = false,
+                                           .state = {}, .shareId = {}, .classId = {}});
+        QVERIFY(addChannels(s, Cursor{0, 1}, {piano}).has_value());
+        QVERIFY(addChannels(s, Cursor{0, 1}, {piano}).has_value());
+        song.patches.at(0).channels.at(0).effects.push_back(piano.effects.front()); // the same reverb in sound 1
+
+        std::set<QString> keys;
+        for (const Patch& patch : song.patches) {
+            for (const PluginUse& use : pluginUses(song.id, patch)) {
+                QVERIFY2(keys.insert(use.key).second, qPrintable(u"two slots play %1"_s.arg(use.key)));
+                QCOMPARE(songsUsing(s, use.key), std::vector<int>{0});
+            }
+        }
+        QCOMPARE(keys.size(), std::size_t{6}); // (sound 1: piano, reverb; sound 2: twice piano and reverb)
+        QVERIFY(validate(s).has_value());
+    }
+
+    // A name at the longest a name can be, added again: its number still
+    // fits (the name is shortened for it), so the two are told apart.
+    void aLongNameAddedAgainKeepsItsNumber()
+    {
+        Setlist s = abc();
+        const QString longest(limits::kMaxNameLength, u'P');
+        Channel piano = makeChannel(longest);
+        piano.instrument = kPiano;
+        QVERIFY(addChannels(s, Cursor{0, 0}, {piano, piano}).has_value());
+        PluginSlot named = kPiano;
+        named.displayName = longest;
+        QVERIFY(addChannel(s, Cursor{0, 0}, named).has_value());
+        const auto& channels = s.songs.at(0).patches.at(0).channels;
+        QCOMPARE(channels.at(0).name, longest);
+        QCOMPARE(channels.at(1).name, longest.left(limits::kMaxNameLength - 2) + u" 2"_s);
+        QCOMPARE(channels.at(2).name, longest.left(limits::kMaxNameLength - 2) + u" 3"_s);
+        QVERIFY(validate(s).has_value());
+    }
+
+    // All or nothing: a group that would take a sound past its strips, or
+    // holds a broken strip, adds none of it.
+    void aGroupThatDoesNotFitAddsNothing()
+    {
+        Setlist s = abc();
+        for (int i = 0; i < limits::kMaxChannelsPerPatch - 1; ++i) QVERIFY(addChannel(s, Cursor{0, 0}, kPiano).has_value());
+        Channel one = makeChannel(u"Violins"_s);
+        one.instrument = kOrgan;
+        const auto full = addChannels(s, Cursor{0, 0}, {one, one});
+        QVERIFY(!full.has_value());
+        QVERIFY(full.error().code == ErrorCode::LimitExceeded);
+        QCOMPARE(s.songs.at(0).patches.at(0).channels.size(), std::size_t(limits::kMaxChannelsPerPatch - 1));
+
+        Channel broken = makeChannel(u"Cellos"_s);
+        broken.instrument = kOrgan;
+        broken.keyLow = 200;
+        const auto bad = addChannels(s, Cursor{1, 0}, {one, broken});
+        QVERIFY(!bad.has_value());
+        QVERIFY(bad.error().message.contains(u"keyLow"_s)); // (said what is wrong)
+        QVERIFY(s.songs.at(1).patches.at(0).channels.empty()); // not even the good one
+        QVERIFY(addChannels(s, Cursor{1, 0}, {}).error().code == ErrorCode::InvalidData); // (nothing to add)
+        QVERIFY(addChannels(s, Cursor{9, 0}, {one}).error().code == ErrorCode::OutOfRange);
+    }
+
     // The same instrument twice in a sound (a piano for the verse, the same
     // piano with another preset for the chorus): told apart by a number.
     void theSameInstrumentTwiceIsNumbered()

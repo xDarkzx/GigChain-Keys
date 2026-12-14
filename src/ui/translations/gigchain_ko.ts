@@ -339,6 +339,10 @@
         <translation>이름 바꾸기…</translation>
     </message>
     <message>
+        <source>Save as group…</source>
+        <translation>그룹으로 저장…</translation>
+    </message>
+    <message>
         <source>Unmute</source>
         <translation>음소거 해제</translation>
     </message>
@@ -2632,6 +2636,18 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>악기</translation>
     </message>
     <message>
+        <source>Group</source>
+        <translation>그룹</translation>
+    </message>
+    <message>
+        <source>No groups yet: right-click an instrument and choose Save as group…</source>
+        <translation>아직 그룹이 없습니다: 악기를 오른쪽 클릭하고 그룹으로 저장…을 선택하세요</translation>
+    </message>
+    <message>
+        <source>Remove a group</source>
+        <translation>그룹 삭제</translation>
+    </message>
+    <message>
         <source>Audio input</source>
         <translation>오디오 입력</translation>
     </message>
@@ -3372,6 +3388,37 @@ Type or paste them in the Chart tab.</source>
     </message>
 </context>
 <context>
+    <name>SaveGroupDialog</name>
+    <message>
+        <source>Save as group</source>
+        <translation>그룹으로 저장</translation>
+    </message>
+    <message>
+        <source>Keeps these instruments together, as they sound now, to add to any song: click Group at the end of the mixer.</source>
+        <translation>이 악기들을 지금 소리 그대로 함께 보관해 어느 곡에나 추가할 수 있습니다: 믹서 끝의 그룹을 클릭하세요.</translation>
+    </message>
+    <message>
+        <source>Name (Strings, say)</source>
+        <translation>이름 (예: 스트링)</translation>
+    </message>
+    <message>
+        <source>Replaces the group %1</source>
+        <translation>그룹 %1을(를) 대체합니다</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>대체</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>저장</translation>
+    </message>
+</context>
+<context>
     <name>SawStackPanel</name>
     <message>
         <source>THE STACK</source>
@@ -3637,6 +3684,10 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>…and go straight into Perform</source>
         <translation>…그리고 바로 공연 모드로</translation>
+    </message>
+    <message>
+        <source>…on the song and instrument I was on</source>
+        <translation>…마지막으로 있던 곡과 악기에서</translation>
     </message>
     <message>
         <source>Language</source>
@@ -5596,6 +5647,46 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>%1 is too large for a chart</source>
         <translation>%1은(는) 차트로 쓰기에 너무 큽니다</translation>
+    </message>
+    <message>
+        <source>%1 holds more than %2 groups of instruments: only the first %2 are listed</source>
+        <translation>%1에 악기 그룹이 %2개보다 많습니다: 처음 %2개만 표시됩니다</translation>
+    </message>
+    <message>
+        <source>A group of instruments needs a name</source>
+        <translation>악기 그룹에는 이름이 필요합니다</translation>
+    </message>
+    <message>
+        <source>Pick the instruments to keep in the group %1</source>
+        <translation>그룹 %1에 넣을 악기를 고르세요</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: instrument %2 is not one of this sound&apos;s (or is picked twice)</source>
+        <translation>그룹 %1을(를) 저장하지 않았습니다: 악기 %2은(는) 이 사운드의 악기가 아닙니다 (또는 두 번 선택됨)</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: %2</source>
+        <translation>그룹 %1을(를) 저장하지 않았습니다: %2</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: the folder %2 could not be made</source>
+        <translation>그룹 %1을(를) 저장하지 않았습니다: 폴더 %2을(를) 만들 수 없습니다</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: the library already holds %2 groups, the most it lists. Remove one first</source>
+        <translation>그룹 %1을(를) 저장하지 않았습니다: 라이브러리에 표시할 수 있는 최대 개수인 %2개 그룹이 이미 있습니다. 먼저 하나를 삭제하세요</translation>
+    </message>
+    <message>
+        <source>Saved the group %1: add it to any sound with Group at the end of the mixer</source>
+        <translation>그룹 %1을(를) 저장했습니다: 믹서 끝의 그룹으로 어느 사운드에나 추가하세요</translation>
+    </message>
+    <message>
+        <source>There is no group of instruments called %1 (any more)</source>
+        <translation>%1이라는 악기 그룹이 (더 이상) 없습니다</translation>
+    </message>
+    <message>
+        <source>The group %1 could not be taken out of the library: %2</source>
+        <translation>그룹 %1을(를) 라이브러리에서 뺄 수 없습니다: %2</translation>
     </message>
     <message>
         <source>That instrument does not exist</source>

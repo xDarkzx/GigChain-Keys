@@ -4,8 +4,9 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// One MainStage/Logic-style channel strip. Right-click anywhere for the
-// channel menu; ✕ (on hover) removes the channel.
+// One MainStage/Logic-style channel strip. Right-click anywhere (or, on a
+// touch screen, hold a finger there) for the channel menu; ✕ (on hover, or
+// after a finger's tap) removes the channel.
 Rectangle {
     id: strip
 
@@ -77,6 +78,8 @@ Rectangle {
 
     // The strip clicked: the mixer takes the computer keyboard (Delete removes it).
     signal keysWanted()
+    // Save as group… chosen in its menu: the mixer's dialog opens (#127).
+    signal saveGroupWanted()
     function takeKeys() { strip.keysWanted() }
 
     // Dragged by its grip to another place (#94): the mixer follows the
@@ -136,6 +139,7 @@ Rectangle {
 
     // Background: left click selects, right click opens the channel menu.
     MouseArea {
+        id: background
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: (mouse) => {
@@ -143,6 +147,36 @@ Rectangle {
             strip.takeKeys()
             if (mouse.button === Qt.RightButton) strip.menu(channelMenuComponent).popup(mouse.x, mouse.y)
         }
+        // A finger held: the channel menu, as a right-click (#120), and the
+        // press is then not also a click. A mouse: the click goes on as ever.
+        LongPress {
+            id: backgroundFinger
+            onTapped: strip.fingerTapped = true // (its ✕ kept: see fingerTapped)
+        }
+        onPressAndHold: (mouse) => {
+            if (!backgroundFinger.pressed) {
+                mouse.accepted = false
+                return
+            }
+            // The fader and the pan take no finger press, so it reaches here
+            // too: there their own menu answers, alone.
+            if (strip.holdsItsOwn(channelFader, mouse) || strip.holdsItsOwn(panKnob, mouse)) return
+            strip.doc.selectedChannel = strip.index
+            strip.takeKeys()
+            strip.menu(channelMenuComponent).popup(mouse.x, mouse.y)
+        }
+    }
+
+    // A finger cannot hover, so a finger's tap on the strip's background keeps
+    // its ✕ shown while the strip stays chosen: a second tap on it removes the
+    // channel (#120). Never shown by itself: one brush on stage removes nothing.
+    property bool fingerTapped: false
+    onSelectedChanged: if (!strip.selected) strip.fingerTapped = false
+    // Whether a press on the background at (at.x, at.y) is on this part (shown).
+    function holdsItsOwn(part: Item, at): bool {
+        if (!part.visible) return false
+        const p = background.mapToItem(part, at.x, at.y)
+        return part.contains(p)
     }
 
     PayloadDropArea {
@@ -178,6 +212,7 @@ Rectangle {
     Component {
         id: panKnobMenuComponent
         KnobLearnMenu {
+            objectName: "panKnobMenu"
             doc: strip.doc
             engineStatus: strip.engineStatus
             slot: strip.panKnobSlot
@@ -188,6 +223,7 @@ Rectangle {
     Component {
         id: channelMenuComponent
         StageMenu {
+            objectName: "channelMenu"
             StageMenuItem { text: qsTr("Open %1").arg(strip.instrumentName || qsTr("instrument")); onTriggered: strip.doc.selectedChannel = strip.index }
             // As Gig Performer's plugin windows: this instrument on a screen of its own.
             StageMenuItem {
@@ -200,6 +236,12 @@ Rectangle {
                 text: qsTr("Rename…")
                 enabled: strip.editable
                 onTriggered: strip.startRename()
+            }
+            StageMenuItem {
+                objectName: "saveAsGroup"
+                text: qsTr("Save as group…")
+                enabled: strip.editable
+                onTriggered: strip.saveGroupWanted()
             }
             StageMenuItem { text: strip.mute ? qsTr("Unmute") : qsTr("Mute"); onTriggered: strip.doc.setChannelMute(strip.index, !strip.mute) }
             StageMenuItem { text: strip.solo ? qsTr("Unsolo") : qsTr("Solo"); onTriggered: strip.doc.setChannelSolo(strip.index, !strip.solo) }
@@ -345,6 +387,7 @@ Rectangle {
     Component {
         id: effectMenuComponent
         StageMenu {
+            objectName: "effectMenu"
             StageMenuItem {
                 text: strip.menuEffect >= 0 && strip.effectBypassed[strip.menuEffect] ? qsTr("Turn On") : qsTr("Bypass")
                 onTriggered: strip.doc.setEffectBypass(strip.index, strip.menuEffect, !strip.effectBypassed[strip.menuEffect])
@@ -442,14 +485,14 @@ Rectangle {
                 objectName: "removeChannelButton"
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                visible: stripHover.hovered
+                visible: stripHover.hovered || (strip.selected && strip.fingerTapped)
                 text: "✕"
                 color: closeArea.containsMouse ? Theme.danger : Theme.textDim
                 font.pixelSize: 11
                 MouseArea {
                     id: closeArea
                     anchors.fill: parent
-                    anchors.margins: -4
+                    anchors.margins: -8 // (a fingertip's room around a small sign)
                     hoverEnabled: true
                     onClicked: strip.doc.removeChannel(strip.index)
                 }
@@ -528,6 +571,7 @@ Rectangle {
             }
             delegate: EffectSlot {
                 id: fxSlot
+                objectName: "effectSlot"
                 required property int index
                 required property string modelData
                 width: ListView.view.width - (effectList.count > effectList.maxVisible ? 4 : 0)
@@ -569,6 +613,7 @@ Rectangle {
         }
 
         PanKnob {
+            id: panKnob
             objectName: "panKnob"
             Layout.alignment: Qt.AlignVCenter
             pan: strip.pan
@@ -582,6 +627,12 @@ Rectangle {
                     const at = mapToItem(strip, mouse.x, mouse.y) // (the menu opens where it was clicked)
                     strip.menu(panKnobMenuComponent).popup(at.x, at.y)
                 }
+            }
+            // A finger held still on it: the same (no right button on a touch screen, #120).
+            onHeld: (at) => {
+                if (strip.engineStatus === null) return
+                const where = panKnob.mapToItem(strip, at.x, at.y)
+                strip.menu(panKnobMenuComponent).popup(where.x, where.y)
             }
         }
         }
@@ -609,6 +660,7 @@ Rectangle {
         }
 
         VolumeFader {
+            id: channelFader
             objectName: "channelFader"
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -628,6 +680,15 @@ Rectangle {
                 onClicked: (mouse) => {
                     const at = mapToItem(strip, mouse.x, mouse.y) // (the menu opens where it was clicked)
                     strip.menu(volumeKnobMenuComponent).popup(at.x, at.y)
+                }
+            }
+            // A finger held still on it (no right button on a touch screen, #120);
+            // a finger that slides moves the fader, as ever.
+            LongPress {
+                enabled: strip.engineStatus !== null
+                onHeld: (at) => {
+                    const where = channelFader.mapToItem(strip, at.x, at.y)
+                    strip.menu(volumeKnobMenuComponent).popup(where.x, where.y)
                 }
             }
             // One at a time: touching a strip picks the instrument that plays,

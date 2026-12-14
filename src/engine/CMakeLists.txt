@@ -33,8 +33,10 @@ add_library(gigchain_engine STATIC
     internal/BuiltinEffects.h
     internal/BuiltinEffects.cpp
     internal/Vst2Abi.h
+    internal/Vst2Clock.h
     internal/Vst2Node.h
     internal/Vst2Node.cpp
+    internal/Vst3Clock.h
     internal/Vst3Node.h
     internal/Vst3Node.cpp
     internal/EditorSizing.h

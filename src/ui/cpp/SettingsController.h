@@ -61,6 +61,8 @@ class SettingsController : public QObject
     Q_PROPERTY(bool reopenLastSetlist READ reopenLastSetlist WRITE setReopenLastSetlist NOTIFY changed)
     // ... and go straight into Perform with it (MainStage's "in Perform mode").
     Q_PROPERTY(bool startInPerformMode READ startInPerformMode WRITE setStartInPerformMode NOTIFY changed)
+    // ... on the song, sound and strip the player was on (#131; on by default).
+    Q_PROPERTY(bool resumePlace READ resumePlace WRITE setResumePlace NOTIFY changed)
     // General: the language the app speaks ("" the computer's, "en" English,
     // or a Language code), from the next start; the choices: [{code, name}].
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY changed)
@@ -161,6 +163,8 @@ public:
     void setReopenLastSetlist(bool reopen);
     [[nodiscard]] bool startInPerformMode() const { return m_startInPerform; }
     void setStartInPerformMode(bool perform);
+    [[nodiscard]] bool resumePlace() const { return m_resumePlace; }
+    void setResumePlace(bool resume);
     // Saved: the last setlist opens straight into Perform (main.cpp asks at start).
     [[nodiscard]] static bool startInPerform(const QSettings& settings);
     [[nodiscard]] QString language() const { return m_language; }
@@ -312,6 +316,7 @@ private:
     bool m_midiTouched = false;           // changed on this page since load()
     bool m_reopenLast = false;
     bool m_startInPerform = false;
+    bool m_resumePlace = true;
     QString m_language;        // as chosen on the page
     QString m_languageAtStart; // the saved choice the app started with
     double m_tuningHz = 440.0;

@@ -14,7 +14,7 @@ Rectangle {
     property color loadedColor: Theme.slotLoaded
 
     signal clicked()        // body click (loaded) or click (empty)
-    signal menuRequested()  // arrow click or right-click
+    signal menuRequested()  // arrow click, right-click, or a finger held on it
     signal powerToggled()
 
     // The instrument slot is green, effects blue; each lit from above.
@@ -45,6 +45,17 @@ Rectangle {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: (mouse) => {
             if (mouse.button === Qt.RightButton && slot.loaded) slot.menuRequested()
+            else slot.clicked()
+        }
+        // A finger held: what a right-click does (#120), and the press is then
+        // not also a click. A mouse: the click goes on as ever.
+        LongPress { id: finger }
+        onPressAndHold: (mouse) => {
+            if (!finger.pressed) {
+                mouse.accepted = false
+                return
+            }
+            if (slot.loaded) slot.menuRequested()
             else slot.clicked()
         }
     }

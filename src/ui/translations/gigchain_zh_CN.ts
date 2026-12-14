@@ -339,6 +339,10 @@
         <translation>重命名…</translation>
     </message>
     <message>
+        <source>Save as group…</source>
+        <translation>存为乐器组…</translation>
+    </message>
+    <message>
         <source>Unmute</source>
         <translation>取消静音</translation>
     </message>
@@ -2632,6 +2636,18 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>乐器</translation>
     </message>
     <message>
+        <source>Group</source>
+        <translation>乐器组</translation>
+    </message>
+    <message>
+        <source>No groups yet: right-click an instrument and choose Save as group…</source>
+        <translation>还没有乐器组：右键点击一个乐器，选择“存为乐器组…”</translation>
+    </message>
+    <message>
+        <source>Remove a group</source>
+        <translation>删除乐器组</translation>
+    </message>
+    <message>
         <source>Audio input</source>
         <translation>音频输入</translation>
     </message>
@@ -3372,6 +3388,37 @@ Type or paste them in the Chart tab.</source>
     </message>
 </context>
 <context>
+    <name>SaveGroupDialog</name>
+    <message>
+        <source>Save as group</source>
+        <translation>存为乐器组</translation>
+    </message>
+    <message>
+        <source>Keeps these instruments together, as they sound now, to add to any song: click Group at the end of the mixer.</source>
+        <translation>把这些乐器按现在的声音放在一起，可加到任何歌曲中：点击调音台末尾的“乐器组”。</translation>
+    </message>
+    <message>
+        <source>Name (Strings, say)</source>
+        <translation>名称（例如：弦乐）</translation>
+    </message>
+    <message>
+        <source>Replaces the group %1</source>
+        <translation>将替换乐器组 %1</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>替换</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+</context>
+<context>
     <name>SawStackPanel</name>
     <message>
         <source>THE STACK</source>
@@ -3637,6 +3684,10 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>…and go straight into Perform</source>
         <translation>…并直接进入演出模式</translation>
+    </message>
+    <message>
+        <source>…on the song and instrument I was on</source>
+        <translation>…回到我上次所在的歌曲和乐器</translation>
     </message>
     <message>
         <source>Language</source>
@@ -5596,6 +5647,46 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>%1 is too large for a chart</source>
         <translation>%1 太大，无法作为谱子</translation>
+    </message>
+    <message>
+        <source>%1 holds more than %2 groups of instruments: only the first %2 are listed</source>
+        <translation>%1 中有超过 %2 个乐器组：只列出前 %2 个</translation>
+    </message>
+    <message>
+        <source>A group of instruments needs a name</source>
+        <translation>乐器组需要一个名称</translation>
+    </message>
+    <message>
+        <source>Pick the instruments to keep in the group %1</source>
+        <translation>选择要放进乐器组 %1 的乐器</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: instrument %2 is not one of this sound&apos;s (or is picked twice)</source>
+        <translation>乐器组 %1 未保存：乐器 %2 不属于这个音色（或被选了两次）</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: %2</source>
+        <translation>乐器组 %1 未保存：%2</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: the folder %2 could not be made</source>
+        <translation>乐器组 %1 未保存：无法创建文件夹 %2</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: the library already holds %2 groups, the most it lists. Remove one first</source>
+        <translation>乐器组 %1 未保存：库中已有 %2 个乐器组，这是它能列出的上限。请先删除一个</translation>
+    </message>
+    <message>
+        <source>Saved the group %1: add it to any sound with Group at the end of the mixer</source>
+        <translation>已保存乐器组 %1：用调音台末尾的“乐器组”把它加到任何音色</translation>
+    </message>
+    <message>
+        <source>There is no group of instruments called %1 (any more)</source>
+        <translation>（已）没有名为 %1 的乐器组</translation>
+    </message>
+    <message>
+        <source>The group %1 could not be taken out of the library: %2</source>
+        <translation>无法从库中移除乐器组 %1：%2</translation>
     </message>
     <message>
         <source>That instrument does not exist</source>

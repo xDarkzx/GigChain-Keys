@@ -22,7 +22,8 @@ namespace gigchain::ui {
 // asks, when the area changes (maximize, restore, the mixer divider) and on
 // another screen. Native windows sit above Qt Quick content, so the window is
 // hidden whenever the item is invisible or `suspended` is set (e.g. while a
-// dialog is open).
+// dialog is open); while it is shown, the app's menus open as windows of
+// their own, above it (PluginWindows).
 class PluginEditorHost : public QQuickItem
 {
     Q_OBJECT
@@ -64,6 +65,9 @@ signals:
 protected:
     void geometryChange(const QRectF& newGeometry, const QRectF& oldGeometry) override;
     void itemChange(ItemChange change, const ItemChangeData& value) override;
+    // A press on the app, outside the plugin (a press on the plugin goes to
+    // its own window): the keyboard back to the app (platform::takeKeyboardFromInside).
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
     void rebuild();
@@ -85,6 +89,7 @@ private:
     QPointer<EditorService> m_service;
     std::unique_ptr<engine::IPluginEditor> m_editor;
     QPointer<QWindow> m_window; // the plugin draws here; Qt-owned by the main window
+    QPointer<QWindow> m_pressWatched; // the window its presses are watched in (while a plugin is open)
     QSize m_windowSize;         // the window's size, in the screen's units
     QSize m_editorSize;         // the plugin's own size, in the screen's units
     // Every frame the scene changes (afterAnimating) the window follows its

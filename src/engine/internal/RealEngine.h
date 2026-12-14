@@ -66,6 +66,7 @@ public:
     [[nodiscard]] QStringList blockedPlugins() const override { return m_guard.blocked(); }
     void unblockPlugin(const QString& pluginId) override;
     std::vector<QString> storePluginStates(core::Setlist& setlist) override;
+    std::vector<QString> storePluginStatesOf(core::Setlist& setlist, const std::set<QString>& keys) override;
     bool takePluginEdits() override;
     [[nodiscard]] std::vector<PluginInfo> availablePlugins() const override { return m_plugins; }
     [[nodiscard]] QString pluginFolder() const override { return m_pluginFolder; }
@@ -228,6 +229,8 @@ public:
 
 private:
     RealEngine() = default;
+    // storePluginStates(Of): every instance (`only` null) or those keys only.
+    std::vector<QString> storeStates(core::Setlist& setlist, const std::set<QString>* only);
     void render(AudioBlock out, const AudioInputs& inputs) noexcept;
     // The plugin a channel's slot plays in the current patch (target -1 =
     // its instrument), or null.

@@ -310,6 +310,7 @@ Item {
                 // A note to the player ("Capo 2", "play softly"), centred.
                 // Editing, right-click: make it a section, or take it out.
                 Text {
+                    id: note
                     objectName: "chartNote"
                     width: lineLoader.width
                     horizontalAlignment: Text.AlignHCenter
@@ -324,27 +325,48 @@ Item {
                         acceptedButtons: Qt.RightButton
                         onTapped: noteMenu.popup()
                     }
-                    // ✕ at its right end while the mouse is over it, as every line has.
+                    // A finger held still on it (no right button on a touch screen, #120).
+                    LongPress {
+                        enabled: chart.editable && chart.doc !== null
+                        onHeld: (at) => noteMenu.popup(note, at.x, at.y) // (at the finger: the mouse may be anywhere)
+                    }
+                    // ✕ at its right end while the mouse is over it, as every line has;
+                    // a finger cannot hover, so its tap shows (or hides) it (#120).
                     HoverHandler { id: noteHover; enabled: chart.liveEdit && chart.doc !== null }
-                    Rectangle {
+                    property bool fingerShown: false
+                    TapHandler {
+                        enabled: noteHover.enabled
+                        acceptedDevices: PointerDevice.TouchScreen | PointerDevice.Stylus
+                        onTapped: note.fingerShown = !note.fingerShown
+                    }
+                    // A fingertip wide (the ✕ drawn small at its right), and no
+                    // taller than the note's own line, so it reaches no other line.
+                    Item {
                         objectName: "deleteNoteButton"
-                        visible: noteHover.hovered
+                        visible: noteHover.hovered || note.fingerShown
                         anchors.right: parent.right
-                        anchors.rightMargin: 2
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: parent.topPadding / 2
-                        width: 22 * Math.max(chart.size, 1)
-                        height: width
-                        radius: width / 2
-                        color: noteDeleteHover.hovered ? Theme.danger : "#22ffffff"
-                        border.color: noteDeleteHover.hovered ? Theme.danger : "#44ffffff"
-                        Text {
-                            anchors.centerIn: parent
-                            text: "✕"
-                            color: noteDeleteHover.hovered ? "white" : Theme.textDim
-                            font.pixelSize: Theme.smallFontSize * Math.max(chart.size, 1)
-                            font.bold: true
-                            font.italic: false
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        width: Math.max(Theme.touchTarget, deleteNoteMark.width + 4)
+                        Rectangle {
+                            id: deleteNoteMark
+                            anchors.right: parent.right
+                            anchors.rightMargin: 2
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: note.topPadding / 2
+                            width: 22 * Math.max(chart.size, 1)
+                            height: width
+                            radius: width / 2
+                            color: noteDeleteHover.hovered ? Theme.danger : "#22ffffff"
+                            border.color: noteDeleteHover.hovered ? Theme.danger : "#44ffffff"
+                            Text {
+                                anchors.centerIn: parent
+                                text: "✕"
+                                color: noteDeleteHover.hovered ? "white" : Theme.textDim
+                                font.pixelSize: Theme.smallFontSize * Math.max(chart.size, 1)
+                                font.bold: true
+                                font.italic: false
+                            }
                         }
                         HoverHandler { id: noteDeleteHover; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: chart.doc.removeChartSection(lineLoader.modelData.line) }
@@ -354,6 +376,7 @@ Item {
                     }
                     StageMenu {
                         id: noteMenu
+                        objectName: "chartNoteMenu"
                         StageMenuItem {
                             objectName: "chartNoteToSection"
                             text: qsTr("Make it a section")

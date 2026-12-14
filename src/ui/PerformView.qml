@@ -521,6 +521,7 @@ Rectangle {
             panel: perform.panel
             doc: perform.doc
             pluginModel: perform.pluginModel
+            holdOpensMenu: false // (on stage a pad held a little long still switches the sound)
         }
 
         Loader {

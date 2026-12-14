@@ -3,6 +3,7 @@
 // has none: these run on a player's machine, as the VST3 ones do).
 #include "PluginCatalog.h"
 #include "PluginNode.h"
+#include "Vst2Clock.h"
 #include "Vst2Node.h"
 
 #include <QFileInfo>
@@ -145,6 +146,31 @@ private slots:
         const auto wrong = (*fresh)->restoreEncodedState(QByteArray("GCS1") + QByteArray(16, 'x'));
         QVERIFY(!wrong);
         QVERIFY(wrong.error().message.contains(u"VST3"_s));
+    }
+
+    // #133: a plugin hears the song playing, or stopped (its strip is outside
+    // its section), told once as a change when it starts or stops; where the
+    // music is stays known in both.
+    void aPluginHearsWhetherTheSongPlays()
+    {
+        TimeInfo time{.tempo = 96.0, .sampleRate = kRate, .samplePosition = 4800, .ppqPosition = 0.4,
+                      .barStartPpq = 0.0, .timeSigNumerator = 3, .timeSigDenominator = 4};
+        constexpr int32_t kKnown = vst2::timeFlag::kPpqPosValid | vst2::timeFlag::kTempoValid |
+                                   vst2::timeFlag::kBarsValid | vst2::timeFlag::kTimeSigValid;
+        const vst2::TimeInfo playing = vst2Time(time, true);
+        QCOMPARE(playing.flags, vst2::timeFlag::kTransportPlaying | kKnown);
+        QCOMPARE(playing.tempo, 96.0);
+        QCOMPARE(playing.ppqPos, 0.4);
+        QCOMPARE(playing.samplePos, 4800.0);
+        QCOMPARE(playing.timeSigNumerator, 3);
+
+        time.playing = false;
+        const vst2::TimeInfo stopping = vst2Time(time, true);
+        QCOMPARE(stopping.flags, vst2::timeFlag::kTransportChanged | kKnown);
+        QCOMPARE(stopping.tempo, 96.0);
+        QCOMPARE(vst2Time(time, false).flags, kKnown); // still stopped: no change to tell
+        time.playing = true;
+        QCOMPARE(vst2Time(time, false).flags, vst2::timeFlag::kTransportChanged | vst2::timeFlag::kTransportPlaying | kKnown);
     }
 };
 

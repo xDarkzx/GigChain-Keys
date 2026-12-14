@@ -4,6 +4,7 @@
 #include "EngineLog.h"
 #include "gigchain/platform/Process.h"
 #include "PluginModules.h"
+#include "Vst3Clock.h"
 #include "Vst3RunLoop.h"
 #include "EditorSizing.h"
 #include "gigchain/core/Checks.h"
@@ -384,19 +385,7 @@ struct Vst3Node::Impl
     }
 
     // Audio thread: where the music is, for this block (VST3 ProcessContext).
-    void setTime(const TimeInfo& time) noexcept
-    {
-        context.state = Vst::ProcessContext::kPlaying | Vst::ProcessContext::kTempoValid |
-                        Vst::ProcessContext::kTimeSigValid | Vst::ProcessContext::kProjectTimeMusicValid |
-                        Vst::ProcessContext::kBarPositionValid | Vst::ProcessContext::kContTimeValid;
-        context.tempo = time.tempo;
-        context.timeSigNumerator = time.timeSigNumerator;
-        context.timeSigDenominator = time.timeSigDenominator;
-        context.projectTimeSamples = time.samplePosition;
-        context.continousTimeSamples = time.samplePosition;
-        context.projectTimeMusic = time.ppqPosition;
-        context.barPositionMusic = time.barStartPpq;
-    }
+    void setTime(const TimeInfo& time) noexcept { fillVst3Context(context, time); }
 
     core::Result<void> activate(double sampleRate, int block)
     {

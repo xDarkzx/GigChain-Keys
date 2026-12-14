@@ -117,6 +117,15 @@ StageDialog {
                             onToggled: dialog.settings.startInPerformMode = checked
                             focusPolicy: Qt.NoFocus
                         }
+                        CheckBox {
+                            objectName: "resumePlace"
+                            Layout.leftMargin: 34
+                            enabled: dialog.settings.reopenLastSetlist
+                            text: qsTr("…on the song and instrument I was on")
+                            checked: dialog.settings.resumePlace
+                            onToggled: dialog.settings.resumePlace = checked
+                            focusPolicy: Qt.NoFocus
+                        }
                         SettingsRow {
                             label: qsTr("Language")
                             StageComboBox {

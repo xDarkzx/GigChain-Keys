@@ -1,12 +1,16 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 // The window's own minimise, zoom and close buttons: macOS-style coloured
 // lights, placed where Windows puts them (close last, at the far right).
-// Their symbols show while the mouse is over the group.
+// Their symbols show while the mouse is over the group. Each answers a
+// fingertip (#130): the bar's height, and the room halfway to its
+// neighbours, drawn as small as ever.
 Row {
     id: controls
 
-    spacing: 8
+    spacing: 14
     HoverHandler { id: groupHover }
 
     component Light: Rectangle {
@@ -41,8 +45,10 @@ Row {
         }
         MouseArea {
             id: area
-            anchors.fill: parent
-            anchors.margins: -2
+            objectName: "lightReach"
+            anchors.centerIn: parent
+            width: light.width + controls.spacing // (halfway to each neighbour: none overlaps another)
+            height: Theme.touchTarget
             onClicked: light.pressed()
         }
     }

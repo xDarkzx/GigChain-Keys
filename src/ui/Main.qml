@@ -566,10 +566,13 @@ ApplicationWindow {
             currentIndex: root.practiceMode ? 2 : root.performMode ? 1 : 0
 
             SplitView {
+                id: mainSplit
+                objectName: "mainSplit"
                 orientation: Qt.Horizontal
                 handle: StageSplitHandle { vertical: true }
 
                 SidePanel {
+                    objectName: "sidePanel"
                     visible: root.sidePanelOpen
                     SplitView.preferredWidth: Theme.sidePanelWidth
                     SplitView.minimumWidth: 200
@@ -593,12 +596,14 @@ ApplicationWindow {
                 // The plugin above, the mixer below (drag the divider).
                 SplitView {
                     id: editSplit
+                    objectName: "editSplit"
                     SplitView.fillWidth: true
                     orientation: Qt.Vertical
                     handle: StageSplitHandle {}
 
                     MainArea {
                         id: mainArea
+                        objectName: "mainArea"
                         SplitView.fillHeight: true
                         // (Small enough for the panel bar and whole strips below on a short screen.)
                         SplitView.minimumHeight: 120
@@ -610,10 +615,13 @@ ApplicationWindow {
                         onNewRequested: root.guarded("new")
                         onOpenRequested: root.guarded("open")
                         onOpenRecentRequested: (path) => root.openRecent(path)
-                        // Plugin windows sit above Qt content: hide them while a dialog is up.
+                        // Plugin windows sit above Qt content: hide them while a dialog is up,
+                        // and while a divider beside it is held: a finger dragged over a
+                        // native window is lost to it (the divider then never let go, #129).
                         suspended: settingsDialog.visible || unsavedDialog.visible || zoneDialog.visible || knobDialog.visible
                                    || loopControlsDialog.visible || aboutDialog.visible || freeInstrumentsDialog.visible
                                    || welcomeDialog.visible || whatsNewDialog.visible || supportDialog.visible
+                                   || mainSplit.resizing || editSplit.resizing
                     }
                     PanelBar {
                         id: editPanelBar

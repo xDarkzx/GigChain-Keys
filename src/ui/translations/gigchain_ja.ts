@@ -343,6 +343,10 @@
         <translation>名前を変更…</translation>
     </message>
     <message>
+        <source>Save as group…</source>
+        <translation>グループとして保存…</translation>
+    </message>
+    <message>
         <source>Unmute</source>
         <translation>ミュート解除</translation>
     </message>
@@ -2641,6 +2645,18 @@ Put a chord in [brackets] right before the word it changes on.</source>
         <translation>インストゥルメント</translation>
     </message>
     <message>
+        <source>Group</source>
+        <translation>グループ</translation>
+    </message>
+    <message>
+        <source>No groups yet: right-click an instrument and choose Save as group…</source>
+        <translation>グループはまだありません：インストゥルメントを右クリックして「グループとして保存…」を選んでください</translation>
+    </message>
+    <message>
+        <source>Remove a group</source>
+        <translation>グループを削除</translation>
+    </message>
+    <message>
         <source>Audio input</source>
         <translation>オーディオ入力</translation>
     </message>
@@ -3382,6 +3398,37 @@ Type or paste them in the Chart tab.</source>
     </message>
 </context>
 <context>
+    <name>SaveGroupDialog</name>
+    <message>
+        <source>Save as group</source>
+        <translation>グループとして保存</translation>
+    </message>
+    <message>
+        <source>Keeps these instruments together, as they sound now, to add to any song: click Group at the end of the mixer.</source>
+        <translation>これらのインストゥルメントを今の音のままひとまとめにして、どの曲にも追加できます：ミキサーの最後にある「グループ」をクリック。</translation>
+    </message>
+    <message>
+        <source>Name (Strings, say)</source>
+        <translation>名前（例：ストリングス）</translation>
+    </message>
+    <message>
+        <source>Replaces the group %1</source>
+        <translation>グループ %1 を置き換えます</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>置き換え</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+</context>
+<context>
     <name>SawStackPanel</name>
     <message>
         <source>THE STACK</source>
@@ -3647,6 +3694,10 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>…and go straight into Perform</source>
         <translation>…そのままパフォームへ</translation>
+    </message>
+    <message>
+        <source>…on the song and instrument I was on</source>
+        <translation>…最後にいた曲とインストゥルメントで</translation>
     </message>
     <message>
         <source>Language</source>
@@ -5606,6 +5657,46 @@ Type or paste them in the Chart tab.</source>
     <message>
         <source>%1 is too large for a chart</source>
         <translation>%1 は譜面には大きすぎます</translation>
+    </message>
+    <message>
+        <source>%1 holds more than %2 groups of instruments: only the first %2 are listed</source>
+        <translation>%1 には %2 を超えるインストゥルメントグループがあります：最初の %2 個だけを表示しています</translation>
+    </message>
+    <message>
+        <source>A group of instruments needs a name</source>
+        <translation>インストゥルメントグループには名前が必要です</translation>
+    </message>
+    <message>
+        <source>Pick the instruments to keep in the group %1</source>
+        <translation>グループ %1 に入れるインストゥルメントを選んでください</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: instrument %2 is not one of this sound&apos;s (or is picked twice)</source>
+        <translation>グループ %1 は保存されませんでした：インストゥルメント %2 はこのサウンドのものではありません（または2回選ばれています）</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: %2</source>
+        <translation>グループ %1 は保存されませんでした：%2</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: the folder %2 could not be made</source>
+        <translation>グループ %1 は保存されませんでした：フォルダー %2 を作成できませんでした</translation>
+    </message>
+    <message>
+        <source>The group %1 was not saved: the library already holds %2 groups, the most it lists. Remove one first</source>
+        <translation>グループ %1 は保存されませんでした：ライブラリには表示できる上限の %2 グループがすでにあります。先に 1 つ削除してください</translation>
+    </message>
+    <message>
+        <source>Saved the group %1: add it to any sound with Group at the end of the mixer</source>
+        <translation>グループ %1 を保存しました：ミキサーの最後にある「グループ」からどのサウンドにも追加できます</translation>
+    </message>
+    <message>
+        <source>There is no group of instruments called %1 (any more)</source>
+        <translation>%1 という名前のインストゥルメントグループは（もう）ありません</translation>
+    </message>
+    <message>
+        <source>The group %1 could not be taken out of the library: %2</source>
+        <translation>グループ %1 をライブラリから削除できませんでした：%2</translation>
     </message>
     <message>
         <source>That instrument does not exist</source>

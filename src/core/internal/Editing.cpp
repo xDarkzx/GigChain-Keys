@@ -10,7 +10,10 @@
 #include "gigchain/core/Validation.h"
 
 #include <algorithm>
+#include <iterator>
 #include <utility>
+
+#include <QUuid>
 
 using namespace Qt::StringLiterals;
 
@@ -22,6 +25,14 @@ constexpr auto kCopySuffix = " (copy)"_L1;
 bool inRange(int index, std::size_t size)
 {
     return index >= 0 && std::cmp_less(index, size);
+}
+
+// `base` told apart by `number` ("Piano 2"), within a name's length: a long
+// name is shortened so the number always fits.
+QString numberedName(const QString& base, int number)
+{
+    const QString suffix = u" %1"_s.arg(number);
+    return base.left(limits::kMaxNameLength - suffix.size()) + suffix;
 }
 
 std::size_t toIndex(int index)
@@ -557,18 +568,59 @@ Result<int> addChannel(Setlist& setlist, Cursor cursor, const PluginSlot& instru
     }
     // The same instrument again (another preset of it): "Piano V2 2", told apart.
     const QString base = instrument.displayName.trimmed();
-    QString name = base;
+    QString name = base.left(limits::kMaxNameLength);
     const auto taken = [patch](const QString& n) {
         return std::ranges::any_of(patch->channels, [&n](const Channel& c) { return c.name.compare(n, Qt::CaseInsensitive) == 0; });
     };
     for (int number = 2; taken(name) && number <= limits::kMaxChannelsPerPatch + 1; ++number) {
-        name = u"%1 %2"_s.arg(base).arg(number);
+        name = numberedName(base, number);
     }
     Channel channel = makeChannel(name.left(limits::kMaxNameLength));
     channel.instrument = instrument;
     if (auto valid = validateChannel(channel, u"New channel"_s); !valid) return tl::unexpected(valid.error());
     patch->channels.push_back(std::move(channel));
     return static_cast<int>(patch->channels.size()) - 1;
+}
+
+Result<int> addChannels(Setlist& setlist, Cursor cursor, const std::vector<Channel>& channels)
+{
+    Patch* patch = patchAt(setlist, cursor);
+    if (patch == nullptr) return missing(u"Patch"_s);
+    if (channels.empty()) return fail(ErrorCode::InvalidData, u"There are no instruments to add"_s);
+    if (channels.size() > toIndex(limits::kMaxChannelsPerPatch) - patch->channels.size()) {
+        return fail(ErrorCode::LimitExceeded, u"A patch can hold at most %1 channels: %2 more do not fit (it has %3)"_s
+                                                  .arg(limits::kMaxChannelsPerPatch)
+                                                  .arg(channels.size())
+                                                  .arg(patch->channels.size()));
+    }
+    // Every copy made and checked before the sound changes.
+    std::vector<Channel> copies;
+    copies.reserve(channels.size());
+    const auto taken = [&](const QString& n) {
+        const auto same = [&n](const Channel& c) { return c.name.compare(n, Qt::CaseInsensitive) == 0; };
+        return std::ranges::any_of(patch->channels, same) || std::ranges::any_of(copies, same);
+    };
+    for (const Channel& channel : channels) {
+        Channel copy = withFreshIds(channel);
+        // Each plugin its own instance, with its saved settings: a new share
+        // id no slot has (without one, the same plugin in another sound of
+        // the song would be the instance it plays; the saved id, the one it
+        // was copied from).
+        const auto ownInstance = [](PluginSlot& slot) { slot.shareId = QUuid::createUuid().toString(QUuid::WithoutBraces); };
+        if (copy.instrument) ownInstance(*copy.instrument);
+        std::ranges::for_each(copy.effects, ownInstance);
+        const QString base = copy.name.trimmed();
+        QString name = base.left(limits::kMaxNameLength);
+        for (int number = 2; taken(name) && number <= 2 * limits::kMaxChannelsPerPatch + 1; ++number) {
+            name = numberedName(base, number);
+        }
+        copy.name = name.left(limits::kMaxNameLength);
+        if (auto valid = validateChannel(copy, u"Instrument %1"_s.arg(base)); !valid) return tl::unexpected(valid.error());
+        copies.push_back(std::move(copy));
+    }
+    const int first = static_cast<int>(patch->channels.size());
+    std::ranges::move(copies, std::back_inserter(patch->channels));
+    return first;
 }
 
 Result<int> addInputChannel(Setlist& setlist, Cursor cursor, const QString& name, int inputLeft, int inputRight)

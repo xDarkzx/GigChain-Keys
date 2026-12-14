@@ -102,6 +102,13 @@ Result<void> setSongMarkers(Setlist& setlist, int songIndex, std::vector<TrackMa
 
 // New channel named after the instrument. Returns its index.
 Result<int> addChannel(Setlist& setlist, Cursor cursor, const PluginSlot& instrument);
+// The channels (a saved group, #127) added after the sound's own, each as
+// it is (its plugins' settings, effects, zone, levels) but its own copy: a
+// new id, its plugins linked to nothing (share ids cleared), a name taken in
+// the sound told apart by a number. All or none: past the sound's channel
+// limit, or with a channel that is not valid, nothing is added. Returns the
+// first one's index.
+Result<int> addChannels(Setlist& setlist, Cursor cursor, const std::vector<Channel>& channels);
 // New channel playing an audio input (1-based; `inputRight` 0 = mono)
 // through its effects, instead of an instrument. Returns its index.
 Result<int> addInputChannel(Setlist& setlist, Cursor cursor, const QString& name, int inputLeft, int inputRight);

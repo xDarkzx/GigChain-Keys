@@ -378,11 +378,16 @@ void ChannelStrip::render(std::span<const MidiEvent> events, const AudioBlock& m
         m_routed.at(routedCount++) = *routed; // room checked above
     }
     if (dropped > 0) m_droppedEvents.fetch_add(dropped, std::memory_order_relaxed);
+    // Its plugins hear the song playing only while its section is in force
+    // (from the switch on, for this block): outside it a sequencer following
+    // the clock stops, as the player set the section up (#133).
+    TimeInfo clock = time;
+    clock.playing = time.playing && inSection(gate.after);
     // Silenced strips still process so instruments and effect tails keep state.
     const bool audible = !m_mute.load(std::memory_order_relaxed) && (!anySolo || m_solo.load(std::memory_order_relaxed));
-    const std::span<const MidiEvent> heard = effected(routedCount, mix.frames, time);
+    const std::span<const MidiEvent> heard = effected(routedCount, mix.frames, clock);
     if (m_hardware) m_hardware->push(heard, audible); // a silenced strip starts no notes on the synth either
-    produce(heard, mix.frames, time, inputs);
+    produce(heard, mix.frames, clock, inputs);
 
     atomicMax(m_peak, mixInto(mix, audible ? m_gain.load(std::memory_order_relaxed) : 0.0F, time.sampleRate, loops));
 }
@@ -403,10 +408,14 @@ void ChannelStrip::renderTail(std::span<const MidiEvent> events, const AudioBloc
         }
         m_routed.at(routedCount++) = *routed; // room checked above
     }
+    // Its sound is over: its plugins hear the song stopped, so a sequencer
+    // does not play on into the next one (#133). Held notes still ring.
+    TimeInfo clock = time;
+    clock.playing = false;
     // (Through its MIDI effects too: a chord's other notes and an arpeggio end with the keys.)
-    const std::span<const MidiEvent> heard = effected(routedCount, mix.frames, time);
+    const std::span<const MidiEvent> heard = effected(routedCount, mix.frames, clock);
     if (m_hardware) m_hardware->push(heard, false); // the synth's held notes end with their keys
-    produce(heard, mix.frames, time, {});
+    produce(heard, mix.frames, clock, {});
     const float gain = m_mute.load(std::memory_order_relaxed) ? 0.0F : m_gain.load(std::memory_order_relaxed);
     const float peak = mixInto(mix, gain, time.sampleRate, loops);
 
